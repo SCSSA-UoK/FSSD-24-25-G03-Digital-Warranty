@@ -52,6 +52,9 @@ export const ProductManagement: React.FC = () => {
 
   useEffect(() => {
     fetchProducts();
+    const onRefresh = () => fetchProducts();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, []);
 
   const openAddModal = () => {

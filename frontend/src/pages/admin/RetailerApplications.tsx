@@ -29,6 +29,9 @@ export const RetailerApplications: React.FC = () => {
 
   useEffect(() => {
     fetchRetailers();
+    const onRefresh = () => fetchRetailers();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, [currentStatus]);
 
   const handleStatusSubmit = async (e: React.FormEvent) => {
