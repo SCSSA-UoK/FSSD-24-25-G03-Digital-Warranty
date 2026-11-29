@@ -23,6 +23,9 @@ export const BillList: React.FC = () => {
 
   useEffect(() => {
     fetchBills();
+    const onRefresh = () => fetchBills();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, []);
 
   const fetchBills = async () => {

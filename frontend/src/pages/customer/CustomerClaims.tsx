@@ -210,6 +210,9 @@ export const CustomerClaims: React.FC = () => {
 
   useEffect(() => {
     fetchClaims();
+    const onRefresh = () => fetchClaims(true);
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, []);
 
   const handleCopy = (text: string, id: string) => {
