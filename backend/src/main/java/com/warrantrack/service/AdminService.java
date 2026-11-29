@@ -206,6 +206,22 @@ public class AdminService {
         return mapUserToResponse(customer);
     }
 
+    @Transactional
+    public void deleteCustomer(String customerId, String adminId, String adminEmail) {
+        User customer = userRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "id", customerId));
+
+        if (customer.getRole() != Role.CUSTOMER) {
+            throw new BadRequestException("Target user is not a customer.");
+        }
+
+        String customerEmail = customer.getEmail();
+        userRepository.delete(customer);
+
+        auditService.logAction(adminId, adminEmail, "DELETE_CUSTOMER", "User", customerId,
+                "Removed customer account: " + customerEmail);
+    }
+
     public PlatformAnalyticsResponse getPlatformAnalytics() {
         long totalRetailers = retailerRepository.count();
         long approvedRetailers = retailerRepository.findAll().stream()

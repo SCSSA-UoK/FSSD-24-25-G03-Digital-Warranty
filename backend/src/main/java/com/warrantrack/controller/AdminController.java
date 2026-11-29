@@ -86,6 +86,14 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("Customer account status updated to " + request.getStatus(), response));
     }
 
+    @DeleteMapping("/customers/{id}")
+    public ResponseEntity<ApiResponse<String>> deleteCustomer(
+            @PathVariable String id,
+            @AuthenticationPrincipal UserPrincipal adminPrincipal) {
+        adminService.deleteCustomer(id, adminPrincipal.getId(), adminPrincipal.getEmail());
+        return ResponseEntity.ok(ApiResponse.success("Customer account removed successfully", null));
+    }
+
     @GetMapping("/claims")
     public ResponseEntity<ApiResponse<PagedResponse<ClaimResponse>>> getAllClaims(
             @RequestParam(required = false) ClaimStatus status,

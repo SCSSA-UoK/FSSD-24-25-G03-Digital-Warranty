@@ -115,6 +115,10 @@ export const adminApi = {
     const res = await apiClient.patch<ApiResponse<User>>(`/admin/customers/${id}/status`, { status, reason });
     return res.data.data;
   },
+  deleteCustomer: async (id: string) => {
+    const res = await apiClient.delete<ApiResponse<string>>(`/admin/customers/${id}`);
+    return res.data;
+  },
   getAllClaims: async (status?: ClaimStatus, page = 0, size = 20) => {
     const params = new URLSearchParams({ page: String(page), size: String(size) });
     if (status) params.append('status', status);
@@ -394,6 +398,35 @@ export const billingApi = {
   },
   getByInvoiceNumber: async (invoiceNumber: string) => {
     const res = await apiClient.get<ApiResponse<Bill>>(`/bills/invoice/${invoiceNumber}`);
+    return res.data.data;
+  },
+};
+
+export interface ChatMessagePayload {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface UiActionPayload {
+  type: 'NAVIGATE' | 'THEME' | 'REFRESH_NOTIFICATIONS' | 'REFRESH_VIEW';
+  target: string | null;
+  label: string | null;
+}
+
+export interface ChatApiResponse {
+  reply: string;
+  actionsExecuted: string[];
+  uiActions?: UiActionPayload[];
+  model: string;
+}
+
+export const chatApi = {
+  sendMessage: async (messages: ChatMessagePayload[]) => {
+    const res = await apiClient.post<ApiResponse<ChatApiResponse>>('/chat', { messages });
+    return res.data.data;
+  },
+  getStatus: async () => {
+    const res = await apiClient.get<ApiResponse<{ configured: boolean; model: string; role: string }>>('/chat/status');
     return res.data.data;
   },
 };

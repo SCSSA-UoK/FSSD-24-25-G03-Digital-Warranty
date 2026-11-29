@@ -15,7 +15,8 @@ import {
   FileCheck2,
   Shield,
   Clock,
-  Info
+  Info,
+  Trash2
 } from 'lucide-react';
 
 export const CustomerList: React.FC = () => {
@@ -28,7 +29,7 @@ export const CustomerList: React.FC = () => {
 
   // Status Action Modal State
   const [targetCustomer, setTargetCustomer] = useState<User | null>(null);
-  const [actionType, setActionType] = useState<'ACTIVATE' | 'INACTIVATE' | 'SUSPEND' | null>(null);
+  const [actionType, setActionType] = useState<'ACTIVATE' | 'SUSPEND' | 'DELETE' | null>(null);
   const [actionReason, setActionReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -49,6 +50,9 @@ export const CustomerList: React.FC = () => {
 
   useEffect(() => {
     fetchCustomers();
+    const onRefresh = () => fetchCustomers();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, [statusFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -56,7 +60,7 @@ export const CustomerList: React.FC = () => {
     fetchCustomers();
   };
 
-  const openActionModal = (customer: User, type: 'ACTIVATE' | 'INACTIVATE' | 'SUSPEND') => {
+  const openActionModal = (customer: User, type: 'ACTIVATE' | 'SUSPEND' | 'DELETE') => {
     setTargetCustomer(customer);
     setActionType(type);
     setActionReason('');
@@ -73,10 +77,24 @@ export const CustomerList: React.FC = () => {
   const handleStatusUpdate = async () => {
     if (!targetCustomer || !actionType) return;
 
-    let newStatus: AccountStatus = 'ACTIVE';
-    if (actionType === 'SUSPEND') newStatus = 'SUSPENDED';
-    else if (actionType === 'INACTIVATE') newStatus = 'INACTIVE';
-    else newStatus = 'ACTIVE';
+    if (actionType === 'DELETE') {
+      try {
+        setActionLoading(true);
+        setErrorMsg(null);
+        await adminApi.deleteCustomer(targetCustomer.id);
+        setSuccessMsg(`Customer "${targetCustomer.name}" account has been permanently removed.`);
+        closeActionModal();
+        await fetchCustomers();
+        setTimeout(() => setSuccessMsg(null), 5000);
+      } catch (err: any) {
+        console.error('Failed to delete customer', err);
+        setErrorMsg(extractErrorMessage(err, 'Failed to remove customer account'));
+        setActionLoading(false);
+      }
+      return;
+    }
+
+    const newStatus: AccountStatus = actionType === 'SUSPEND' ? 'SUSPENDED' : 'ACTIVE';
 
     if (newStatus === 'SUSPENDED' && !actionReason.trim()) {
       setErrorMsg('A valid reason is required when suspending a customer account.');
@@ -89,7 +107,7 @@ export const CustomerList: React.FC = () => {
       await adminApi.updateCustomerStatus(
         targetCustomer.id,
         newStatus,
-        actionReason.trim() || (actionType === 'ACTIVATE' ? 'Restored by Super Admin' : 'Inactivated by Super Admin')
+        actionReason.trim() || 'Restored by Super Admin'
       );
       setSuccessMsg(
         `Customer "${targetCustomer.name}" account status successfully updated to ${newStatus}. All warranty and claim records remain safely preserved.`
@@ -326,15 +344,8 @@ export const CustomerList: React.FC = () => {
                           {isActive && (
                             <>
                               <button
-                                onClick={() => openActionModal(c, 'INACTIVATE')}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer"
-                                title="Deactivate customer account access"
-                              >
-                                Deactivate
-                              </button>
-                              <button
                                 onClick={() => openActionModal(c, 'SUSPEND')}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition cursor-pointer"
+                                className="px-2.5 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer"
                                 title="Suspend customer account immediately"
                               >
                                 Suspend
@@ -353,7 +364,7 @@ export const CustomerList: React.FC = () => {
                               </button>
                               <button
                                 onClick={() => openActionModal(c, 'SUSPEND')}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition cursor-pointer"
+                                className="px-2.5 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer"
                               >
                                 Suspend
                               </button>
@@ -369,6 +380,14 @@ export const CustomerList: React.FC = () => {
                               <RotateCcw className="w-3 h-3" /> Lift Suspension
                             </button>
                           )}
+
+                          <button
+                            onClick={() => openActionModal(c, 'DELETE')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition cursor-pointer"
+                            title="Permanently remove customer account"
+                          >
+                            <Trash2 className="w-3 h-3" /> Remove
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -387,13 +406,13 @@ export const CustomerList: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center gap-3">
               {actionType === 'SUSPEND' && (
-                <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
               )}
-              {actionType === 'INACTIVATE' && (
-                <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <PauseCircle className="w-5 h-5" />
+              {actionType === 'DELETE' && (
+                <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
                 </div>
               )}
               {actionType === 'ACTIVATE' && (
@@ -404,7 +423,7 @@ export const CustomerList: React.FC = () => {
               <div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {actionType === 'SUSPEND' && 'Suspend Customer Account'}
-                  {actionType === 'INACTIVATE' && 'Deactivate Customer Account'}
+                  {actionType === 'DELETE' && 'Remove Customer Account'}
                   {actionType === 'ACTIVATE' && 'Reactivate Customer Account'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Target customer: {targetCustomer.name} ({targetCustomer.email})</p>
@@ -420,13 +439,13 @@ export const CustomerList: React.FC = () => {
                 </span>
               </div>
               {actionType === 'SUSPEND' && (
-                <p className="text-rose-700 dark:text-rose-300 font-medium">
+                <p className="text-amber-800 dark:text-amber-300 font-medium">
                   <strong>Security Restriction:</strong> The customer will be immediately blocked from signing in, and any ongoing sessions with active tokens will be rejected with 403 Forbidden.
                 </p>
               )}
-              {actionType === 'INACTIVATE' && (
-                <p className="text-amber-800 dark:text-amber-300">
-                  The customer will not be able to log in until reactivated. They will receive a reactivation prompt if they attempt to sign in.
+              {actionType === 'DELETE' && (
+                <p className="text-rose-700 dark:text-rose-300 font-medium">
+                  <strong>Permanent Removal:</strong> This permanently deletes the customer's login account from the registered customers list. This action cannot be undone.
                 </p>
               )}
               {actionType === 'ACTIVATE' && (
@@ -437,22 +456,24 @@ export const CustomerList: React.FC = () => {
             </div>
 
             {/* Reason Field */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {actionType === 'SUSPEND' ? 'Mandatory Suspension Reason *' : 'Reason / Note (Optional)'}
-              </label>
-              <textarea
-                rows={3}
-                placeholder={
-                  actionType === 'SUSPEND'
-                    ? 'e.g. Terms of service violation, fraudulent claim activity, duplicate account...'
-                    : 'Add optional administrative note...'
-                }
-                value={actionReason}
-                onChange={(e) => setActionReason(e.target.value)}
-                className="w-full text-xs p-3 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-slate-900 dark:focus:ring-indigo-500 focus:outline-none"
-              />
-            </div>
+            {actionType !== 'DELETE' && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {actionType === 'SUSPEND' ? 'Mandatory Suspension Reason *' : 'Reason / Note (Optional)'}
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder={
+                    actionType === 'SUSPEND'
+                      ? 'e.g. Terms of service violation, fraudulent claim activity, duplicate account...'
+                      : 'Add optional administrative note...'
+                  }
+                  value={actionReason}
+                  onChange={(e) => setActionReason(e.target.value)}
+                  className="w-full text-xs p-3 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-slate-900 dark:focus:ring-indigo-500 focus:outline-none"
+                />
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex items-center justify-end gap-3 pt-2">
@@ -468,16 +489,16 @@ export const CustomerList: React.FC = () => {
                 type="button"
                 onClick={handleStatusUpdate}
                 disabled={actionLoading}
-                className={`px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer ${actionType === 'SUSPEND'
+                className={`px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer ${actionType === 'DELETE'
                   ? 'bg-rose-600 hover:bg-rose-700'
-                  : actionType === 'INACTIVATE'
+                  : actionType === 'SUSPEND'
                     ? 'bg-amber-600 hover:bg-amber-700'
                     : 'bg-emerald-600 hover:bg-emerald-700'
                   }`}
               >
                 {actionLoading && <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
                 {actionType === 'SUSPEND' && 'Confirm Suspension'}
-                {actionType === 'INACTIVATE' && 'Confirm Deactivation'}
+                {actionType === 'DELETE' && 'Confirm Removal'}
                 {actionType === 'ACTIVATE' && 'Confirm Reactivation'}
               </button>
             </div>

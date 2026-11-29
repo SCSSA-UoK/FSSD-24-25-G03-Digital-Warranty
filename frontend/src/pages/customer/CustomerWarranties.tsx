@@ -27,6 +27,9 @@ export const CustomerWarranties: React.FC = () => {
 
   useEffect(() => {
     fetchWarranties();
+    const onRefresh = () => fetchWarranties();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, []);
 
   const getWarrantyProgress = (startDateStr: string, expiryDateStr: string) => {
