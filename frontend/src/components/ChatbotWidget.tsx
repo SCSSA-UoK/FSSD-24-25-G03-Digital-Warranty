@@ -23,6 +23,7 @@ function isRouteAllowedForRole(route: string, role: string): boolean {
 interface UiMessage extends ChatMessagePayload {
   id: string;
   actionsExecuted?: string[];
+  confirmSummary?: string;
   isError?: boolean;
 }
 
@@ -188,12 +189,14 @@ export const ChatbotWidget: React.FC = () => {
 
       const res = await chatApi.sendMessage(payload);
       executeUiActions(res.uiActions);
+      const confirmAction = res.uiActions?.find((a) => a.type === 'CONFIRM_PROMPT');
 
       const botMsg: UiMessage = {
         id: `a-${Date.now()}`,
         role: 'assistant',
         content: res.reply,
         actionsExecuted: res.actionsExecuted,
+        confirmSummary: confirmAction?.target || undefined,
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
@@ -321,6 +324,24 @@ export const ChatbotWidget: React.FC = () => {
                       <span>{msg.content}</span>
                     )}
                   </div>
+                  {msg.confirmSummary && msg.id === messages[messages.length - 1]?.id && !isLoading && (
+                    <div className="mt-1.5 flex items-center gap-2 max-w-[88%]">
+                      <button
+                        type="button"
+                        onClick={() => handleSend('Yes, I confirm. Please proceed.')}
+                        className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#17432A] hover:bg-[#1F5938] text-white transition cursor-pointer"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSend('Cancel that action.')}
+                        className="px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#153321] border border-[#17432A]/25 dark:border-[#245D3B] text-[#0C2114] dark:text-[#C8E6D2] hover:bg-[#E8F0E6] dark:hover:bg-[#1E472E] transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))
             )}

@@ -94,7 +94,12 @@ export const AuditLogs: React.FC = () => {
     const debounce = setTimeout(() => {
       fetchLogs();
     }, 250);
-    return () => clearTimeout(debounce);
+    const onRefresh = () => fetchLogs();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => {
+      clearTimeout(debounce);
+      window.removeEventListener('warrantrack:refresh', onRefresh);
+    };
   }, [page, pageSize, searchTerm, selectedAction, selectedEntityType]);
 
   const handleCopy = (text: string, key: string) => {

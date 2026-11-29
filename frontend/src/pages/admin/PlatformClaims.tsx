@@ -21,6 +21,9 @@ export const PlatformClaims: React.FC = () => {
       }
     };
     fetchClaims();
+    const onRefresh = () => fetchClaims();
+    window.addEventListener('warrantrack:refresh', onRefresh);
+    return () => window.removeEventListener('warrantrack:refresh', onRefresh);
   }, [statusFilter]);
 
   const getStatusBadge = (status: ClaimStatus) => {

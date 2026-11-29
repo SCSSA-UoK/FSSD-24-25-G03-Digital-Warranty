@@ -62,6 +62,13 @@ app:
     model: ${GROQ_MODEL:llama-3.3-70b-versatile}
     base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
 
+  cloudinary:
+    url: ${CLOUDINARY_URL:}
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
+    folder: ${CLOUDINARY_FOLDER:warrantrack/evidence}
+
 logging:
   level:
     com.warrantrack: DEBUG

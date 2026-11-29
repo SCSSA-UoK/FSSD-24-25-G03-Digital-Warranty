@@ -3,6 +3,8 @@ package com.warrantrack.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.warrantrack.dto.admin.CustomerStatusUpdateRequest;
+import com.warrantrack.dto.billing.BillItemRequest;
+import com.warrantrack.dto.billing.BillRequest;
 import com.warrantrack.dto.chat.UiActionDto;
 import com.warrantrack.dto.claim.AdditionalInfoPromptRequest;
 import com.warrantrack.dto.claim.AdditionalInfoReplyRequest;
@@ -17,6 +19,7 @@ import com.warrantrack.dto.retailer.RetailerStatusUpdateRequest;
 import com.warrantrack.model.enums.AccountStatus;
 import com.warrantrack.model.enums.ApprovalStatus;
 import com.warrantrack.model.enums.ClaimStatus;
+import com.warrantrack.model.enums.PaymentMethod;
 import com.warrantrack.model.enums.ResolutionType;
 import com.warrantrack.model.enums.WarrantyUnit;
 import com.warrantrack.security.UserPrincipal;
@@ -178,10 +181,11 @@ public class ChatToolExecutor {
                 ));
                 tools.add(tool(
                         "cancel_warranty_claim",
-                        "Cancel a pending warranty claim (valid when status is SUBMITTED or UNDER_REVIEW).",
+                        "Cancel a pending warranty claim (valid when status is SUBMITTED or UNDER_REVIEW). Set confirmed=true only after the user confirms.",
                         Map.of(
                                 "claimId", prop("string", "The ID of the claim to cancel"),
-                                "reason", prop("string", "Reason for cancelling the claim")
+                                "reason", prop("string", "Reason for cancelling the claim"),
+                                "confirmed", prop("boolean", "Must be true only after the user explicitly confirms cancellation")
                         ),
                         List.of("claimId", "reason")
                 ));
@@ -271,12 +275,13 @@ public class ChatToolExecutor {
                 ));
                 tools.add(tool(
                         "decide_claim",
-                        "Approve (for REPAIR or REPLACEMENT) or Reject a claim currently in UNDER_REVIEW.",
+                        "Approve (for REPAIR or REPLACEMENT) or Reject a claim currently in UNDER_REVIEW. Set confirmed=true before rejecting.",
                         Map.of(
                                 "claimId", prop("string", "The ID of the claim"),
                                 "approved", prop("boolean", "true to approve, false to reject"),
                                 "resolutionType", propEnum("Required if approved: REPAIR or REPLACEMENT", List.of("REPAIR", "REPLACEMENT")),
-                                "reason", prop("string", "Reason or notes for the decision")
+                                "reason", prop("string", "Reason or notes for the decision"),
+                                "confirmed", prop("boolean", "Must be true when rejecting after user confirms")
                         ),
                         List.of("claimId", "approved")
                 ));
@@ -313,6 +318,21 @@ public class ChatToolExecutor {
                         Map.of(),
                         List.of()
                 ));
+                tools.add(tool(
+                        "create_pos_bill",
+                        "Create a POS invoice and issue digital warranty for a catalog product. Look up productId via get_my_products first.",
+                        Map.of(
+                                "productId", prop("string", "The ID of the catalog product being sold"),
+                                "quantity", prop("integer", "Quantity sold (default 1)"),
+                                "customerName", prop("string", "Customer full name"),
+                                "customerEmail", prop("string", "Customer email address (used to link digital warranty)"),
+                                "customerPhone", prop("string", "Optional customer phone number"),
+                                "serialNumber", prop("string", "Optional product serial number"),
+                                "paymentMethod", propEnum("Payment method", List.of("CASH", "CARD", "UPI", "BANK_TRANSFER")),
+                                "discountAmount", prop("number", "Optional discount amount")
+                        ),
+                        List.of("productId", "customerName", "customerEmail")
+                ));
             }
             case "ADMIN" -> {
                 tools.add(tool(
@@ -330,11 +350,12 @@ public class ChatToolExecutor {
                 ));
                 tools.add(tool(
                         "update_retailer_status",
-                        "Approve, reject, or suspend a retailer account.",
+                        "Approve, reject, or suspend a retailer account. Set confirmed=true when rejecting or suspending after user confirmation.",
                         Map.of(
                                 "retailerId", prop("string", "The ID of the retailer"),
                                 "status", propEnum("Target approval status", List.of("APPROVED", "REJECTED", "SUSPENDED")),
-                                "reason", prop("string", "Reason for rejection or suspension (or approval note)")
+                                "reason", prop("string", "Reason for rejection or suspension (or approval note)"),
+                                "confirmed", prop("boolean", "Must be true when rejecting or suspending after user confirms")
                         ),
                         List.of("retailerId", "status")
                 ));
@@ -346,18 +367,22 @@ public class ChatToolExecutor {
                 ));
                 tools.add(tool(
                         "update_customer_status",
-                        "Activate or suspend a customer account.",
+                        "Activate or suspend a customer account. Set confirmed=true when suspending after user confirmation.",
                         Map.of(
                                 "customerId", prop("string", "The ID of the customer"),
                                 "status", propEnum("Target account status", List.of("ACTIVE", "SUSPENDED")),
-                                "reason", prop("string", "Optional reason for the status change")
+                                "reason", prop("string", "Optional reason for the status change"),
+                                "confirmed", prop("boolean", "Must be true when suspending after user confirms")
                         ),
                         List.of("customerId", "status")
                 ));
                 tools.add(tool(
                         "remove_customer",
-                        "Permanently remove a customer account from the registered customers list (preserves historical warranty/claim records).",
-                        Map.of("customerId", prop("string", "The ID of the customer to remove")),
+                        "Permanently remove a customer account from the registered customers list (preserves historical warranty/claim records). Requires confirmed=true after user confirmation.",
+                        Map.of(
+                                "customerId", prop("string", "The ID of the customer to remove"),
+                                "confirmed", prop("boolean", "Must be true only after the user explicitly confirms removal")
+                        ),
                         List.of("customerId")
                 ));
                 tools.add(tool(
@@ -451,9 +476,14 @@ public class ChatToolExecutor {
                 }
                 case "cancel_warranty_claim" -> {
                     requireRole(role, "CUSTOMER");
+                    String claimId = reqStr(args, "claimId");
+                    String reason = reqStr(args, "reason");
+                    if (!isConfirmed(args)) {
+                        yield requireConfirmation("Cancel warranty claim (" + reason + ")");
+                    }
                     ClaimCancelRequest req = new ClaimCancelRequest();
-                    req.setReason(reqStr(args, "reason"));
-                    var result = claimService.cancelClaim(principal.getId(), reqStr(args, "claimId"), req);
+                    req.setReason(reason);
+                    var result = claimService.cancelClaim(principal.getId(), claimId, req);
                     yield okRefresh(result, "Cancelled warranty claim");
                 }
                 case "submit_claim_feedback" -> {
@@ -537,15 +567,19 @@ public class ChatToolExecutor {
                 }
                 case "decide_claim" -> {
                     requireRole(role, "RETAILER");
-                    ClaimDecisionRequest req = new ClaimDecisionRequest();
+                    String claimId = reqStr(args, "claimId");
                     boolean approved = args.get("approved").asBoolean();
+                    if (!approved && !isConfirmed(args)) {
+                        yield requireConfirmation("Reject warranty claim");
+                    }
+                    ClaimDecisionRequest req = new ClaimDecisionRequest();
                     req.setApproved(approved);
                     String resType = optStr(args, "resolutionType");
                     if (approved) {
                         req.setResolutionType(resType != null ? ResolutionType.valueOf(resType) : ResolutionType.REPAIR);
                     }
                     req.setReason(optStr(args, "reason"));
-                    var result = claimService.makeDecision(principal.getId(), reqStr(args, "claimId"), req);
+                    var result = claimService.makeDecision(principal.getId(), claimId, req);
                     yield okRefresh(result, (approved ? "Approved" : "Rejected") + " warranty claim");
                 }
                 case "complete_claim" -> {
@@ -573,6 +607,36 @@ public class ChatToolExecutor {
                     requireRole(role, "RETAILER");
                     yield ok(billingService.getRetailerBills(principal.getId(), PageRequest.of(0, 20)), "Listed retailer bills");
                 }
+                case "create_pos_bill" -> {
+                    requireRole(role, "RETAILER");
+                    String productId = reqStr(args, "productId");
+                    var product = productService.getProductById(principal.getId(), productId);
+
+                    BillItemRequest item = new BillItemRequest();
+                    item.setProductId(product.getId());
+                    item.setProductName(product.getName());
+                    item.setBrand(product.getBrand());
+                    item.setCategory(product.getCategory());
+                    item.setQuantity(args.hasNonNull("quantity") ? Math.max(1, args.get("quantity").asInt()) : 1);
+                    item.setUnitPrice(product.getPrice() != null ? product.getPrice() : 0.0);
+                    item.setSerialNumber(optStr(args, "serialNumber"));
+                    item.setHasWarranty(product.isHasWarranty());
+                    item.setWarrantyDuration(product.getWarrantyDuration());
+                    item.setWarrantyUnit(product.getWarrantyUnit());
+                    item.setWarrantyTerms(product.getWarrantyTerms());
+
+                    BillRequest billReq = new BillRequest();
+                    billReq.setCustomerName(reqStr(args, "customerName"));
+                    billReq.setCustomerEmail(reqStr(args, "customerEmail"));
+                    billReq.setCustomerPhone(optStr(args, "customerPhone"));
+                    billReq.setItems(List.of(item));
+                    billReq.setDiscountAmount(args.hasNonNull("discountAmount") ? args.get("discountAmount").asDouble() : 0.0);
+                    String pmStr = optStr(args, "paymentMethod");
+                    billReq.setPaymentMethod(pmStr != null ? PaymentMethod.valueOf(pmStr) : PaymentMethod.CASH);
+
+                    var result = billingService.createBill(principal.getId(), billReq);
+                    yield okRefresh(result, "Generated POS bill for " + billReq.getCustomerName());
+                }
 
                 // ADMIN TOOLS
                 case "get_platform_analytics" -> {
@@ -587,11 +651,16 @@ public class ChatToolExecutor {
                 }
                 case "update_retailer_status" -> {
                     requireRole(role, "ADMIN");
+                    String retailerId = reqStr(args, "retailerId");
+                    ApprovalStatus targetStatus = ApprovalStatus.valueOf(reqStr(args, "status"));
+                    if ((targetStatus == ApprovalStatus.REJECTED || targetStatus == ApprovalStatus.SUSPENDED) && !isConfirmed(args)) {
+                        yield requireConfirmation("Set retailer status to " + targetStatus);
+                    }
                     RetailerStatusUpdateRequest req = new RetailerStatusUpdateRequest();
-                    req.setStatus(ApprovalStatus.valueOf(reqStr(args, "status")));
+                    req.setStatus(targetStatus);
                     req.setReason(optStr(args, "reason"));
                     var result = adminService.updateRetailerStatus(
-                            reqStr(args, "retailerId"), req, principal.getId(), principal.getEmail());
+                            retailerId, req, principal.getId(), principal.getEmail());
                     yield okRefresh(result, "Updated retailer status to " + req.getStatus());
                 }
                 case "list_customers" -> {
@@ -601,16 +670,24 @@ public class ChatToolExecutor {
                 }
                 case "update_customer_status" -> {
                     requireRole(role, "ADMIN");
+                    String customerId = reqStr(args, "customerId");
+                    AccountStatus targetStatus = AccountStatus.valueOf(reqStr(args, "status"));
+                    if (targetStatus == AccountStatus.SUSPENDED && !isConfirmed(args)) {
+                        yield requireConfirmation("Suspend customer account");
+                    }
                     CustomerStatusUpdateRequest req = new CustomerStatusUpdateRequest();
-                    req.setStatus(AccountStatus.valueOf(reqStr(args, "status")));
+                    req.setStatus(targetStatus);
                     req.setReason(optStr(args, "reason"));
                     var result = adminService.updateCustomerStatus(
-                            reqStr(args, "customerId"), req, principal.getId(), principal.getEmail());
+                            customerId, req, principal.getId(), principal.getEmail());
                     yield okRefresh(result, "Updated customer status to " + req.getStatus());
                 }
                 case "remove_customer" -> {
                     requireRole(role, "ADMIN");
                     String customerId = reqStr(args, "customerId");
+                    if (!isConfirmed(args)) {
+                        yield requireConfirmation("Permanently remove customer account");
+                    }
                     adminService.deleteCustomer(customerId, principal.getId(), principal.getEmail());
                     yield okRefresh(
                             Map.of("removed", true, "customerId", customerId),
@@ -662,6 +739,22 @@ public class ChatToolExecutor {
                 label,
                 new UiActionDto("REFRESH_VIEW", null, "Refreshed view")
         );
+    }
+
+    private ToolExecutionResult requireConfirmation(String summary) throws Exception {
+        return new ToolExecutionResult(
+                objectMapper.writeValueAsString(Map.of(
+                        "status", "CONFIRMATION_REQUIRED",
+                        "summary", summary,
+                        "instruction", "Ask the user to confirm before calling this tool again with confirmed=true."
+                )),
+                null,
+                new UiActionDto("CONFIRM_PROMPT", summary, "Confirmation required")
+        );
+    }
+
+    private boolean isConfirmed(JsonNode args) {
+        return args != null && args.hasNonNull("confirmed") && args.get("confirmed").asBoolean(false);
     }
 
     private Map<String, String> allowedPagesForRole(String role) {

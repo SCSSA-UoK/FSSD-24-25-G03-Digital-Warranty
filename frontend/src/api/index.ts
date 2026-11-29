@@ -408,7 +408,7 @@ export interface ChatMessagePayload {
 }
 
 export interface UiActionPayload {
-  type: 'NAVIGATE' | 'THEME' | 'REFRESH_NOTIFICATIONS' | 'REFRESH_VIEW';
+  type: 'NAVIGATE' | 'THEME' | 'REFRESH_NOTIFICATIONS' | 'REFRESH_VIEW' | 'CONFIRM_PROMPT';
   target: string | null;
   label: string | null;
 }

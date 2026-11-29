@@ -7,6 +7,7 @@ import com.warrantrack.exception.BadRequestException;
 import com.warrantrack.model.enums.ClaimStatus;
 import com.warrantrack.security.UserPrincipal;
 import com.warrantrack.service.ClaimService;
+import com.warrantrack.service.EvidenceStorageService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -30,9 +31,11 @@ import java.util.UUID;
 public class ClaimController {
 
     private final ClaimService claimService;
+    private final EvidenceStorageService evidenceStorageService;
 
-    public ClaimController(ClaimService claimService) {
+    public ClaimController(ClaimService claimService, EvidenceStorageService evidenceStorageService) {
         this.claimService = claimService;
+        this.evidenceStorageService = evidenceStorageService;
     }
 
     @PostMapping
@@ -151,38 +154,9 @@ public class ClaimController {
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<ApiResponse<Map<String, String>>> uploadEvidence(
             @RequestParam("file") MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new BadRequestException("Uploaded evidence file cannot be empty");
-        }
-
-        String originalFilename = file.getOriginalFilename() != null ? file.getOriginalFilename() : "evidence.jpg";
-        String extension = "";
-        int dotIndex = originalFilename.lastIndexOf('.');
-        if (dotIndex >= 0) {
-            extension = originalFilename.substring(dotIndex);
-        }
-
-        String storedFilename = UUID.randomUUID().toString() + extension;
-        Path uploadDir = Paths.get("uploads", "evidence");
-        if (!Files.exists(uploadDir) && Files.exists(Paths.get("backend", "uploads", "evidence"))) {
-            uploadDir = Paths.get("backend", "uploads", "evidence");
-        } else if (!Files.exists(uploadDir) && Files.exists(Paths.get("backend"))) {
-            uploadDir = Paths.get("backend", "uploads", "evidence");
-        }
-
-        try {
-            if (!Files.exists(uploadDir)) {
-                Files.createDirectories(uploadDir);
-            }
-            Path targetPath = uploadDir.resolve(storedFilename);
-            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
-
-            String fileUrl = "/api/public/uploads/evidence/" + storedFilename;
-            return ResponseEntity.ok(ApiResponse.success("Evidence uploaded successfully",
-                    Map.of("url", fileUrl, "filename", storedFilename)));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to save uploaded evidence: " + e.getMessage(), e);
-        }
+        EvidenceStorageService.StoredEvidence stored = evidenceStorageService.storeEvidence(file);
+        return ResponseEntity.ok(ApiResponse.success("Evidence uploaded successfully",
+                Map.of("url", stored.url(), "filename", stored.filename(), "provider", stored.provider())));
     }
 }
 
