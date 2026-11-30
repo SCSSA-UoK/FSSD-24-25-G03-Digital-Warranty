@@ -52,15 +52,17 @@ export const RetailerApplications: React.FC = () => {
   };
 
   const getStatusBadge = (status: ApprovalStatus) => {
+    const base =
+      'inline-flex items-center justify-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold leading-none';
     switch (status) {
       case 'APPROVED':
-        return <span className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs px-2.5 py-0.5 rounded-full font-semibold">Approved</span>;
+        return <span className={`${base} bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60`}>Approved</span>;
       case 'PENDING':
-        return <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs px-2.5 py-0.5 rounded-full font-semibold">Pending Review</span>;
+        return <span className={`${base} bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60`}>Pending Review</span>;
       case 'REJECTED':
-        return <span className="bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs px-2.5 py-0.5 rounded-full font-semibold">Rejected</span>;
+        return <span className={`${base} bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800/60`}>Rejected</span>;
       case 'SUSPENDED':
-        return <span className="bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-xs px-2.5 py-0.5 rounded-full font-semibold">Suspended</span>;
+        return <span className={`${base} bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700`}>Suspended</span>;
     }
   };
 
@@ -127,27 +129,27 @@ export const RetailerApplications: React.FC = () => {
             <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-3.5">Business Name</th>
-                  <th className="px-6 py-3.5">Reg Number</th>
-                  <th className="px-6 py-3.5">Contact</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Business Name</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Reg Number</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Contact</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Status</th>
+                  <th className="px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {retailers.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
-                    <td className="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">
+                    <td className="px-6 py-4 align-middle font-semibold text-slate-900 dark:text-slate-100">
                       <div>{r.businessName}</div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 font-normal">{r.address}</div>
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs text-slate-600 dark:text-slate-300">{r.registrationNumber}</td>
-                    <td className="px-6 py-4 text-xs">
+                    <td className="px-6 py-4 align-middle whitespace-nowrap font-mono text-xs text-slate-600 dark:text-slate-300">{r.registrationNumber}</td>
+                    <td className="px-6 py-4 align-middle text-xs">
                       <div className="text-slate-800 dark:text-slate-200">{r.contactEmail}</div>
                       <div className="text-slate-500 dark:text-slate-400">{r.contactPhone}</div>
                     </td>
-                    <td className="px-6 py-4">{getStatusBadge(r.approvalStatus)}</td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 align-middle whitespace-nowrap">{getStatusBadge(r.approvalStatus)}</td>
+                    <td className="px-6 py-4 align-middle whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-2">
                         {r.approvalStatus === 'PENDING' && (
                           <>
