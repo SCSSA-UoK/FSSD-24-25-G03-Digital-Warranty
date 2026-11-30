@@ -92,7 +92,7 @@ export const VerifyEmail: React.FC = () => {
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              className="w-full text-center text-3xl font-mono font-bold tracking-[0.35em] px-4 py-3 rounded-xl border border-[#D6C39E] dark:border-[#283E6B]"
+              className="w-full text-center text-2xl sm:text-3xl font-mono font-bold tracking-[0.25em] sm:tracking-widest px-3 sm:px-4 py-3 rounded-xl border border-[#D6C39E] dark:border-[#283E6B]"
               placeholder="000000"
             />
             <span className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-1.5 block">

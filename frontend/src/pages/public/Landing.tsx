@@ -85,45 +85,45 @@ export const Landing: React.FC = () => {
   };
 
   return (
-    <div className="w-full overflow-x-hidden">
+    <div className="w-full overflow-x-clip">
       {/* 1. HERO SECTION */}
-      <section className="relative bg-linen-dots pt-6 sm:pt-10 lg:pt-14 pb-12 sm:pb-16 lg:pb-20 overflow-hidden">
+      <section className="relative bg-linen-dots pt-5 sm:pt-10 lg:pt-14 pb-10 sm:pb-16 lg:pb-20 overflow-hidden">
         <HeroGeometricBackdrop />
 
         <div className="relative z-10 max-w-7xl xl:max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8">
-          <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.18)] dark:shadow-[0_24px_64px_-20px_rgba(0,0,0,0.7)] overflow-hidden animate-reveal">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center p-6 sm:p-10 lg:p-14 xl:p-16">
+          <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-[1.5rem] sm:rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.18)] dark:shadow-[0_24px_64px_-20px_rgba(0,0,0,0.7)] overflow-hidden animate-reveal">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center p-5 sm:p-10 lg:p-14 xl:p-16">
               {/* Hero Copy Column */}
-              <div className="lg:col-span-7 space-y-6 text-left">
+              <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left min-w-0">
                 {/* Eyebrow */}
-                <div className="inline-flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#142344] dark:bg-[#FFB020]" />
+                <div className="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#142344] dark:bg-[#FFB020] shrink-0" />
                   <span>Digital Warranty Ledger</span>
                 </div>
 
                 {/* Bold Geometric Headline */}
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[3.85rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-[-0.03em] leading-[1.06]">
+                <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-[-0.03em] leading-[1.08] sm:leading-[1.06] break-words">
                   Every warranty,
                   <br />
                   protected{' '}
-                  <span className="inline-block bg-[#FFB020] text-[#142344] px-3.5 py-0.5 rounded-2xl mt-1 sm:mt-0">
+                  <span className="inline-block bg-[#FFB020] text-[#142344] px-3 sm:px-3.5 py-0.5 rounded-xl sm:rounded-2xl mt-1.5 sm:mt-0">
                     for good.
                   </span>
                 </h1>
 
                 {/* Concise Supporting Copy */}
-                <p className="text-base sm:text-lg text-[#36486B] dark:text-[#C4CEDF] max-w-xl leading-relaxed">
+                <p className="text-sm sm:text-lg text-[#36486B] dark:text-[#C4CEDF] max-w-xl leading-relaxed">
                   Say goodbye to faded paper receipts and fragile warranty cards. WarranTrack
                   centralizes purchases across participating retailers into one tamper-evident
                   vault with instant QR verification and real-time claim tracking.
                 </p>
 
                 {/* Primary CTA Row */}
-                <div className="flex flex-wrap items-center gap-4 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-5 pt-1">
                   {user ? (
                     <Link
                       to={getDashboardRoute()}
-                      className="px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
+                      className="min-h-[44px] px-6 sm:px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
                     >
                       <LayoutDashboard className="w-4 h-4 shrink-0" />
                       <span>
@@ -136,28 +136,30 @@ export const Landing: React.FC = () => {
                     <>
                       <Link
                         to="/register"
-                        className="px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
+                        className="min-h-[44px] px-6 sm:px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
                       >
                         <span>Create Customer Account</span>
                         <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
                       </Link>
                       <Link
                         to="/register/retailer"
-                        className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#142344] dark:text-[#FAF3E3] border-b-2 border-[#142344] dark:border-[#FFB020] pb-0.5 hover:border-[#FFB020] hover:text-[#36486B] dark:hover:text-[#FFB020] transition-colors"
+                        className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 text-sm sm:text-base font-bold text-[#142344] dark:text-[#FAF3E3] sm:border-b-2 sm:border-[#142344] dark:sm:border-[#FFB020] sm:pb-0.5 hover:border-[#FFB020] hover:text-[#36486B] dark:hover:text-[#FFB020] transition-colors"
                       >
                         <Store className="w-4 h-4 shrink-0" />
-                        <span>Register as Retailer</span>
+                        <span className="border-b-2 border-[#142344] dark:border-[#FFB020] sm:border-b-0 pb-0.5 sm:pb-0">
+                          Register as Retailer
+                        </span>
                       </Link>
                     </>
                   )}
                 </div>
 
                 {/* Interactive Category / Pass Swatch Switcher */}
-                <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                <div className="pt-1 sm:pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3.5">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#556585] dark:text-[#98A7C4]">
                     Pass Preview
                   </span>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     {PASS_SAMPLES.map((sample, idx) => {
                       const isActive = selectedSampleIdx === idx;
                       return (
@@ -186,93 +188,91 @@ export const Landing: React.FC = () => {
               </div>
 
               {/* Hero Visual Column — Layered Warranty Pass Preview */}
-              <div className="lg:col-span-5 relative flex items-center justify-center py-4 sm:py-6 animate-reveal reveal-delay-1">
-                {/* Circular geometric pedestal */}
+              <div className="lg:col-span-5 relative flex items-center justify-center py-6 sm:py-10 lg:py-6 animate-reveal reveal-delay-1">
+                {/* Circular geometric pedestal positioned behind card */}
                 <div
-                  className="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#EADAB6] dark:bg-[#1A2E59] dark:ring-1 dark:ring-[#FFB020]/25 relative flex items-center justify-center"
+                  className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-60 h-60 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full bg-[#EADAB6] dark:bg-[#1A2E59] dark:ring-1 dark:ring-[#FFB020]/25 flex items-center justify-center"
                   aria-hidden="true"
                 >
                   {/* Subtle inner ring */}
-                  <div className="w-52 h-52 sm:w-64 sm:h-64 rounded-full border border-dashed border-[#142344]/20 dark:border-[#FAF3E3]/20" />
+                  <div className="w-48 h-48 sm:w-60 sm:h-60 lg:w-64 lg:h-64 rounded-full border border-dashed border-[#142344]/20 dark:border-[#FAF3E3]/20" />
                 </div>
 
-                {/* Layered Warranty Pass Card */}
-                <div className="absolute inset-0 flex items-center justify-center px-2">
-                  <div className="relative w-full max-w-[330px] sm:max-w-[350px] bg-[#FAF3E3] dark:bg-[#142447] rounded-3xl border border-[#DFCFAE] dark:border-[#324D87] shadow-[0_24px_48px_-16px_rgba(20,35,68,0.28)] dark:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.65)] overflow-hidden transition-all duration-300">
-                    {/* Floating Amber Verified Badge */}
-                    <div className="bg-[#142344] dark:bg-[#080F1E] px-5 py-4 text-[#FAF3E3] flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-xl bg-[#FFB020] text-[#142344] flex items-center justify-center">
-                          <ShieldCheck className="w-4 h-4" />
+                {/* Layered Warranty Pass Card in normal document flow */}
+                <div className="relative z-10 w-full max-w-[340px] sm:max-w-[360px] bg-[#FAF3E3] dark:bg-[#142447] rounded-3xl border border-[#DFCFAE] dark:border-[#324D87] shadow-[0_24px_48px_-16px_rgba(20,35,68,0.28)] dark:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.65)] overflow-hidden transition-all duration-300">
+                  {/* Floating Amber Verified Badge */}
+                  <div className="bg-[#142344] dark:bg-[#080F1E] px-4 sm:px-5 py-3.5 sm:py-4 text-[#FAF3E3] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-xl bg-[#FFB020] text-[#142344] flex items-center justify-center shrink-0">
+                        <ShieldCheck className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFB020]">
+                          Digital Pass
                         </div>
-                        <div>
-                          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFB020]">
-                            Digital Pass
-                          </div>
-                          <div className="font-display text-xs font-bold text-[#FAF3E3]">
-                            {activeSample.brand}
-                          </div>
+                        <div className="font-display text-xs font-bold text-[#FAF3E3] truncate">
+                          {activeSample.brand}
                         </div>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFB020] text-[#142344] text-[10px] font-extrabold uppercase tracking-wider">
-                        Active
-                      </span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFB020] text-[#142344] text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                      Active
+                    </span>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
+                    <div>
+                      <div className="font-display text-sm sm:text-base font-extrabold text-[#142344] dark:text-[#FAF3E3] leading-snug">
+                        {activeSample.product}
+                      </div>
+                      <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-0.5">
+                        Retailer: <strong className="text-[#142344] dark:text-[#FAF3E3]">{activeSample.retailer}</strong>
+                      </div>
                     </div>
 
-                    {/* Card Body */}
-                    <div className="p-5 space-y-4">
-                      <div>
-                        <div className="font-display text-base font-extrabold text-[#142344] dark:text-[#FAF3E3] leading-snug">
-                          {activeSample.product}
+                    {/* QR & Metadata Split */}
+                    <div className="flex items-center gap-3 sm:gap-4 p-3 rounded-2xl bg-[#F3E5C6] dark:bg-[#0C172D] border border-[#E0CFAF] dark:border-[#2B4378]">
+                      {/* Crisp Geometric QR Emblem */}
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#FAF3E3] p-2 shrink-0 border border-[#DFCFAE] flex items-center justify-center">
+                        <QrCode className="w-10 h-10 sm:w-12 sm:h-12 text-[#142344]" />
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#556585] dark:text-[#98A7C4]">
+                          Serial Number
                         </div>
-                        <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-0.5">
-                          Retailer: <strong className="text-[#142344] dark:text-[#FAF3E3]">{activeSample.retailer}</strong>
+                        <div className="font-mono text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
+                          {activeSample.serial}
+                        </div>
+                        <div className="text-[11px] font-semibold text-[#142344] dark:text-[#FFB020]">
+                          Valid thru {activeSample.expiry}
                         </div>
                       </div>
+                    </div>
 
-                      {/* QR & Metadata Split */}
-                      <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F3E5C6] dark:bg-[#0C172D] border border-[#E0CFAF] dark:border-[#2B4378]">
-                        {/* Crisp Geometric QR Emblem */}
-                        <div className="w-16 h-16 rounded-xl bg-[#FAF3E3] p-2 shrink-0 border border-[#DFCFAE] flex items-center justify-center">
-                          <QrCode className="w-12 h-12 text-[#142344]" />
-                        </div>
-                        <div className="min-w-0 space-y-1">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#556585] dark:text-[#98A7C4]">
-                            Serial Number
-                          </div>
-                          <div className="font-mono text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
-                            {activeSample.serial}
-                          </div>
-                          <div className="text-[11px] font-semibold text-[#142344] dark:text-[#FFB020]">
-                            Valid thru {activeSample.expiry}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#E6D6B8] dark:border-[#243966]">
-                        <span className="font-semibold text-[#36486B] dark:text-[#C4CEDF] truncate">
-                          {activeSample.coverage}
-                        </span>
-                        <span className="font-mono font-bold text-[#142344] dark:text-[#FFB020] shrink-0 ml-2">
-                          {activeSample.tokenCode}
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] pt-1 border-t border-[#E6D6B8] dark:border-[#243966]">
+                      <span className="font-semibold text-[#36486B] dark:text-[#C4CEDF] truncate">
+                        {activeSample.coverage}
+                      </span>
+                      <span className="font-mono font-bold text-[#142344] dark:text-[#FFB020] shrink-0">
+                        {activeSample.tokenCode}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Floating Amber Accent Pill (top-right, desktop/tablet) */}
+                {/* Floating Amber Accent Pill (top-right, tablet/desktop) */}
                 <div
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFB020] text-[#142344] text-[11px] font-extrabold shadow-md absolute top-4 right-2 animate-float-slow"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFB020] text-[#142344] text-[11px] font-extrabold shadow-md absolute top-2 right-2 z-20 animate-float-slow"
                   aria-hidden="true"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>QR Tamper-Proof</span>
                 </div>
 
-                {/* Floating Navy Accent Pill (bottom-left, desktop/tablet) */}
+                {/* Floating Navy Accent Pill (bottom-left, tablet/desktop) */}
                 <div
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#142344] dark:bg-[#FAF3E3] text-[#FAF3E3] dark:text-[#142344] text-[11px] font-bold shadow-md border border-[#243966] dark:border-[#E0CFAF] absolute bottom-4 left-2 animate-float-reverse"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#142344] dark:bg-[#FAF3E3] text-[#FAF3E3] dark:text-[#142344] text-[11px] font-bold shadow-md border border-[#243966] dark:border-[#E0CFAF] absolute bottom-2 left-2 z-20 animate-float-reverse"
                   aria-hidden="true"
                 >
                   <Clock className="w-3.5 h-3.5 text-[#FFB020] dark:text-[#142344]" />
@@ -282,23 +282,23 @@ export const Landing: React.FC = () => {
             </div>
 
             {/* Anchoring Navy Bottom Feature Strip (Matching Reference Bottom Band) */}
-            <div className="bg-[#142344] dark:bg-[#080F1E] text-[#FAF3E3] px-6 sm:px-10 lg:px-14 py-4 sm:py-5 border-t border-[#223562] dark:border-[#243966]">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+            <div className="bg-[#142344] dark:bg-[#080F1E] text-[#FAF3E3] px-5 sm:px-10 lg:px-14 py-4 sm:py-5 border-t border-[#223562] dark:border-[#243966]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 {[
                   { value: '100%', label: 'Tamper-Proof QR Tokens' },
                   { value: '0 Sheets', label: 'Paper Receipt Waste' },
                   { value: '< 2 min', label: 'Claim Submissions' },
                   { value: '1 Vault', label: 'All Participating Retailers' },
                 ].map((stat) => (
-                  <div key={stat.label} className="flex items-center gap-2.5">
+                  <div key={stat.label} className="flex items-center gap-2.5 min-w-0">
                     <span className="w-5 h-5 rounded-full bg-[#FFB020]/20 text-[#FFB020] flex items-center justify-center shrink-0">
                       <Check className="w-3 h-3 stroke-[3]" />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 leading-snug">
                       <span className="font-display font-extrabold text-sm text-[#FAF3E3] mr-1.5">
                         {stat.value}
                       </span>
-                      <span className="text-xs text-[#C4CEDF] truncate">{stat.label}</span>
+                      <span className="text-xs text-[#C4CEDF]">{stat.label}</span>
                     </div>
                   </div>
                 ))}
@@ -403,7 +403,7 @@ export const Landing: React.FC = () => {
         </section>
 
         {/* 3. SHOWCASE PILLARS (60-30-10 Alternating Contrast) */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {/* Pillar 1: Linen */}
           <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-7 sm:p-8 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs space-y-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all">
             <div className="space-y-4">
@@ -460,7 +460,7 @@ export const Landing: React.FC = () => {
           </div>
 
           {/* Pillar 3: Linen */}
-          <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-7 sm:p-8 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs space-y-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all">
+          <div className="md:col-span-2 lg:col-span-1 bg-[#FAF3E3] dark:bg-[#101D38] p-7 sm:p-8 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs space-y-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all">
             <div className="space-y-4">
               <div className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2A4070] w-12 h-12 rounded-2xl flex items-center justify-center">
                 <RefreshCw className="w-6 h-6" />
@@ -503,7 +503,7 @@ export const Landing: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {/* Step 01 - Cream */}
             <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] p-7 space-y-4 shadow-xs">
               <div className="flex items-center justify-between">
@@ -543,7 +543,7 @@ export const Landing: React.FC = () => {
             </div>
 
             {/* Step 03 - Amber */}
-            <div className="bg-[#FFB020] text-[#142344] rounded-3xl border border-[#E39B14] p-7 space-y-4 shadow-md">
+            <div className="md:col-span-2 lg:col-span-1 bg-[#FFB020] text-[#142344] rounded-3xl border border-[#E39B14] p-7 space-y-4 shadow-md">
               <div className="flex items-center justify-between">
                 <span className="font-display text-3xl font-extrabold text-[#142344]">
                   03
@@ -582,7 +582,7 @@ export const Landing: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
                 quote:
@@ -605,10 +605,10 @@ export const Landing: React.FC = () => {
                 role: 'Verified Consumer',
                 stars: 5,
               },
-            ].map((item) => (
+            ].map((item, idx) => (
               <div
                 key={item.author}
-                className="bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border border-[#DFCFAE] dark:border-[#2B4378] space-y-4 flex flex-col justify-between"
+                className={`${idx === 2 ? 'md:col-span-2 lg:col-span-1 ' : ''}bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border border-[#DFCFAE] dark:border-[#2B4378] space-y-4 flex flex-col justify-between`}
               >
                 <div className="flex items-center gap-1 text-[#FFB020]">
                   {[...Array(item.stars)].map((_, s) => (
@@ -637,7 +637,7 @@ export const Landing: React.FC = () => {
         </section>
 
         {/* 6. MINIMALIST GUARANTEE STRIP */}
-        <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-6 border-y border-[#DFCFAE] dark:border-[#243966]">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 py-6 border-y border-[#DFCFAE] dark:border-[#243966]">
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
               <Lock className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />

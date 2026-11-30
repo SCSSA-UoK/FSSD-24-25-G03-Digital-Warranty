@@ -146,7 +146,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
   return (
     <>
       {/* Desktop Persistent Sidebar (>= 1024px) */}
-      <aside className="hidden lg:flex lg:w-60 xl:w-64 bg-[#FAF3E3] dark:bg-[#0C162B] border-r border-[#E0CFAF] dark:border-[#203460] sticky top-[70px] h-[calc(100vh-70px)] overflow-y-auto flex-col lg:p-3.5 xl:p-4 shrink-0 transition-colors">
+      <aside className="hidden lg:flex lg:w-60 xl:w-64 bg-[#FAF3E3] dark:bg-[#0C162B] border-r border-[#E0CFAF] dark:border-[#203460] sticky top-[70px] h-[calc(100dvh-70px)] overflow-y-auto flex-col lg:p-3.5 xl:p-4 shrink-0 transition-colors">
         {renderNavItems()}
       </aside>
 
@@ -161,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
           />
 
           {/* Drawer Content */}
-          <div className="relative w-72 max-w-[85vw] bg-[#FAF3E3] dark:bg-[#0C162B] border-r border-[#E0CFAF] dark:border-[#203460] h-full flex flex-col p-4 shadow-2xl z-10 transition-transform duration-300 ease-in-out">
+          <div className="relative w-72 max-w-[85vw] bg-[#FAF3E3] dark:bg-[#0C162B] border-r border-[#E0CFAF] dark:border-[#203460] h-[100dvh] flex flex-col p-4 shadow-2xl z-10 transition-transform duration-300 ease-in-out">
             {/* Drawer Header */}
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E0CFAF] dark:border-[#243966]">
               <div className="flex items-center gap-2.5">

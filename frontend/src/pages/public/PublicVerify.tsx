@@ -155,23 +155,23 @@ export const PublicVerify: React.FC = () => {
         </div>
 
         {/* Non-sensitive Public Details */}
-        <div className="p-5 sm:p-7 space-y-5">
+        <div className="p-4 sm:p-7 space-y-5">
           <div className="flex items-start gap-3.5 pb-4 border-b border-[#E5D6B8] dark:border-[#243966]">
             <div className="p-2.5 bg-[#EFE2C8] dark:bg-[#1B2C52] rounded-xl text-[#142344] dark:text-[#FFB020] shrink-0">
               <Package className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider">
                 Product
               </div>
-              <div className="font-display font-extrabold text-base text-[#142344] dark:text-[#FAF3E3]">
+              <div className="font-display font-extrabold text-base text-[#142344] dark:text-[#FAF3E3] break-words">
                 {warranty.productBrand} {warranty.productName}
               </div>
-              <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC]">
+              <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC] break-words">
                 Model: {warranty.productModel}
               </div>
               {warranty.serialNumber && (
-                <div className="mt-1.5 inline-flex items-center text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F3E5C6] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2B4378]">
+                <div className="mt-1.5 inline-flex items-center text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F3E5C6] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2B4378] break-all">
                   S/N: {warranty.serialNumber}
                 </div>
               )}
@@ -182,11 +182,11 @@ export const PublicVerify: React.FC = () => {
             <div className="p-2.5 bg-[#EFE2C8] dark:bg-[#1B2C52] rounded-xl text-[#142344] dark:text-[#FFB020] shrink-0">
               <Store className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider">
                 Authorized Retailer
               </div>
-              <div className="font-bold text-[#142344] dark:text-[#FAF3E3]">
+              <div className="font-bold text-[#142344] dark:text-[#FAF3E3] break-words">
                 {warranty.retailerBusinessName}
               </div>
             </div>

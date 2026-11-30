@@ -194,6 +194,10 @@
     --color-blue-950: #162647;
   }
 
+  html, body {
+    overflow-x: clip;
+  }
+
   body {
     background-color: #F3E5C6;
     color: #142344;
@@ -201,7 +205,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 0.25s ease, color 0.25s ease;
-    overflow-x: hidden;
+  }
+
+  button, a {
+    touch-action: manipulation;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
   }
 
   html.dark body {

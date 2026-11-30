@@ -14,6 +14,7 @@ import {
   Clock,
   Inbox,
   Menu,
+  X,
   LayoutDashboard,
 } from 'lucide-react';
 import { NotificationItem } from '../types';
@@ -33,6 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { user, logout } = useAuth();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [publicMenuOpen, setPublicMenuOpen] = useState(false);
   const [filterMode, setFilterMode] = useState<'ALL' | 'UNREAD'>('ALL');
   const [markingAll, setMarkingAll] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -46,7 +48,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     return '/customer';
   };
 
-  // Click-outside and Escape key listener to close popover
+  // Close mobile public menu on route change
+  useEffect(() => {
+    setPublicMenuOpen(false);
+  }, [location.pathname, location.hash]);
+
+  // Click-outside and Escape key listener to close popovers/menus
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
@@ -57,10 +64,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setShowNotifications(false);
+        setPublicMenuOpen(false);
       }
     };
 
-    if (showNotifications) {
+    if (showNotifications || publicMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
       document.addEventListener('touchstart', handleClickOutside);
       document.addEventListener('keydown', handleKeyDown);
@@ -71,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showNotifications]);
+  }, [showNotifications, publicMenuOpen]);
 
   const handleNotificationClick = async (n: NotificationItem) => {
     const isUnread = !Boolean(n.isRead === true || n.read === true);
@@ -125,27 +133,37 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="bg-[#FAF3E3]/95 dark:bg-[#080F1E]/95 border-b border-[#E0CFAF] dark:border-[#203460] sticky top-0 z-30 transition-colors backdrop-blur-sm">
-      <div className="max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 h-16 sm:h-[70px] flex items-center justify-between gap-4">
+      <div className="max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 h-16 sm:h-[70px] flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Mobile Nav Hamburger + Brand */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {user && isDashboardRoute && (
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          {user && isDashboardRoute ? (
             <button
               type="button"
               onClick={onToggleMobileNav}
-              className="lg:hidden p-2 -ml-1 rounded-xl text-[#142344] dark:text-[#F3E5C6] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
+              className="lg:hidden p-2 -ml-1 rounded-xl text-[#142344] dark:text-[#F3E5C6] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer shrink-0"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileNavOpen}
             >
               <Menu className="w-5 h-5" />
             </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPublicMenuOpen((prev) => !prev)}
+              className="md:hidden p-2 -ml-1 rounded-xl text-[#142344] dark:text-[#F3E5C6] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer shrink-0"
+              aria-label="Toggle site navigation"
+              aria-expanded={publicMenuOpen}
+            >
+              {publicMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           )}
 
-          <Link to={getHomeRoute()} className="flex items-center gap-2.5 group transition">
-            <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FAF3E3] p-2 rounded-2xl shrink-0 shadow-xs border border-[#243966] group-hover:-translate-y-0.5 transition-transform">
-              <ShieldCheck className="w-5 h-5 text-[#FFB020]" />
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#0D182E]" />
+          <Link to={getHomeRoute()} className="flex items-center gap-2 sm:gap-2.5 group transition min-w-0">
+            <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FAF3E3] p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shrink-0 shadow-xs border border-[#243966] group-hover:-translate-y-0.5 transition-transform">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#FFB020]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#0D182E]" />
             </div>
-            <span className="font-display text-base sm:text-lg tracking-[0.14em] uppercase text-[#142344] dark:text-[#FAF3E3] font-extrabold">
+            <span className="font-display text-sm sm:text-lg tracking-[0.1em] sm:tracking-[0.14em] uppercase text-[#142344] dark:text-[#FAF3E3] font-extrabold truncate">
               WARRAN<span className="text-[#D48A00] dark:text-[#FFB020]">TRACK</span>
             </span>
           </Link>
@@ -155,32 +173,32 @@ export const Navbar: React.FC<NavbarProps> = ({
         {!isDashboardRoute && (
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#36486B] dark:text-[#CBD5E8]"
+            className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-semibold text-[#36486B] dark:text-[#CBD5E8]"
           >
             <a
               href={isLanding ? '#capabilities' : '/#capabilities'}
-              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group"
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
             >
               <span>Capabilities</span>
               <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
             </a>
             <a
               href={isLanding ? '#how-it-works' : '/#how-it-works'}
-              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group"
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
             >
               <span>How It Works</span>
               <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
             </a>
             <a
               href={isLanding ? '#reviews' : '/#reviews'}
-              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group"
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
             >
               <span>Reviews</span>
               <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
             </a>
             <Link
               to="/register/retailer"
-              className={`relative py-1 transition-colors group ${
+              className={`relative py-1 transition-colors group whitespace-nowrap ${
                 location.pathname === '/register/retailer'
                   ? 'text-[#142344] dark:text-[#FAF3E3]'
                   : 'hover:text-[#142344] dark:hover:text-[#FAF3E3]'
@@ -199,7 +217,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
 
         {/* Right Nav */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <ThemeToggle />
 
           {user ? (
@@ -207,7 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {!isDashboardRoute && (
                 <Link
                   to={getHomeRoute()}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#142344] bg-[#FFB020] hover:bg-[#EDA012] rounded-full shadow-xs hover:-translate-y-0.5 transition-all"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#142344] bg-[#FFB020] hover:bg-[#EDA012] rounded-full shadow-xs hover:-translate-y-0.5 transition-all whitespace-nowrap"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Go to Dashboard</span>
@@ -242,17 +260,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {/* Notifications Dropdown Panel */}
                 {showNotifications && (
-                  <div className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto mt-2 sm:w-[420px] max-w-[calc(100vw-1rem)] bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] py-0 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                  <div className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto mt-2 sm:w-[420px] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] flex flex-col bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] py-0 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                     {/* Header */}
-                    <div className="p-4 bg-[#EFE2C8] dark:bg-[#16274B] border-b border-[#E0CFAF] dark:border-[#2A4172] flex items-center justify-between">
-                      <div className="flex items-center gap-2">
+                    <div className="p-4 bg-[#EFE2C8] dark:bg-[#16274B] border-b border-[#E0CFAF] dark:border-[#2A4172] flex items-center justify-between gap-2 shrink-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <span className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3]">Notifications</span>
                         {unreadCount > 0 ? (
-                          <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-[#FFB020] text-[#142344]">
+                          <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-[#FFB020] text-[#142344] shrink-0">
                             {unreadCount} unread
                           </span>
                         ) : (
-                          <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#E6D6B5] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#B8C4DC]">
+                          <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#E6D6B5] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#B8C4DC] shrink-0">
                             All caught up
                           </span>
                         )}
@@ -263,7 +281,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           type="button"
                           onClick={handleMarkAllAsRead}
                           disabled={markingAll}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#142344] dark:text-[#FFB020] hover:bg-[#E4D3B1] dark:hover:bg-[#1B2C52] font-bold px-2.5 py-1 rounded-full transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#142344] dark:text-[#FFB020] hover:bg-[#E4D3B1] dark:hover:bg-[#1B2C52] font-bold px-2.5 py-1 rounded-full transition cursor-pointer disabled:opacity-50 shrink-0"
                           title="Mark all notifications as read"
                         >
                           <CheckCheck className="w-3.5 h-3.5" />
@@ -273,7 +291,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Filter Tabs */}
-                    <div className="px-4 py-2.5 bg-[#F5EBDA] dark:bg-[#12203E] border-b border-[#E0CFAF] dark:border-[#243966] flex items-center gap-2 text-xs">
+                    <div className="px-4 py-2.5 bg-[#F5EBDA] dark:bg-[#12203E] border-b border-[#E0CFAF] dark:border-[#243966] flex items-center gap-2 text-xs shrink-0">
                       <button
                         type="button"
                         onClick={() => setFilterMode('ALL')}
@@ -306,7 +324,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Notification List */}
-                    <div className="max-h-[380px] overflow-y-auto divide-y divide-[#EADBC0] dark:divide-[#243966]">
+                    <div className="flex-1 min-h-0 max-h-[380px] overflow-y-auto divide-y divide-[#EADBC0] dark:divide-[#243966]">
                       {displayedNotifications.length === 0 ? (
                         <div className="px-6 py-10 text-center space-y-2">
                           <Inbox className="w-10 h-10 mx-auto text-[#B5A382] dark:text-[#4F628B]" />
@@ -391,7 +409,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Footer */}
-                    <div className="px-4 py-2.5 bg-[#EFE2C8] dark:bg-[#16274B] border-t border-[#E0CFAF] dark:border-[#2A4172] flex items-center justify-between text-xs">
+                    <div className="px-4 py-2.5 bg-[#EFE2C8] dark:bg-[#16274B] border-t border-[#E0CFAF] dark:border-[#2A4172] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
                       <span className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Clicking an alert opens the record</span>
                       <Link
                         to="/notifications"
@@ -409,7 +427,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* User details & Profile Link */}
               <Link
                 to={user.role === 'CUSTOMER' ? '/customer/profile' : user.role === 'RETAILER' ? '/retailer/profile' : '#'}
-                className="flex items-center gap-2.5 text-left p-1.5 rounded-2xl hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition group"
+                className="flex items-center gap-2.5 text-left p-1 sm:p-1.5 rounded-2xl hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition group"
                 title={user.role === 'CUSTOMER' ? 'View My Customer Profile' : 'View Profile'}
               >
                 <div className="w-8 h-8 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-bold text-xs shrink-0 group-hover:bg-[#FFB020] group-hover:text-[#142344] transition">
@@ -435,16 +453,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-3">
               <Link
                 to="/login"
-                className="text-xs sm:text-sm font-bold text-[#142344] hover:text-[#36486B] dark:text-[#FAF3E3] dark:hover:text-[#FFB020] px-3 sm:px-4 py-2 rounded-full hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition"
+                className="hidden sm:inline-flex text-xs sm:text-sm font-bold text-[#142344] hover:text-[#36486B] dark:text-[#FAF3E3] dark:hover:text-[#FFB020] px-3 sm:px-4 py-2 rounded-full hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition whitespace-nowrap"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="text-xs sm:text-sm font-bold bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] px-4 sm:px-5 py-2 rounded-full shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all"
+                className="text-xs sm:text-sm font-bold bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] px-3.5 sm:px-5 py-2 rounded-full shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap"
               >
                 Get Started
               </Link>
@@ -452,6 +470,70 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
       </div>
+
+      {/* Mobile Public / Auth Navigation Drawer */}
+      {!isDashboardRoute && publicMenuOpen && (
+        <div className="md:hidden border-t border-[#E0CFAF] dark:border-[#203460] bg-[#FAF3E3] dark:bg-[#0B1426] px-4 py-4 space-y-1.5 animate-in fade-in duration-150">
+          <a
+            href={isLanding ? '#capabilities' : '/#capabilities'}
+            onClick={() => setPublicMenuOpen(false)}
+            className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
+          >
+            Capabilities
+          </a>
+          <a
+            href={isLanding ? '#how-it-works' : '/#how-it-works'}
+            onClick={() => setPublicMenuOpen(false)}
+            className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
+          >
+            How It Works
+          </a>
+          <a
+            href={isLanding ? '#reviews' : '/#reviews'}
+            onClick={() => setPublicMenuOpen(false)}
+            className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
+          >
+            Reviews
+          </a>
+          <Link
+            to="/register/retailer"
+            onClick={() => setPublicMenuOpen(false)}
+            className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
+          >
+            For Retailers
+          </Link>
+
+          <div className="pt-2.5 mt-2 border-t border-[#E5D6B8] dark:border-[#203460] flex flex-col gap-2">
+            {user ? (
+              <Link
+                to={getHomeRoute()}
+                onClick={() => setPublicMenuOpen(false)}
+                className="w-full px-4 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold text-sm rounded-full flex items-center justify-center gap-2 transition"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Go to Dashboard</span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={() => setPublicMenuOpen(false)}
+                  className="w-full px-4 py-2.5 border border-[#D6C39E] dark:border-[#2A4172] text-[#142344] dark:text-[#FAF3E3] font-bold text-sm rounded-full text-center hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setPublicMenuOpen(false)}
+                  className="w-full px-4 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold text-sm rounded-full text-center transition"
+                >
+                  Create Customer Account
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };

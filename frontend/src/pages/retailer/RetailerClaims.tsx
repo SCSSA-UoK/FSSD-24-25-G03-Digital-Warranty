@@ -1189,8 +1189,8 @@ export const RetailerClaims: React.FC = () => {
 
       {/* Decision Modal (Approve or Reject) */}
       {decisionModal && selectedClaim && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 {decisionModal === 'APPROVE' ? 'Approve Warranty Coverage' : 'Reject Warranty Claim'}
@@ -1321,8 +1321,8 @@ export const RetailerClaims: React.FC = () => {
 
       {/* Request Info Modal */}
       {infoModal && selectedClaim && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Request Information from Customer</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -1391,8 +1391,8 @@ export const RetailerClaims: React.FC = () => {
 
       {/* Service Progress Modal */}
       {serviceModal && selectedClaim && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Log Workshop Service Update</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -1462,8 +1462,8 @@ export const RetailerClaims: React.FC = () => {
 
       {/* Complete Claim Modal */}
       {completeModal && selectedClaim && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Finalize & Complete Claim</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">

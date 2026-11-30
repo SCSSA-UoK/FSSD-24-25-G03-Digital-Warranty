@@ -23,7 +23,7 @@ export const Layout: React.FC = () => {
   const isLandingRoute = location.pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3E5C6] dark:bg-[#080F1E] text-[#142344] dark:text-[#FAF3E3] transition-colors duration-200">
+    <div className="min-h-[100dvh] overflow-x-clip flex flex-col bg-[#F3E5C6] dark:bg-[#080F1E] text-[#142344] dark:text-[#FAF3E3] transition-colors duration-200">
       <Navbar
         onToggleMobileNav={() => setMobileNavOpen((prev) => !prev)}
         mobileNavOpen={mobileNavOpen}

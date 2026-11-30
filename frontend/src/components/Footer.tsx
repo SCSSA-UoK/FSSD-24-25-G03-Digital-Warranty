@@ -26,9 +26,9 @@ export const Footer: React.FC = () => {
       />
 
       <div className="relative max-w-7xl xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#253A6B]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 pb-10 border-b border-[#253A6B]">
           {/* Brand Column */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="sm:col-span-2 lg:col-span-5 space-y-4">
             <Link to="/" className="inline-flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-2xl bg-[#FAF3E3] text-[#142344] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
                 <ShieldCheck className="w-5 h-5 text-[#142344]" />
@@ -48,7 +48,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Platform Links */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-[#FFB020]">
               Platform
             </h4>
@@ -77,7 +77,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Account Links */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-[#FFB020]">
               Account
             </h4>
@@ -137,7 +137,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Trust Highlights */}
-          <div className="md:col-span-3 space-y-3">
+          <div className="sm:col-span-2 lg:col-span-3 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-[#FFB020]">
               Built For Trust
             </h4>

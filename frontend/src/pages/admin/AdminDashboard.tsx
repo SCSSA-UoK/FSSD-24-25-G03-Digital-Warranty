@@ -283,7 +283,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {/* Donut Visual & Center Stats */}
-            <div className="py-4 flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div className="py-4 flex flex-col sm:flex-row xl:flex-col 2xl:flex-row items-center justify-center gap-6">
               <div className="relative w-40 h-40 shrink-0">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 140 140">
                   {/* Background Empty Ring */}
@@ -555,13 +555,13 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Claims Breakdown Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-6 space-y-4">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Platform Claims by Status</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {stats?.claimsByStatus &&
             Object.entries(stats.claimsByStatus).map(([status, count]) => (
-              <div key={status} className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800">
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{status.replace(/_/g, ' ')}</div>
+              <div key={status} className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800 min-w-0">
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 break-words">{status.replace(/_/g, ' ')}</div>
                 <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1">{count}</div>
               </div>
             ))}

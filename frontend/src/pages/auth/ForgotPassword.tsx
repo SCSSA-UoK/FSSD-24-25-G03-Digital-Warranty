@@ -252,9 +252,9 @@ export const ForgotPassword: React.FC = () => {
 
         {/* Step Progress Pills */}
         {step !== 'SUCCESS' && (
-          <div className="flex items-center justify-center gap-2 mb-6">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-6">
             <div
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition ${
                 step === 'REQUEST'
                   ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] shadow-xs'
                   : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
@@ -263,9 +263,9 @@ export const ForgotPassword: React.FC = () => {
               <span>1</span>
               <span>Email</span>
             </div>
-            <div className="w-3 h-0.5 bg-[#D6C39E] dark:bg-[#283E6B]"></div>
+            <div className="w-2.5 sm:w-3 h-0.5 bg-[#D6C39E] dark:bg-[#283E6B]"></div>
             <div
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition ${
                 step === 'VERIFY_OTP'
                   ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] shadow-xs'
                   : step === 'SET_PASSWORD'
@@ -276,9 +276,9 @@ export const ForgotPassword: React.FC = () => {
               <span>2</span>
               <span>Verify OTP</span>
             </div>
-            <div className="w-3 h-0.5 bg-[#D6C39E] dark:bg-[#283E6B]"></div>
+            <div className="w-2.5 sm:w-3 h-0.5 bg-[#D6C39E] dark:bg-[#283E6B]"></div>
             <div
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition ${
                 step === 'SET_PASSWORD'
                   ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] shadow-xs'
                   : 'bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#556585] dark:text-[#98A7C4] border border-[#D6C39E] dark:border-[#243966]'
@@ -388,7 +388,7 @@ export const ForgotPassword: React.FC = () => {
                 maxLength={6}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full px-4 py-3 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-2xl font-mono font-bold tracking-[0.35em] text-center"
+                className="w-full px-3 sm:px-4 py-3 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-xl sm:text-2xl font-mono font-bold tracking-[0.2em] sm:tracking-[0.35em] text-center"
                 placeholder="••••••"
                 autoFocus
               />

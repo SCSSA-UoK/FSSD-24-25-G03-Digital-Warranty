@@ -224,9 +224,9 @@ export const ChatbotWidget: React.FC = () => {
   const suggestions = ROLE_SUGGESTIONS[role] ?? ROLE_SUGGESTIONS.GUEST;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end">
       {isOpen && (
-        <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[400px] h-[520px] max-h-[78vh] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] bg-[#FAF3E3] dark:bg-[#101D38] flex flex-col overflow-hidden">
+        <div className="mb-3 w-[calc(100vw-1.5rem)] sm:w-[390px] md:w-[410px] h-[min(520px,calc(100dvh-5.5rem))] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] bg-[#FAF3E3] dark:bg-[#101D38] flex flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-[#142344] dark:bg-[#16274B] text-[#FAF3E3] px-4 py-3 flex items-center justify-between border-b border-[#243966] dark:border-[#2A4172]">
             <div className="flex items-center gap-2.5">
