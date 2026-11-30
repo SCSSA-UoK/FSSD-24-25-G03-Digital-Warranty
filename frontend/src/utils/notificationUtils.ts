@@ -73,16 +73,16 @@ export const getNotificationMeta = (type?: string): NotificationMeta => {
     case 'ADDITIONAL_INFO_PROVIDED':
       return {
         category: 'Warranty Claim',
-        badgeBg: 'bg-purple-50 dark:bg-purple-950/60',
-        badgeText: 'text-purple-700 dark:text-purple-300',
-        badgeBorder: 'border-purple-200 dark:border-purple-800/60',
+        badgeBg: 'bg-[#FFF1D2] dark:bg-[#2A2618]',
+        badgeText: 'text-[#8F5800] dark:text-[#FFB020]',
+        badgeBorder: 'border-[#FAD37A] dark:border-[#5E3A00]',
       };
     case 'PURCHASE_LINKED':
       return {
         category: 'Digital Warranty',
-        badgeBg: 'bg-blue-50 dark:bg-blue-950/60',
-        badgeText: 'text-blue-700 dark:text-blue-300',
-        badgeBorder: 'border-blue-200 dark:border-blue-800/60',
+        badgeBg: 'bg-[#EBF0F7] dark:bg-[#1B2C52]',
+        badgeText: 'text-[#142344] dark:text-[#FAF3E3]',
+        badgeBorder: 'border-[#C8D4E8] dark:border-[#2B4378]',
       };
     case 'RETAILER_APPROVED':
     case 'RETAILER_SUSPENDED':

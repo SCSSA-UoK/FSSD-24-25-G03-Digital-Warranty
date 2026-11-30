@@ -117,7 +117,7 @@ export const CustomerWarranties: React.FC = () => {
                 className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition overflow-hidden flex flex-col justify-between"
               >
                 {/* Card Header */}
-                <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between bg-slate-50/70 dark:bg-[#12331E]/60">
+                <div className="p-5 border-b border-[#E5D6B8] dark:border-[#243966] flex items-start justify-between bg-[#EFE2C8]/60 dark:bg-[#1B2C52]/70">
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       {w.retailerBusinessName}
@@ -315,7 +315,7 @@ export const CustomerWarranties: React.FC = () => {
             <div className="p-4 sm:p-8 bg-gradient-to-b from-amber-50/40 via-white to-amber-50/20 dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-800/80 border-4 sm:border-8 border-double border-amber-600/30 dark:border-amber-500/40 rounded-xl space-y-4 sm:space-y-6 text-center print:bg-white print:border-amber-600/30">
               <div className="flex items-center justify-center gap-2 text-amber-700 dark:text-amber-400 print:text-amber-700">
                 <Award className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-                <span className="text-base sm:text-xl font-serif font-bold uppercase tracking-widest text-slate-900 dark:text-slate-100 print:text-slate-900">
+                <span className="text-base sm:text-xl font-display font-extrabold uppercase tracking-widest text-slate-900 dark:text-slate-100 print:text-slate-900">
                   WarranTrack Digital Certificate
                 </span>
               </div>

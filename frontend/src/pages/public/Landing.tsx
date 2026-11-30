@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -9,18 +9,73 @@ import {
   LayoutDashboard,
   Star,
   Lock,
-  Sparkles,
   RefreshCw,
   Smartphone,
   Award,
   CheckCircle2,
   Clock,
   Layers,
+  Check,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { HeroGeometricBackdrop, NavyBannerDecor } from '../../components/GeometricDecor';
+
+interface PassSample {
+  id: string;
+  label: string;
+  swatchColor: string;
+  product: string;
+  brand: string;
+  serial: string;
+  retailer: string;
+  expiry: string;
+  coverage: string;
+  tokenCode: string;
+}
+
+const PASS_SAMPLES: PassSample[] = [
+  {
+    id: 'audio',
+    label: 'Audio Gear',
+    swatchColor: '#142344',
+    product: 'Studio ANC Wireless Headphones',
+    brand: 'Aldervik Audio',
+    serial: 'WT-AUD-94821',
+    retailer: 'Apex Sound & Tech',
+    expiry: 'Nov 2028',
+    coverage: '24 Months Full Replacement',
+    tokenCode: 'WT-QR-8841-A9',
+  },
+  {
+    id: 'electronics',
+    label: 'Electronics',
+    swatchColor: '#FFB020',
+    product: 'ProBook 14 Creator Laptop',
+    brand: 'Nordic Compute',
+    serial: 'WT-ELC-30294',
+    retailer: 'Metro Electronics',
+    expiry: 'Mar 2029',
+    coverage: '36 Months Hardware Care',
+    tokenCode: 'WT-QR-4192-E3',
+  },
+  {
+    id: 'appliances',
+    label: 'Appliances',
+    swatchColor: '#5B6B8A',
+    product: 'Barista Precision Espresso',
+    brand: 'Kettler Home',
+    serial: 'WT-HOM-77105',
+    retailer: 'Harbor Living Co.',
+    expiry: 'Aug 2028',
+    coverage: '24 Months Service & Parts',
+    tokenCode: 'WT-QR-7720-H6',
+  },
+];
 
 export const Landing: React.FC = () => {
   const { user } = useAuth();
+  const [selectedSampleIdx, setSelectedSampleIdx] = useState(0);
+  const activeSample = PASS_SAMPLES[selectedSampleIdx];
 
   const getDashboardRoute = () => {
     if (!user) return '/login';
@@ -30,400 +85,650 @@ export const Landing: React.FC = () => {
   };
 
   return (
-    <div className="space-y-20 sm:space-y-28 py-6 sm:py-12">
+    <div className="w-full overflow-x-hidden">
       {/* 1. HERO SECTION */}
-      <section className="text-center max-w-4xl mx-auto space-y-6 pt-2 sm:pt-6 px-3">
-        {/* Eyebrow Badge */}
-        <div className="inline-flex items-center gap-2.5 bg-[#C5D8C4] dark:bg-[#163C27] border border-[#AEC5AD] dark:border-[#245D3B] text-[#133A24] dark:text-[#86E4AE] px-4.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-[#1E5234] dark:text-[#86E4AE] shrink-0" />
-          <span>Botanical Digital Warranty Ecosystem</span>
-        </div>
+      <section className="relative bg-linen-dots pt-6 sm:pt-10 lg:pt-14 pb-12 sm:pb-16 lg:pb-20 overflow-hidden">
+        <HeroGeometricBackdrop />
 
-        {/* Editorial Serif Headline */}
-        <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-normal text-[#0C2114] dark:text-[#F3F7F2] tracking-tight leading-[1.12]">
-          Say goodbye to lost paper receipts &amp;{' '}
-          <span className="italic font-light text-[#1F5437] dark:text-[#86E4AE]">
-            fragile warranty cards.
-          </span>
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-base sm:text-lg lg:text-xl text-[#345741] dark:text-[#A7C8B4] max-w-2xl mx-auto font-sans leading-relaxed">
-          WarranTrack centralizes warranties from participating retailers into one unified,
-          tamper-evident vault. Verify coverage via cryptographic QR tokens, submit audited claims,
-          and track repairs in real-time.
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-4 w-full max-w-md sm:max-w-none mx-auto">
-          {user ? (
-            <Link
-              to={getDashboardRoute()}
-              className="w-full sm:w-auto px-8 py-3.5 bg-[#17432A] dark:bg-[#F5EFE6] text-[#F3F7F2] dark:text-[#0C2114] font-bold rounded-full hover:bg-[#113521] dark:hover:bg-[#EBE2D4] shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 text-sm sm:text-base group"
-            >
-              <LayoutDashboard className="w-4 h-4 shrink-0 text-[#86E4AE] dark:text-[#17432A]" />
-              <span>
-                Go to {user.role === 'ADMIN' ? 'Platform' : user.role === 'RETAILER' ? 'Retailer' : 'My'}{' '}
-                Dashboard
-              </span>
-              <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          ) : (
-            <>
-              <Link
-                to="/register"
-                className="w-full sm:w-auto px-8 py-3.5 bg-[#17432A] dark:bg-[#F5EFE6] text-[#F3F7F2] dark:text-[#0C2114] font-bold rounded-full hover:bg-[#113521] dark:hover:bg-[#EBE2D4] shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 text-sm sm:text-base group"
-              >
-                <span>Create Customer Account</span>
-                <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                to="/register/retailer"
-                className="w-full sm:w-auto px-8 py-3.5 bg-[#DEE9DC] dark:bg-[#122E1F] text-[#0C2114] dark:text-[#EDF2EB] font-semibold rounded-full border border-[#BDD0BC] dark:border-[#215436] hover:bg-[#D4E3D3] dark:hover:bg-[#173A27] shadow-xs transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
-              >
-                <Store className="w-4 h-4 text-[#1E5234] dark:text-[#86E4AE] shrink-0" />
-                <span>Retailer Registration</span>
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* Minimalist Trust Metric Strip */}
-        <div className="pt-8 sm:pt-12 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 border-t border-[#C0D1BF] dark:border-[#1A422B] max-w-3xl mx-auto">
-          <div className="text-center space-y-1">
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#143D26] dark:text-[#86E4AE]">
-              100%
-            </div>
-            <div className="text-xs text-[#476B53] dark:text-[#8EAE9A] font-medium tracking-wide">
-              Tamper-Proof QR
-            </div>
-          </div>
-          <div className="text-center space-y-1">
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#143D26] dark:text-[#86E4AE]">
-              0 Sheets
-            </div>
-            <div className="text-xs text-[#476B53] dark:text-[#8EAE9A] font-medium tracking-wide">
-              Paper Waste
-            </div>
-          </div>
-          <div className="text-center space-y-1">
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#143D26] dark:text-[#86E4AE]">
-              &lt; 2 min
-            </div>
-            <div className="text-xs text-[#476B53] dark:text-[#8EAE9A] font-medium tracking-wide">
-              Claim Submissions
-            </div>
-          </div>
-          <div className="text-center space-y-1">
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#143D26] dark:text-[#86E4AE]">
-              1 Vault
-            </div>
-            <div className="text-xs text-[#476B53] dark:text-[#8EAE9A] font-medium tracking-wide">
-              All Retailers
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. ARCHED CATEGORY TILES (Inspired by the botanical capsule cards in reference) */}
-      <section className="space-y-8">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-[#1E5234] dark:text-[#86E4AE]">
-            Curated Capabilities
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl text-[#0C2114] dark:text-[#F3F7F2]">
-            Explore the Ecosystem
-          </h2>
-          <p className="text-sm text-[#476B53] dark:text-[#A7C8B4]">
-            Harmonizing retailers, buyers, and service centers into a single digital ledger.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-          {[
-            {
-              title: 'QR Token Vault',
-              subtitle: 'Cryptographic Proof',
-              icon: QrCode,
-              desc: 'Instant verification without exposing private buyer data.',
-            },
-            {
-              title: 'Multi-Store Wallet',
-              subtitle: 'Unified Access',
-              icon: Layers,
-              desc: 'Consolidate electronics, appliances, and luxury goods.',
-            },
-            {
-              title: 'Audited Claims',
-              subtitle: 'Transparent Service',
-              icon: FileText,
-              desc: 'Track inspection, merchant review, and fulfillment live.',
-            },
-            {
-              title: 'POS Terminal',
-              subtitle: 'Merchant Direct',
-              icon: Store,
-              desc: 'Generate digital warranties instantly at checkout counters.',
-            },
-            {
-              title: 'Expiry Alerts',
-              subtitle: 'Proactive Reminders',
-              icon: Clock,
-              desc: 'Automatic notifications before policy terms lapse.',
-            },
-            {
-              title: 'Fraud Shield',
-              subtitle: 'Zero Duplication',
-              icon: ShieldCheck,
-              desc: 'Single-use claim locking prevents duplicate warranties.',
-            },
-          ].map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={idx}
-                className="group relative bg-[#E1EDE0] dark:bg-[#122E1F] border border-[#BDD0BC] dark:border-[#1E4C32] rounded-t-[40px] rounded-b-2xl p-5 text-center flex flex-col items-center justify-between space-y-4 hover:border-[#17432A] dark:hover:border-[#86E4AE] hover:shadow-md transition-all duration-300"
-              >
-                <div className="w-12 h-12 rounded-full bg-[#C7D9C6] dark:bg-[#183D28] border border-[#B0C7AE] dark:border-[#255A3A] text-[#133A24] dark:text-[#86E4AE] flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-                  <Icon className="w-5 h-5" />
+        <div className="relative z-10 max-w-7xl xl:max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8">
+          <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.18)] dark:shadow-[0_24px_64px_-20px_rgba(0,0,0,0.7)] overflow-hidden animate-reveal">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center p-6 sm:p-10 lg:p-14 xl:p-16">
+              {/* Hero Copy Column */}
+              <div className="lg:col-span-7 space-y-6 text-left">
+                {/* Eyebrow */}
+                <div className="inline-flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#142344] dark:bg-[#FFB020]" />
+                  <span>Digital Warranty Ledger</span>
                 </div>
-                <div className="space-y-1">
-                  <div className="text-xs font-serif font-bold text-[#0C2114] dark:text-[#F3F7F2] tracking-tight">
-                    {item.title}
-                  </div>
-                  <div className="text-[11px] text-[#1E5234] dark:text-[#86E4AE] font-semibold">
-                    {item.subtitle}
-                  </div>
-                </div>
-                <p className="text-[11px] text-[#476B53] dark:text-[#8EAE9A] leading-snug">
-                  {item.desc}
+
+                {/* Bold Geometric Headline */}
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[3.85rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-[-0.03em] leading-[1.06]">
+                  Every warranty,
+                  <br />
+                  protected{' '}
+                  <span className="inline-block bg-[#FFB020] text-[#142344] px-3.5 py-0.5 rounded-2xl mt-1 sm:mt-0">
+                    for good.
+                  </span>
+                </h1>
+
+                {/* Concise Supporting Copy */}
+                <p className="text-base sm:text-lg text-[#36486B] dark:text-[#C4CEDF] max-w-xl leading-relaxed">
+                  Say goodbye to faded paper receipts and fragile warranty cards. WarranTrack
+                  centralizes purchases across participating retailers into one tamper-evident
+                  vault with instant QR verification and real-time claim tracking.
                 </p>
+
+                {/* Primary CTA Row */}
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  {user ? (
+                    <Link
+                      to={getDashboardRoute()}
+                      className="px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
+                    >
+                      <LayoutDashboard className="w-4 h-4 shrink-0" />
+                      <span>
+                        Go to {user.role === 'ADMIN' ? 'Platform' : user.role === 'RETAILER' ? 'Retailer' : 'My'}{' '}
+                        Dashboard
+                      </span>
+                      <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        to="/register"
+                        className="px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
+                      >
+                        <span>Create Customer Account</span>
+                        <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
+                      </Link>
+                      <Link
+                        to="/register/retailer"
+                        className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#142344] dark:text-[#FAF3E3] border-b-2 border-[#142344] dark:border-[#FFB020] pb-0.5 hover:border-[#FFB020] hover:text-[#36486B] dark:hover:text-[#FFB020] transition-colors"
+                      >
+                        <Store className="w-4 h-4 shrink-0" />
+                        <span>Register as Retailer</span>
+                      </Link>
+                    </>
+                  )}
+                </div>
+
+                {/* Interactive Category / Pass Swatch Switcher */}
+                <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#556585] dark:text-[#98A7C4]">
+                    Pass Preview
+                  </span>
+                  <div className="flex items-center gap-2.5">
+                    {PASS_SAMPLES.map((sample, idx) => {
+                      const isActive = selectedSampleIdx === idx;
+                      return (
+                        <button
+                          key={sample.id}
+                          type="button"
+                          onClick={() => setSelectedSampleIdx(idx)}
+                          aria-pressed={isActive}
+                          aria-label={`Preview ${sample.label} warranty pass`}
+                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                            isActive
+                              ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] border-[#142344] dark:border-[#FFB020] shadow-xs'
+                              : 'bg-[#F3E5C6] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border-[#DFCFAE] dark:border-[#2A4070] hover:border-[#142344] dark:hover:border-[#FFB020]'
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/15"
+                            style={{ backgroundColor: sample.swatchColor }}
+                          />
+                          <span>{sample.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
 
-      {/* 3. SHOWCASE PILLARS */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-        <div className="bg-[#E1EDE0] dark:bg-[#122E1F] p-7 rounded-3xl border border-[#BDD0BC] dark:border-[#1E4C32] shadow-xs space-y-4 transition-all hover:border-[#17432A]/50 dark:hover:border-[#86E4AE]/50 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="bg-[#C7D9C6] dark:bg-[#183D28] text-[#133A24] dark:text-[#86E4AE] border border-[#B0C7AE] dark:border-[#255A3A] w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs">
-              <QrCode className="w-6 h-6" />
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-[11px] uppercase tracking-wider font-bold text-[#1E5234] dark:text-[#86E4AE]">
-                Zero Privacy Leaks
-              </span>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-                Instant QR Verification
-              </h3>
-            </div>
-            <p className="text-sm text-[#476B53] dark:text-[#A7C8B4] leading-relaxed">
-              Every item receives a cryptographic verification token. Authorized service centers scan
-              and validate warranty terms instantly without accessing private customer phone
-              numbers or addresses.
-            </p>
-          </div>
-          <div className="pt-2 text-xs font-semibold text-[#143D26] dark:text-[#86E4AE] flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#1E5234] dark:text-[#86E4AE]" />
-            <span>Cryptographic proof of purchase</span>
-          </div>
-        </div>
+              {/* Hero Visual Column — Layered Warranty Pass Preview */}
+              <div className="lg:col-span-5 relative flex items-center justify-center py-4 sm:py-6 animate-reveal reveal-delay-1">
+                {/* Circular geometric pedestal */}
+                <div
+                  className="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#EADAB6] dark:bg-[#1A2E59] dark:ring-1 dark:ring-[#FFB020]/25 relative flex items-center justify-center"
+                  aria-hidden="true"
+                >
+                  {/* Subtle inner ring */}
+                  <div className="w-52 h-52 sm:w-64 sm:h-64 rounded-full border border-dashed border-[#142344]/20 dark:border-[#FAF3E3]/20" />
+                </div>
 
-        <div className="bg-[#E1EDE0] dark:bg-[#122E1F] p-7 rounded-3xl border border-[#BDD0BC] dark:border-[#1E4C32] shadow-xs space-y-4 transition-all hover:border-[#17432A]/50 dark:hover:border-[#86E4AE]/50 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="bg-[#C7D9C6] dark:bg-[#183D28] text-[#133A24] dark:text-[#86E4AE] border border-[#B0C7AE] dark:border-[#255A3A] w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs">
-              <Layers className="w-6 h-6" />
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-[11px] uppercase tracking-wider font-bold text-[#1E5234] dark:text-[#86E4AE]">
-                One Sovereign Vault
-              </span>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-                Universal Customer Wallet
-              </h3>
-            </div>
-            <p className="text-sm text-[#476B53] dark:text-[#A7C8B4] leading-relaxed">
-              Never hunt through physical drawers or scattered email inboxes again. Purchases made at
-              any certified merchant automatically link to your universal warranty account.
-            </p>
-          </div>
-          <div className="pt-2 text-xs font-semibold text-[#143D26] dark:text-[#86E4AE] flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#1E5234] dark:text-[#86E4AE]" />
-            <span>Cross-retailer purchase linking</span>
-          </div>
-        </div>
+                {/* Layered Warranty Pass Card */}
+                <div className="absolute inset-0 flex items-center justify-center px-2">
+                  <div className="relative w-full max-w-[330px] sm:max-w-[350px] bg-[#FAF3E3] dark:bg-[#142447] rounded-3xl border border-[#DFCFAE] dark:border-[#324D87] shadow-[0_24px_48px_-16px_rgba(20,35,68,0.28)] dark:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.65)] overflow-hidden transition-all duration-300">
+                    {/* Floating Amber Verified Badge */}
+                    <div className="bg-[#142344] dark:bg-[#080F1E] px-5 py-4 text-[#FAF3E3] flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-xl bg-[#FFB020] text-[#142344] flex items-center justify-center">
+                          <ShieldCheck className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFB020]">
+                            Digital Pass
+                          </div>
+                          <div className="font-display text-xs font-bold text-[#FAF3E3]">
+                            {activeSample.brand}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFB020] text-[#142344] text-[10px] font-extrabold uppercase tracking-wider">
+                        Active
+                      </span>
+                    </div>
 
-        <div className="bg-[#E1EDE0] dark:bg-[#122E1F] p-7 rounded-3xl border border-[#BDD0BC] dark:border-[#1E4C32] shadow-xs space-y-4 transition-all hover:border-[#17432A]/50 dark:hover:border-[#86E4AE]/50 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="bg-[#C7D9C6] dark:bg-[#183D28] text-[#133A24] dark:text-[#86E4AE] border border-[#B0C7AE] dark:border-[#255A3A] w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs">
-              <RefreshCw className="w-6 h-6" />
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-[11px] uppercase tracking-wider font-bold text-[#1E5234] dark:text-[#86E4AE]">
-                Full Transparency
-              </span>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-                Audited Claim Lifecycle
-              </h3>
-            </div>
-            <p className="text-sm text-[#476B53] dark:text-[#A7C8B4] leading-relaxed">
-              Follow every step of repair, replacement, or warranty settlement. Complete chronological
-              audit logs ensure both consumer and merchant share an undisputed record.
-            </p>
-          </div>
-          <div className="pt-2 text-xs font-semibold text-[#143D26] dark:text-[#86E4AE] flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#1E5234] dark:text-[#86E4AE]" />
-            <span>Immutable timestamped event trails</span>
-          </div>
-        </div>
-      </section>
+                    {/* Card Body */}
+                    <div className="p-5 space-y-4">
+                      <div>
+                        <div className="font-display text-base font-extrabold text-[#142344] dark:text-[#FAF3E3] leading-snug">
+                          {activeSample.product}
+                        </div>
+                        <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-0.5">
+                          Retailer: <strong className="text-[#142344] dark:text-[#FAF3E3]">{activeSample.retailer}</strong>
+                        </div>
+                      </div>
 
-      {/* 4. TESTIMONIALS */}
-      <section className="space-y-8 bg-[#D8E6D7] dark:bg-[#0F281B] p-6 sm:p-10 rounded-3xl border border-[#BDD0BC] dark:border-[#1A442C]">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-[#1E5234] dark:text-[#86E4AE]">
-            Verified Community
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl text-[#0C2114] dark:text-[#F3F7F2]">
-            Trusted by Buyers &amp; Merchants
-          </h2>
-          <p className="text-sm text-[#476B53] dark:text-[#A7C8B4]">
-            Hear how businesses and everyday consumers experience frictionless after-sales protection.
-          </p>
-        </div>
+                      {/* QR & Metadata Split */}
+                      <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F3E5C6] dark:bg-[#0C172D] border border-[#E0CFAF] dark:border-[#2B4378]">
+                        {/* Crisp Geometric QR Emblem */}
+                        <div className="w-16 h-16 rounded-xl bg-[#FAF3E3] p-2 shrink-0 border border-[#DFCFAE] flex items-center justify-center">
+                          <QrCode className="w-12 h-12 text-[#142344]" />
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#556585] dark:text-[#98A7C4]">
+                            Serial Number
+                          </div>
+                          <div className="font-mono text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
+                            {activeSample.serial}
+                          </div>
+                          <div className="text-[11px] font-semibold text-[#142344] dark:text-[#FFB020]">
+                            Valid thru {activeSample.expiry}
+                          </div>
+                        </div>
+                      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              quote:
-                'No more keeping stacks of paper bills in shoeboxes. When my coffee machine failed, the technician scanned the QR code in my phone and approved the warranty in under a minute.',
-              author: 'Ayesha K.',
-              role: 'Verified Customer',
-              stars: 5,
-            },
-            {
-              quote:
-                'As an electronics retailer, our disputed warranty claims dropped by 85%. WarranTrack eliminated fraudulent claims and customer receipt loss completely.',
-              author: 'Marcus Vance',
-              role: 'Retail Store Owner',
-              stars: 5,
-            },
-            {
-              quote:
-                'The transparent claim tracking is exceptional. I could see exactly when the retailer approved my replacement without endless support emails.',
-              author: 'Sarah M.',
-              role: 'Verified Consumer',
-              stars: 5,
-            },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className="bg-[#E1EDE0] dark:bg-[#122E1F] p-6 rounded-2xl border border-[#BDD0BC] dark:border-[#1E4C32] space-y-3.5 shadow-xs flex flex-col justify-between"
-            >
-              <div className="flex items-center gap-1 text-[#227142] dark:text-[#86E4AE]">
-                {[...Array(item.stars)].map((_, s) => (
-                  <Star key={s} className="w-4 h-4 fill-current" />
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#E6D6B8] dark:border-[#243966]">
+                        <span className="font-semibold text-[#36486B] dark:text-[#C4CEDF] truncate">
+                          {activeSample.coverage}
+                        </span>
+                        <span className="font-mono font-bold text-[#142344] dark:text-[#FFB020] shrink-0 ml-2">
+                          {activeSample.tokenCode}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Floating Amber Accent Pill (top-right, desktop/tablet) */}
+                <div
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFB020] text-[#142344] text-[11px] font-extrabold shadow-md absolute top-4 right-2 animate-float-slow"
+                  aria-hidden="true"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>QR Tamper-Proof</span>
+                </div>
+
+                {/* Floating Navy Accent Pill (bottom-left, desktop/tablet) */}
+                <div
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#142344] dark:bg-[#FAF3E3] text-[#FAF3E3] dark:text-[#142344] text-[11px] font-bold shadow-md border border-[#243966] dark:border-[#E0CFAF] absolute bottom-4 left-2 animate-float-reverse"
+                  aria-hidden="true"
+                >
+                  <Clock className="w-3.5 h-3.5 text-[#FFB020] dark:text-[#142344]" />
+                  <span>Audited Claim Trail</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Anchoring Navy Bottom Feature Strip (Matching Reference Bottom Band) */}
+            <div className="bg-[#142344] dark:bg-[#080F1E] text-[#FAF3E3] px-6 sm:px-10 lg:px-14 py-4 sm:py-5 border-t border-[#223562] dark:border-[#243966]">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+                {[
+                  { value: '100%', label: 'Tamper-Proof QR Tokens' },
+                  { value: '0 Sheets', label: 'Paper Receipt Waste' },
+                  { value: '< 2 min', label: 'Claim Submissions' },
+                  { value: '1 Vault', label: 'All Participating Retailers' },
+                ].map((stat) => (
+                  <div key={stat.label} className="flex items-center gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-[#FFB020]/20 text-[#FFB020] flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="font-display font-extrabold text-sm text-[#FAF3E3] mr-1.5">
+                        {stat.value}
+                      </span>
+                      <span className="text-xs text-[#C4CEDF] truncate">{stat.label}</span>
+                    </div>
+                  </div>
                 ))}
               </div>
-              <p className="font-serif italic text-sm text-[#1F452E] dark:text-[#E2ECE5] leading-relaxed">
-                "{item.quote}"
-              </p>
-              <div className="pt-2 border-t border-[#CCD9CB] dark:border-[#1A442C] flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-                    {item.author}
-                  </div>
-                  <div className="text-[10px] text-[#476B53] dark:text-[#8EAE9A]">
-                    {item.role}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content Sections */}
+      <div className="max-w-7xl xl:max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-20 sm:space-y-24">
+        {/* 2. CURATED CAPABILITIES GRID */}
+        <section id="capabilities" className="space-y-10 scroll-mt-24">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
+              <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+              <span>Curated Capabilities</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight leading-tight">
+              Explore the Ecosystem
+            </h2>
+            <p className="text-sm sm:text-base text-[#36486B] dark:text-[#B8C4DC]">
+              Harmonizing retailers, buyers, and service centers into a single digital ledger.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {[
+              {
+                title: 'QR Token Vault',
+                subtitle: 'Cryptographic Proof',
+                icon: QrCode,
+                desc: 'Instant verification without exposing private buyer phone numbers or home addresses.',
+              },
+              {
+                title: 'Multi-Store Wallet',
+                subtitle: 'Unified Access',
+                icon: Layers,
+                desc: 'Consolidate electronics, home appliances, and audio gear from every partner store.',
+              },
+              {
+                title: 'Audited Claims',
+                subtitle: 'Transparent Service',
+                icon: FileText,
+                desc: 'Track inspection, merchant review, repair progress, and fulfillment live.',
+              },
+              {
+                title: 'POS Terminal',
+                subtitle: 'Merchant Direct',
+                icon: Store,
+                desc: 'Generate invoices and issue verifiable digital warranties instantly at checkout.',
+              },
+              {
+                title: 'Expiry Alerts',
+                subtitle: 'Proactive Reminders',
+                icon: Clock,
+                desc: 'Automatic notifications before policy terms lapse so coverage never slips away.',
+              },
+              {
+                title: 'Fraud Shield',
+                subtitle: 'Zero Duplication',
+                icon: ShieldCheck,
+                desc: 'Single-use serial tracking and audited claim locking prevent duplicate filings.',
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="group relative bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] rounded-3xl p-6 sm:p-7 overflow-hidden hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(20,35,68,0.22)] dark:hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] hover:border-[#142344]/40 dark:hover:border-[#FFB020]/60 transition-all duration-300"
+                >
+                  {/* Subtle geometric corner circle */}
+                  <div
+                    className={`pointer-events-none absolute -top-6 -right-6 w-20 h-20 rounded-full transition-transform duration-300 group-hover:scale-110 ${
+                      idx % 2 === 0
+                        ? 'bg-[#FFB020]/18'
+                        : 'bg-[#142344]/6 dark:bg-[#FAF3E3]/8'
+                    }`}
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] flex items-center justify-center shrink-0 shadow-xs group-hover:bg-[#FFB020] group-hover:text-[#142344] transition-colors">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#B87300] dark:text-[#FFB020]">
+                        {item.subtitle}
+                      </div>
+                      <h3 className="font-display text-lg font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <Award className="w-4 h-4 text-[#1E5234] dark:text-[#86E4AE]" />
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3. SHOWCASE PILLARS (60-30-10 Alternating Contrast) */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
+          {/* Pillar 1: Linen */}
+          <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-7 sm:p-8 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs space-y-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all">
+            <div className="space-y-4">
+              <div className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2A4070] w-12 h-12 rounded-2xl flex items-center justify-center">
+                <QrCode className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <span className="text-[11px] uppercase tracking-[0.14em] font-extrabold text-[#B87300] dark:text-[#FFB020]">
+                  Zero Privacy Leaks
+                </span>
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                  Instant QR Verification
+                </h3>
+              </div>
+              <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] leading-relaxed">
+                Every item receives a cryptographic verification token. Authorized service centers
+                scan and validate warranty terms instantly without accessing private customer contact
+                details.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#E6D6B8] dark:border-[#243966] text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#FFB020]" />
+              <span>Cryptographic proof of purchase</span>
+            </div>
+          </div>
+
+          {/* Pillar 2: Featured Deep Navy */}
+          <div className="bg-[#142344] dark:bg-[#192D5A] text-[#FAF3E3] p-7 sm:p-8 rounded-[2rem] border border-[#243966] dark:border-[#FFB020]/50 shadow-lg space-y-5 flex flex-col justify-between relative overflow-hidden hover:-translate-y-0.5 transition-all">
+            <div
+              className="pointer-events-none absolute -bottom-10 -right-10 w-36 h-36 rounded-full bg-[#FFB020]/15"
+              aria-hidden="true"
+            />
+            <div className="relative space-y-4">
+              <div className="bg-[#FFB020] text-[#142344] w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs">
+                <Layers className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <span className="text-[11px] uppercase tracking-[0.14em] font-extrabold text-[#FFB020]">
+                  One Sovereign Vault
+                </span>
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#FAF3E3]">
+                  Universal Customer Wallet
+                </h3>
+              </div>
+              <p className="text-sm text-[#C4CEDF] leading-relaxed">
+                Never hunt through physical drawers or scattered email inboxes again. Purchases made
+                at any certified merchant automatically link to your universal warranty account.
+              </p>
+            </div>
+            <div className="relative pt-3 border-t border-[#263C6E] text-xs font-bold text-[#FAF3E3] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#FFB020]" />
+              <span>Cross-retailer purchase linking</span>
+            </div>
+          </div>
+
+          {/* Pillar 3: Linen */}
+          <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-7 sm:p-8 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs space-y-5 flex flex-col justify-between hover:-translate-y-0.5 transition-all">
+            <div className="space-y-4">
+              <div className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2A4070] w-12 h-12 rounded-2xl flex items-center justify-center">
+                <RefreshCw className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <span className="text-[11px] uppercase tracking-[0.14em] font-extrabold text-[#B87300] dark:text-[#FFB020]">
+                  Full Transparency
+                </span>
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                  Audited Claim Lifecycle
+                </h3>
+              </div>
+              <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] leading-relaxed">
+                Follow every step of repair, replacement, or warranty settlement. Complete
+                chronological audit logs ensure both consumer and merchant share an undisputed
+                record.
+              </p>
+            </div>
+            <div className="pt-3 border-t border-[#E6D6B8] dark:border-[#243966] text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#FFB020]" />
+              <span>Immutable timestamped event trails</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. HOW IT WORKS (Playful 60-30-10 Stacked Editorial Trio) */}
+        <section id="how-it-works" className="space-y-10 scroll-mt-24">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-xl">
+              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
+                <span className="w-2 h-2 rounded-full bg-[#142344] dark:bg-[#FFB020]" />
+                <span>Three Simple Steps</span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+                From checkout counter to lifetime coverage.
+              </h2>
+            </div>
+            <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] max-w-md">
+              Built for real retail workflows—zero manual scanning of faded thermal paper required.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            {/* Step 01 - Cream */}
+            <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] p-7 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                  01
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#EFE2C8] dark:bg-[#1B2C52] text-[11px] font-bold uppercase tracking-wider text-[#142344] dark:text-[#FAF3E3]">
+                  POS Issuance
+                </span>
+              </div>
+              <h3 className="font-display text-xl font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                Issued at Checkout
+              </h3>
+              <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] leading-relaxed">
+                Retailers ring up purchases in the POS terminal, record unit serial numbers, and
+                mint digital warranty certificates alongside the customer invoice.
+              </p>
+            </div>
+
+            {/* Step 02 - Navy */}
+            <div className="bg-[#142344] dark:bg-[#192D5A] text-[#FAF3E3] rounded-3xl border border-[#243966] dark:border-[#FFB020]/50 p-7 space-y-4 shadow-md">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-3xl font-extrabold text-[#FAF3E3]">
+                  02
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#1F3566] text-[11px] font-bold uppercase tracking-wider text-[#FFB020]">
+                  QR Verification
+                </span>
+              </div>
+              <h3 className="font-display text-xl font-extrabold text-[#FAF3E3]">
+                Linked &amp; Verifiable
+              </h3>
+              <p className="text-sm text-[#C4CEDF] leading-relaxed">
+                Customers claim purchases via email or OTP verification. Any technician can scan
+                the public QR token to confirm active coverage in seconds.
+              </p>
+            </div>
+
+            {/* Step 03 - Amber */}
+            <div className="bg-[#FFB020] text-[#142344] rounded-3xl border border-[#E39B14] p-7 space-y-4 shadow-md">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-3xl font-extrabold text-[#142344]">
+                  03
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#142344] text-[11px] font-bold uppercase tracking-wider text-[#FAF3E3]">
+                  Live Claims
+                </span>
+              </div>
+              <h3 className="font-display text-xl font-extrabold text-[#142344]">
+                Resolved Without Friction
+              </h3>
+              <p className="text-sm text-[#142344]/85 font-medium leading-relaxed">
+                Submit photos and issue descriptions in under two minutes. Follow merchant review,
+                service milestones, and resolution in real time.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. TESTIMONIALS */}
+        <section
+          id="reviews"
+          className="space-y-8 bg-[#FAF3E3] dark:bg-[#101D38] p-6 sm:p-10 lg:p-12 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs scroll-mt-24"
+        >
+          <div className="text-center max-w-xl mx-auto space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#B87300] dark:text-[#FFB020]">
+              <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+              <span>Verified Community</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+              Trusted by Buyers &amp; Merchants
+            </h2>
+            <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
+              Hear how businesses and everyday consumers experience frictionless after-sales
+              protection.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                quote:
+                  'No more keeping stacks of paper bills in shoeboxes. When my coffee machine failed, the technician scanned the QR code in my phone and approved the warranty in under a minute.',
+                author: 'Ayesha K.',
+                role: 'Verified Customer',
+                stars: 5,
+              },
+              {
+                quote:
+                  'As an electronics retailer, our disputed warranty claims dropped by 85%. WarranTrack eliminated fraudulent claims and customer receipt loss completely.',
+                author: 'Marcus Vance',
+                role: 'Retail Store Owner',
+                stars: 5,
+              },
+              {
+                quote:
+                  'The transparent claim tracking is exceptional. I could see exactly when the retailer approved my replacement without endless support emails.',
+                author: 'Sarah M.',
+                role: 'Verified Consumer',
+                stars: 5,
+              },
+            ].map((item) => (
+              <div
+                key={item.author}
+                className="bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border border-[#DFCFAE] dark:border-[#2B4378] space-y-4 flex flex-col justify-between"
+              >
+                <div className="flex items-center gap-1 text-[#FFB020]">
+                  {[...Array(item.stars)].map((_, s) => (
+                    <Star key={s} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <p className="text-sm text-[#142344] dark:text-[#FAF3E3] leading-relaxed font-medium">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+                <div className="pt-3 border-t border-[#DFCFAE] dark:border-[#243966] flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                      {item.author}
+                    </div>
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                      {item.role}
+                    </div>
+                  </div>
+                  <div className="w-8 h-8 rounded-xl bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] flex items-center justify-center">
+                    <Award className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. MINIMALIST GUARANTEE STRIP */}
+        <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-6 border-y border-[#DFCFAE] dark:border-[#243966]">
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                Cryptographic Tokens
+              </div>
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                Tamper-evident verification
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                Mobile-First Pass
+              </div>
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                Instant QR scanning anywhere
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                Zero Paper Loss
+              </div>
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                Permanent digital archive
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                Certified Retailers
+              </div>
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                Direct warranty issuance
+              </div>
+            </div>
+          </div>
+        </section>
 
-      {/* 5. MINIMALIST GUARANTEE STRIP */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 py-4 border-y border-[#BDD0BC] dark:border-[#1E4C32]">
-        <div className="flex items-center gap-3 p-2">
-          <Lock className="w-5 h-5 text-[#1E5234] dark:text-[#86E4AE] shrink-0" />
-          <div>
-            <div className="text-xs font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-              Cryptographic Tokens
-            </div>
-            <div className="text-[11px] text-[#476B53] dark:text-[#8EAE9A]">
-              Tamper-evident verification
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 p-2">
-          <Smartphone className="w-5 h-5 text-[#1E5234] dark:text-[#86E4AE] shrink-0" />
-          <div>
-            <div className="text-xs font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-              Mobile-First Pass
-            </div>
-            <div className="text-[11px] text-[#476B53] dark:text-[#8EAE9A]">
-              Instant QR scanning anywhere
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 p-2">
-          <CheckCircle2 className="w-5 h-5 text-[#1E5234] dark:text-[#86E4AE] shrink-0" />
-          <div>
-            <div className="text-xs font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-              Zero Paper Loss
-            </div>
-            <div className="text-[11px] text-[#476B53] dark:text-[#8EAE9A]">
-              Permanent digital archive
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 p-2">
-          <Award className="w-5 h-5 text-[#1E5234] dark:text-[#86E4AE] shrink-0" />
-          <div>
-            <div className="text-xs font-bold text-[#0C2114] dark:text-[#F3F7F2]">
-              Certified Retailers
-            </div>
-            <div className="text-[11px] text-[#476B53] dark:text-[#8EAE9A]">
-              Direct warranty issuance
-            </div>
-          </div>
-        </div>
-      </section>
+        {/* 7. DEEP NAVY CALL TO ACTION BANNER */}
+        <section className="relative bg-[#142344] dark:bg-[#15274D] text-[#FAF3E3] p-8 sm:p-12 lg:p-14 rounded-[2rem] border border-[#243966] dark:border-[#FFB020]/35 shadow-xl overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+          <NavyBannerDecor />
 
-      {/* 6. CALL TO ACTION BANNER */}
-      <section className="bg-[#17432A] dark:bg-[#11291B] text-[#F3F7F2] p-8 sm:p-12 rounded-3xl border border-[#235838] dark:border-[#1E4C32] shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 max-w-xl text-center md:text-left">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-[#86E4AE]">
-            Ready to upgrade your warranties?
+          <div className="relative z-10 space-y-3 max-w-xl text-center md:text-left">
+            <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#FFB020]">
+              <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+              <span>Ready to upgrade your warranties?</span>
+            </div>
+            <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#FAF3E3] tracking-tight leading-tight">
+              Join the Next Generation of After-Sales Protection.
+            </h3>
+            <p className="text-xs sm:text-sm text-[#C4CEDF] leading-relaxed">
+              Create an account in 60 seconds to link your first product or register as a partner
+              retailer to issue digital warranty certificates.
+            </p>
           </div>
-          <h3 className="font-serif text-2xl sm:text-3xl text-white">
-            Join the Next Generation of After-Sales Protection.
-          </h3>
-          <p className="text-xs sm:text-sm text-[#B2D6C0] leading-relaxed">
-            Create an account in 60 seconds to link your first product or register as a partner
-            retailer to issue digital warranty certificates.
-          </p>
-        </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
-          <Link
-            to="/register"
-            className="w-full sm:w-auto px-6 py-3 bg-[#F5EFE6] hover:bg-[#EBE2D4] text-[#0C2114] font-bold text-xs sm:text-sm rounded-full shadow-md transition text-center"
-          >
-            Start Free Today
-          </Link>
-          <Link
-            to="/register/retailer"
-            className="w-full sm:w-auto px-6 py-3 bg-transparent hover:bg-white/10 text-white border border-[#86E4AE]/50 font-semibold text-xs sm:text-sm rounded-full transition text-center"
-          >
-            Become a Partner Retailer
-          </Link>
-        </div>
-      </section>
+          <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3.5 w-full md:w-auto shrink-0">
+            <Link
+              to={user ? getDashboardRoute() : '/register'}
+              className="w-full sm:w-auto px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold text-xs sm:text-sm rounded-full shadow-md hover:-translate-y-0.5 transition-all text-center inline-flex items-center justify-center gap-2"
+            >
+              <span>{user ? 'Open Dashboard' : 'Start Free Today'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            {!user && (
+              <Link
+                to="/register/retailer"
+                className="w-full sm:w-auto px-7 py-3.5 bg-transparent hover:bg-white/10 text-[#FAF3E3] border border-[#FAF3E3]/35 font-bold text-xs sm:text-sm rounded-full transition text-center"
+              >
+                Become a Partner Retailer
+              </Link>
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

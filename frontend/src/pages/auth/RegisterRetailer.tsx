@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Store, Building2, AlertCircle, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
+import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const RegisterRetailer: React.FC = () => {
   const { registerRetailer } = useAuth();
@@ -188,354 +189,363 @@ export const RegisterRetailer: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto my-6 sm:my-12 bg-[#E2ECE1] dark:bg-[#11291B] p-6 sm:p-9 rounded-3xl border border-[#BDD0BC] dark:border-[#1E4C32] shadow-md transition-colors">
-      <div className="text-center space-y-2 mb-6">
-        <div className="bg-[#17432A] dark:bg-[#1E5234] text-[#86E4AE] w-12 h-12 rounded-2xl flex items-center justify-center mx-auto shadow-xs border border-[#27643E]/40">
-          <Store className="w-6 h-6" />
-        </div>
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#0C2114] dark:text-[#F0F6F2]">Retailer Partner Registration</h2>
-        <p className="text-xs sm:text-sm text-[#476B53] dark:text-[#8EAE9A]">Register your business to issue digital warranties and manage service claims</p>
-      </div>
+    <div className="relative py-4 sm:py-8">
+      <AuthGeometricBackdrop />
 
-      {success && (
-        <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-xl text-sm flex items-start gap-2.5 animate-in fade-in">
-          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
-          <span className="font-medium leading-relaxed">{success}</span>
-        </div>
-      )}
-
-      {error && !success && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/60 text-red-700 dark:text-rose-300 rounded-lg text-sm flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-rose-400" />
-          <span className="break-words">{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider pt-2 border-b border-slate-100 dark:border-slate-800 pb-1">
-          Account Login Credentials
+      <div className="relative z-10 w-full max-w-xl mx-auto bg-[#FAF3E3] dark:bg-[#101D38] p-6 sm:p-9 rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.22)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] transition-colors animate-reveal">
+        <div className="text-center space-y-2.5 mb-7">
+          <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] w-13 h-13 rounded-2xl flex items-center justify-center mx-auto shadow-xs border border-[#243966]">
+            <Store className="w-6 h-6" />
+            <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#142344]" />
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+            Retailer Partner Registration
+          </h2>
+          <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
+            Register your business to issue digital warranties and manage service claims
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Representative Name
-            </label>
-            <input
-              type="text"
-              name="name"
-              disabled={loading || Boolean(success)}
-              value={formData.name}
-              onChange={handleChange}
-              onBlur={() => handleBlur('name')}
-              className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.name && errors.name
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
-              }`}
-              placeholder="Jane Smith"
-            />
-            {touched.name && errors.name && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.name}</span>
-              </p>
-            )}
+        {success && (
+          <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-2xl text-sm flex items-start gap-2.5 animate-in fade-in">
+            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+            <span className="font-medium leading-relaxed">{success}</span>
+          </div>
+        )}
+
+        {error && !success && (
+          <div className="mb-4 p-3.5 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/60 text-red-700 dark:text-rose-300 rounded-2xl text-sm flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-rose-400" />
+            <span className="break-words">{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <div className="text-xs font-extrabold uppercase text-[#142344] dark:text-[#FFB020] tracking-[0.14em] pt-2 border-b border-[#E5D6B8] dark:border-[#243966] pb-1.5 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+            <span>Account Login Credentials</span>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Account Email
-            </label>
-            <input
-              type="email"
-              name="email"
-              disabled={loading || Boolean(success)}
-              value={formData.email}
-              onChange={handleChange}
-              onBlur={() => handleBlur('email')}
-              className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.email && errors.email
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
-              }`}
-              placeholder="rep@store.com"
-            />
-            {touched.email && errors.email && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.email}</span>
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Password & Confirm Password */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Account Password
-            </label>
-            <div className="relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Representative Name
+              </label>
               <input
-                type={showPassword ? 'text' : 'password'}
-                name="password"
+                type="text"
+                name="name"
                 disabled={loading || Boolean(success)}
-                value={formData.password}
+                value={formData.name}
                 onChange={handleChange}
-                onBlur={() => handleBlur('password')}
-                className={`w-full pl-3.5 pr-10 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                  touched.password && errors.password
-                    ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
+                onBlur={() => handleBlur('name')}
+                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                  touched.name && errors.name
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
                 }`}
-                placeholder="••••••••"
+                placeholder="Jane Smith"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none transition p-0.5 cursor-pointer"
-                title={showPassword ? 'Hide password' : 'Show password'}
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+              {touched.name && errors.name && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.name}</span>
+                </p>
+              )}
             </div>
-            {touched.password && errors.password && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.password}</span>
-              </p>
-            )}
-          </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Confirm Password
-            </label>
-            <div className="relative">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Account Email
+              </label>
               <input
-                type={showConfirmPassword ? 'text' : 'password'}
-                name="confirmPassword"
+                type="email"
+                name="email"
                 disabled={loading || Boolean(success)}
-                value={formData.confirmPassword}
+                value={formData.email}
                 onChange={handleChange}
-                onBlur={() => handleBlur('confirmPassword')}
-                className={`w-full pl-3.5 pr-10 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                  touched.confirmPassword && errors.confirmPassword
-                    ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
+                onBlur={() => handleBlur('email')}
+                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                  touched.email && errors.email
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
                 }`}
-                placeholder="••••••••"
+                placeholder="rep@store.com"
               />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none transition p-0.5 cursor-pointer"
-                title={showConfirmPassword ? 'Hide password' : 'Show password'}
-                tabIndex={-1}
-              >
-                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+              {touched.email && errors.email && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.email}</span>
+                </p>
+              )}
             </div>
-            {touched.confirmPassword && errors.confirmPassword ? (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.confirmPassword}</span>
-              </p>
-            ) : touched.confirmPassword && formData.confirmPassword && formData.confirmPassword === formData.password ? (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <Check className="w-3.5 h-3.5 shrink-0" />
-                <span>Passwords match</span>
-              </p>
-            ) : null}
           </div>
-        </div>
 
-        <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider pt-4 border-b border-slate-100 dark:border-slate-800 pb-1">
-          Business & Store Information
-        </div>
+          {/* Password & Confirm Password */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Account Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  disabled={loading || Boolean(success)}
+                  value={formData.password}
+                  onChange={handleChange}
+                  onBlur={() => handleBlur('password')}
+                  className={`w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm transition ${
+                    touched.password && errors.password
+                      ? 'border-rose-500 dark:border-rose-500'
+                      : 'border-[#D6C39E] dark:border-[#283E6B]'
+                  }`}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {touched.password && errors.password && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.password}</span>
+                </p>
+              )}
+            </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Confirm Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  name="confirmPassword"
+                  disabled={loading || Boolean(success)}
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  onBlur={() => handleBlur('confirmPassword')}
+                  className={`w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm transition ${
+                    touched.confirmPassword && errors.confirmPassword
+                      ? 'border-rose-500 dark:border-rose-500'
+                      : 'border-[#D6C39E] dark:border-[#283E6B]'
+                  }`}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-2.5 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
+                  title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={-1}
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {touched.confirmPassword && errors.confirmPassword ? (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.confirmPassword}</span>
+                </p>
+              ) : touched.confirmPassword && formData.confirmPassword && formData.confirmPassword === formData.password ? (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  <span>Passwords match</span>
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="text-xs font-extrabold uppercase text-[#142344] dark:text-[#FFB020] tracking-[0.14em] pt-4 border-b border-[#E5D6B8] dark:border-[#243966] pb-1.5 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+            <span>Business &amp; Store Information</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Business Name
+              </label>
+              <input
+                type="text"
+                name="businessName"
+                disabled={loading || Boolean(success)}
+                value={formData.businessName}
+                onChange={handleChange}
+                onBlur={() => handleBlur('businessName')}
+                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                  touched.businessName && errors.businessName
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
+                }`}
+                placeholder="Apex Electronics Ltd"
+              />
+              {touched.businessName && errors.businessName && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.businessName}</span>
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Business Reg. / Tax ID
+              </label>
+              <input
+                type="text"
+                name="registrationNumber"
+                disabled={loading || Boolean(success)}
+                value={formData.registrationNumber}
+                onChange={handleChange}
+                onBlur={() => handleBlur('registrationNumber')}
+                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                  touched.registrationNumber && errors.registrationNumber
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
+                }`}
+                placeholder="REG-8921734"
+              />
+              {touched.registrationNumber && errors.registrationNumber && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.registrationNumber}</span>
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Public Contact Email
+              </label>
+              <input
+                type="email"
+                name="contactEmail"
+                disabled={loading || Boolean(success)}
+                value={formData.contactEmail}
+                onChange={handleChange}
+                onBlur={() => handleBlur('contactEmail')}
+                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                  touched.contactEmail && errors.contactEmail
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
+                }`}
+                placeholder="support@apex.com"
+              />
+              {touched.contactEmail && errors.contactEmail && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.contactEmail}</span>
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+                Public Contact Phone
+              </label>
+              <input
+                type="tel"
+                name="contactPhone"
+                disabled={loading || Boolean(success)}
+                value={formData.contactPhone}
+                onChange={handleChange}
+                onBlur={() => handleBlur('contactPhone')}
+                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                  touched.contactPhone && errors.contactPhone
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
+                }`}
+                placeholder="+1 555-8888"
+              />
+              {touched.contactPhone && errors.contactPhone && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.contactPhone}</span>
+                </p>
+              )}
+            </div>
+          </div>
+
           <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Business Name
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Store / Business Address
             </label>
             <input
               type="text"
-              name="businessName"
+              name="address"
               disabled={loading || Boolean(success)}
-              value={formData.businessName}
+              value={formData.address}
               onChange={handleChange}
-              onBlur={() => handleBlur('businessName')}
-              className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.businessName && errors.businessName
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
+              onBlur={() => handleBlur('address')}
+              className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                touched.address && errors.address
+                  ? 'border-rose-500 dark:border-rose-500'
+                  : 'border-[#D6C39E] dark:border-[#283E6B]'
               }`}
-              placeholder="Apex Electronics Ltd"
+              placeholder="123 Tech Boulevard, Suite 400"
             />
-            {touched.businessName && errors.businessName && (
+            {touched.address && errors.address && (
               <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.businessName}</span>
+                <span>{errors.address}</span>
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Business Reg. / Tax ID
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Business Description (Optional)
             </label>
-            <input
-              type="text"
-              name="registrationNumber"
+            <textarea
+              name="description"
+              rows={2}
               disabled={loading || Boolean(success)}
-              value={formData.registrationNumber}
+              value={formData.description}
               onChange={handleChange}
-              onBlur={() => handleBlur('registrationNumber')}
-              className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.registrationNumber && errors.registrationNumber
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
-              }`}
-              placeholder="REG-8921734"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
+              placeholder="Consumer electronics and home appliances retailer..."
             />
-            {touched.registrationNumber && errors.registrationNumber && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.registrationNumber}</span>
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Public Contact Email
-            </label>
-            <input
-              type="email"
-              name="contactEmail"
-              disabled={loading || Boolean(success)}
-              value={formData.contactEmail}
-              onChange={handleChange}
-              onBlur={() => handleBlur('contactEmail')}
-              className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.contactEmail && errors.contactEmail
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
-              }`}
-              placeholder="support@apex.com"
-            />
-            {touched.contactEmail && errors.contactEmail && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.contactEmail}</span>
-              </p>
-            )}
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-              Public Contact Phone
-            </label>
-            <input
-              type="tel"
-              name="contactPhone"
-              disabled={loading || Boolean(success)}
-              value={formData.contactPhone}
-              onChange={handleChange}
-              onBlur={() => handleBlur('contactPhone')}
-              className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.contactPhone && errors.contactPhone
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
-              }`}
-              placeholder="+1 555-8888"
-            />
-            {touched.contactPhone && errors.contactPhone && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{errors.contactPhone}</span>
-              </p>
-            )}
+          <div className="bg-[#F3E5C6] dark:bg-[#1B2C52] p-3.5 rounded-2xl border border-[#FFB020]/50 text-xs text-[#142344] dark:text-[#FAF3E3] leading-relaxed">
+            <strong className="text-[#B87300] dark:text-[#FFB020]">Notice:</strong> Retailer registrations require verification and approval by the platform administrator before product catalog and purchase registration tools become active.
           </div>
-        </div>
 
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Store / Business Address
-          </label>
-          <input
-            type="text"
-            name="address"
+          <button
+            type="submit"
             disabled={loading || Boolean(success)}
-            value={formData.address}
-            onChange={handleChange}
-            onBlur={() => handleBlur('address')}
-            className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-              touched.address && errors.address
-                ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                : 'border-slate-300 dark:border-slate-700 focus:ring-blue-500'
-            }`}
-            placeholder="123 Tech Boulevard, Suite 400"
-          />
-          {touched.address && errors.address && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{errors.address}</span>
-            </p>
-          )}
+            className="w-full py-3.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#142344]"></div>
+            ) : success ? (
+              <>
+                <Check className="w-4 h-4" /> Application Submitted
+              </>
+            ) : (
+              <>
+                <Building2 className="w-4 h-4" /> Submit Application
+              </>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-7 pt-6 border-t border-[#E5D6B8] dark:border-[#243966] text-center text-xs text-[#556585] dark:text-[#98A7C4]">
+          Already registered?{' '}
+          <Link to="/login" className="text-[#142344] dark:text-[#FFB020] font-bold hover:underline">
+            Sign In
+          </Link>
         </div>
-
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Business Description (Optional)
-          </label>
-          <textarea
-            name="description"
-            rows={2}
-            disabled={loading || Boolean(success)}
-            value={formData.description}
-            onChange={handleChange}
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-            placeholder="Consumer electronics and home appliances retailer..."
-          />
-        </div>
-
-        <div className="bg-amber-50 dark:bg-amber-950/40 p-3 rounded-lg border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300">
-          Notice: Retailer registrations require verification and approval by the platform administrator before product catalog and purchase registration tools become active.
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading || Boolean(success)}
-          className="w-full py-3 px-4 bg-[#17432A] dark:bg-[#86E4AE] hover:bg-[#123621] dark:hover:bg-[#68D897] text-white dark:text-[#0C2114] font-bold rounded-2xl transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
-        >
-          {loading ? (
-            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white dark:border-[#0C2114]"></div>
-          ) : success ? (
-            <>
-              <Check className="w-4 h-4" /> Application Submitted
-            </>
-          ) : (
-            <>
-              <Building2 className="w-4 h-4" /> Submit Application
-            </>
-          )}
-        </button>
-      </form>
-
-      <div className="mt-6 pt-6 border-t border-[#CCD9CB] dark:border-[#1E4C32] text-center text-xs text-[#476B53] dark:text-[#8EAE9A]">
-        Already registered?{' '}
-        <Link to="/login" className="text-[#17432A] dark:text-[#86E4AE] font-semibold hover:underline">
-          Sign In
-        </Link>
       </div>
     </div>
   );
 };
-
-

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldCheck, UserPlus, AlertCircle, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
+import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const RegisterCustomer: React.FC = () => {
   const { registerCustomer } = useAuth();
@@ -153,242 +154,249 @@ export const RegisterCustomer: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto my-6 sm:my-12 bg-[#E2ECE1] dark:bg-[#11291B] p-6 sm:p-9 rounded-3xl border border-[#BDD0BC] dark:border-[#1E4C32] shadow-md transition-colors">
-      <div className="text-center space-y-2 mb-6">
-        <div className="bg-[#17432A] dark:bg-[#1E5234] text-[#86E4AE] w-12 h-12 rounded-2xl flex items-center justify-center mx-auto shadow-xs border border-[#27643E]/40">
-          <ShieldCheck className="w-6 h-6" />
-        </div>
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#0C2114] dark:text-[#F0F6F2]">Create Customer Account</h2>
-        <p className="text-xs sm:text-sm text-[#476B53] dark:text-[#8EAE9A]">Access all your digital warranties across retailers</p>
-      </div>
+    <div className="relative py-4 sm:py-8">
+      <AuthGeometricBackdrop />
 
-      {success && (
-        <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-xl text-sm flex items-start gap-2.5 animate-in fade-in">
-          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
-          <span className="font-medium leading-relaxed">{success}</span>
-        </div>
-      )}
-
-      {error && !success && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/60 text-red-700 dark:text-rose-300 rounded-lg text-sm flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-rose-400" />
-          <span className="break-words">{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {/* Full Name */}
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Full Name
-          </label>
-          <input
-            type="text"
-            disabled={loading || Boolean(success)}
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (touched.name) {
-                setErrors((prev) => ({ ...prev, name: validateField('name', e.target.value) }));
-              }
-            }}
-            onBlur={() => handleBlur('name')}
-            className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-              touched.name && errors.name
-                ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                : 'border-slate-300 dark:border-slate-700 focus:ring-emerald-500'
-            }`}
-            placeholder="John Doe"
-          />
-          {touched.name && errors.name && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{errors.name}</span>
-            </p>
-          )}
+      <div className="relative z-10 w-full max-w-md mx-auto bg-[#FAF3E3] dark:bg-[#101D38] p-6 sm:p-9 rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.22)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] transition-colors animate-reveal">
+        <div className="text-center space-y-2.5 mb-7">
+          <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] w-13 h-13 rounded-2xl flex items-center justify-center mx-auto shadow-xs border border-[#243966]">
+            <ShieldCheck className="w-6 h-6" />
+            <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#142344]" />
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+            Create Customer Account
+          </h2>
+          <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
+            Access all your digital warranties across retailers
+          </p>
         </div>
 
-        {/* Email Address */}
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Email Address
-          </label>
-          <input
-            type="email"
-            disabled={loading || Boolean(success)}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (touched.email) {
-                setErrors((prev) => ({ ...prev, email: validateField('email', e.target.value) }));
-              }
-            }}
-            onBlur={() => handleBlur('email')}
-            className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-              touched.email && errors.email
-                ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                : 'border-slate-300 dark:border-slate-700 focus:ring-emerald-500'
-            }`}
-            placeholder="john@example.com"
-          />
-          {touched.email && errors.email ? (
-            <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{errors.email}</span>
-            </p>
-          ) : (
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">
-              Used to match your purchases entered by retailers.
-            </span>
-          )}
-        </div>
+        {success && (
+          <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-2xl text-sm flex items-start gap-2.5 animate-in fade-in">
+            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+            <span className="font-medium leading-relaxed">{success}</span>
+          </div>
+        )}
 
-        {/* Phone Number */}
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Phone Number
-          </label>
-          <input
-            type="tel"
-            disabled={loading || Boolean(success)}
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value);
-              if (touched.phone) {
-                setErrors((prev) => ({ ...prev, phone: validateField('phone', e.target.value) }));
-              }
-            }}
-            onBlur={() => handleBlur('phone')}
-            className={`w-full px-3.5 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-              touched.phone && errors.phone
-                ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                : 'border-slate-300 dark:border-slate-700 focus:ring-emerald-500'
-            }`}
-            placeholder="+1 555-0123"
-          />
-          {touched.phone && errors.phone && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{errors.phone}</span>
-            </p>
-          )}
-        </div>
+        {error && !success && (
+          <div className="mb-4 p-3.5 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/60 text-red-700 dark:text-rose-300 rounded-2xl text-sm flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-rose-400" />
+            <span className="break-words">{error}</span>
+          </div>
+        )}
 
-        {/* Password */}
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Password
-          </label>
-          <div className="relative">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {/* Full Name */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Full Name
+            </label>
             <input
-              type={showPassword ? 'text' : 'password'}
+              type="text"
               disabled={loading || Boolean(success)}
-              value={password}
-              onChange={(e) => handlePasswordChange(e.target.value)}
-              onBlur={() => handleBlur('password')}
-              className={`w-full pl-3.5 pr-10 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.password && errors.password
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-emerald-500'
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (touched.name) {
+                  setErrors((prev) => ({ ...prev, name: validateField('name', e.target.value) }));
+                }
+              }}
+              onBlur={() => handleBlur('name')}
+              className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                touched.name && errors.name
+                  ? 'border-rose-500 dark:border-rose-500'
+                  : 'border-[#D6C39E] dark:border-[#283E6B]'
               }`}
-              placeholder="••••••••"
+              placeholder="John Doe"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none transition p-0.5 cursor-pointer"
-              title={showPassword ? 'Hide password' : 'Show password'}
-              tabIndex={-1}
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
+            {touched.name && errors.name && (
+              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.name}</span>
+              </p>
+            )}
           </div>
 
-          {touched.password && errors.password && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{errors.password}</span>
-            </p>
-          )}
-        </div>
-
-        {/* Confirm Password */}
-        <div>
-          <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-            Confirm Password
-          </label>
-          <div className="relative">
+          {/* Email Address */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Email Address
+            </label>
             <input
-              type={showConfirmPassword ? 'text' : 'password'}
+              type="email"
               disabled={loading || Boolean(success)}
-              value={confirmPassword}
-              onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-              onBlur={() => handleBlur('confirmPassword')}
-              className={`w-full pl-3.5 pr-10 py-2.5 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 text-sm transition ${
-                touched.confirmPassword && errors.confirmPassword
-                  ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 dark:border-slate-700 focus:ring-emerald-500'
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (touched.email) {
+                  setErrors((prev) => ({ ...prev, email: validateField('email', e.target.value) }));
+                }
+              }}
+              onBlur={() => handleBlur('email')}
+              className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                touched.email && errors.email
+                  ? 'border-rose-500 dark:border-rose-500'
+                  : 'border-[#D6C39E] dark:border-[#283E6B]'
               }`}
-              placeholder="••••••••"
+              placeholder="john@example.com"
             />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none transition p-0.5 cursor-pointer"
-              title={showConfirmPassword ? 'Hide password' : 'Show password'}
-              tabIndex={-1}
-            >
-              {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
+            {touched.email && errors.email ? (
+              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.email}</span>
+              </p>
+            ) : (
+              <span className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-1 block">
+                Used to match your purchases entered by retailers.
+              </span>
+            )}
           </div>
-          {touched.confirmPassword && errors.confirmPassword ? (
-            <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{errors.confirmPassword}</span>
-            </p>
-          ) : touched.confirmPassword && confirmPassword && confirmPassword === password ? (
-            <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
-              <Check className="w-3.5 h-3.5 shrink-0" />
-              <span>Passwords match</span>
-            </p>
-          ) : null}
-        </div>
 
-        <button
-          type="submit"
-          disabled={loading || Boolean(success)}
-          className="w-full py-3 px-4 bg-[#17432A] dark:bg-[#86E4AE] hover:bg-[#123621] dark:hover:bg-[#68D897] text-white dark:text-[#0C2114] font-bold rounded-2xl transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
-        >
-          {loading ? (
-            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white dark:border-[#0C2114]"></div>
-          ) : success ? (
-            <>
-              <Check className="w-4 h-4" /> Account Created
-            </>
-          ) : (
-            <>
-              <UserPlus className="w-4 h-4" /> Create Account
-            </>
-          )}
-        </button>
-      </form>
+          {/* Phone Number */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              disabled={loading || Boolean(success)}
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (touched.phone) {
+                  setErrors((prev) => ({ ...prev, phone: validateField('phone', e.target.value) }));
+                }
+              }}
+              onBlur={() => handleBlur('phone')}
+              className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
+                touched.phone && errors.phone
+                  ? 'border-rose-500 dark:border-rose-500'
+                  : 'border-[#D6C39E] dark:border-[#283E6B]'
+              }`}
+              placeholder="+1 555-0123"
+            />
+            {touched.phone && errors.phone && (
+              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.phone}</span>
+              </p>
+            )}
+          </div>
 
-      <div className="mt-6 pt-6 border-t border-[#CCD9CB] dark:border-[#1E4C32] text-center space-y-2 text-xs text-[#476B53] dark:text-[#8EAE9A]">
-        <div>
-          Already have an account?{' '}
-          <Link to="/login" className="text-[#17432A] dark:text-[#86E4AE] font-semibold hover:underline">
-            Sign In
-          </Link>
-        </div>
-        <div>
-          Want to register a business instead?{' '}
-          <Link to="/register/retailer" className="text-[#17432A] dark:text-[#86E4AE] font-semibold hover:underline">
-            Retailer Sign Up
-          </Link>
+          {/* Password */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                disabled={loading || Boolean(success)}
+                value={password}
+                onChange={(e) => handlePasswordChange(e.target.value)}
+                onBlur={() => handleBlur('password')}
+                className={`w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm transition ${
+                  touched.password && errors.password
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
+                }`}
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-2.5 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
+                title={showPassword ? 'Hide password' : 'Show password'}
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+
+            {touched.password && errors.password && (
+              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.password}</span>
+              </p>
+            )}
+          </div>
+
+          {/* Confirm Password */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              Confirm Password
+            </label>
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                disabled={loading || Boolean(success)}
+                value={confirmPassword}
+                onChange={(e) => handleConfirmPasswordChange(e.target.value)}
+                onBlur={() => handleBlur('confirmPassword')}
+                className={`w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm transition ${
+                  touched.confirmPassword && errors.confirmPassword
+                    ? 'border-rose-500 dark:border-rose-500'
+                    : 'border-[#D6C39E] dark:border-[#283E6B]'
+                }`}
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-2.5 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
+                title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                tabIndex={-1}
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {touched.confirmPassword && errors.confirmPassword ? (
+              <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.confirmPassword}</span>
+              </p>
+            ) : touched.confirmPassword && confirmPassword && confirmPassword === password ? (
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">
+                <Check className="w-3.5 h-3.5 shrink-0" />
+                <span>Passwords match</span>
+              </p>
+            ) : null}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || Boolean(success)}
+            className="w-full py-3.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#142344]"></div>
+            ) : success ? (
+              <>
+                <Check className="w-4 h-4" /> Account Created
+              </>
+            ) : (
+              <>
+                <UserPlus className="w-4 h-4" /> Create Account
+              </>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-7 pt-6 border-t border-[#E5D6B8] dark:border-[#243966] text-center space-y-2.5 text-xs text-[#556585] dark:text-[#98A7C4]">
+          <div>
+            Already have an account?{' '}
+            <Link to="/login" className="text-[#142344] dark:text-[#FFB020] font-bold hover:underline">
+              Sign In
+            </Link>
+          </div>
+          <div>
+            Want to register a business instead?{' '}
+            <Link to="/register/retailer" className="text-[#142344] dark:text-[#FFB020] font-bold hover:underline">
+              Retailer Sign Up
+            </Link>
+          </div>
         </div>
       </div>
     </div>
   );
 };
-
-

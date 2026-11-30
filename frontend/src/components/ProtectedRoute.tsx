@@ -14,8 +14,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#D3E0D1] dark:bg-[#0E2417]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1E5234] dark:border-[#86E4AE]"></div>
+      <div className="min-h-screen flex items-center justify-center bg-[#F3E5C6] dark:bg-[#080F1E]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
       </div>
     );
   }

@@ -40,7 +40,7 @@ export const AdminDashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
       </div>
     );
   }
@@ -92,8 +92,8 @@ export const AdminDashboard: React.FC = () => {
       name: 'Accepted & Resolved',
       key: 'ACCEPTED',
       count: acceptedCount,
-      color: '#10b981', // emerald-500
-      bgColor: 'bg-emerald-500',
+      color: '#127A56',
+      bgColor: 'bg-[#127A56]',
       lightBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
       icon: CheckCircle2,
       sub: 'Approved, in progress & completed',
@@ -102,8 +102,8 @@ export const AdminDashboard: React.FC = () => {
       name: 'Pending Review',
       key: 'PENDING',
       count: pendingCount,
-      color: '#f59e0b', // amber-500
-      bgColor: 'bg-amber-500',
+      color: '#FFB020',
+      bgColor: 'bg-[#FFB020]',
       lightBg: 'bg-amber-50 text-amber-800 border-amber-200',
       icon: AlertCircle,
       sub: 'Submitted, under review & awaiting info',
@@ -112,8 +112,8 @@ export const AdminDashboard: React.FC = () => {
       name: 'Rejected & Cancelled',
       key: 'REJECTED',
       count: rejectedCount,
-      color: '#f43f5e', // rose-500
-      bgColor: 'bg-rose-500',
+      color: '#D1434F',
+      bgColor: 'bg-[#D1434F]',
       lightBg: 'bg-rose-50 text-rose-800 border-rose-200',
       icon: XCircle,
       sub: 'Declined or cancelled by customer',
@@ -206,29 +206,33 @@ export const AdminDashboard: React.FC = () => {
     <div className="space-y-6">
       {/* Title */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Platform Administrator Dashboard</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Monitor multi-tenant activity, retailers, warranties, and claim workflows</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+          Platform Administrator Dashboard
+        </h1>
+        <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
+          Monitor multi-tenant activity, retailers, warranties, and claim workflows
+        </p>
       </div>
 
       {/* Pending Retailers Alert Banner */}
       {(stats?.pendingRetailers || 0) > 0 && (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl flex items-center justify-between">
+        <div className="p-4 bg-[#FAF3E3] dark:bg-[#101D38] border border-[#FFB020] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-500 text-white rounded-lg">
+            <div className="p-2.5 bg-[#FFB020] text-[#142344] rounded-xl shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <div className="font-semibold text-amber-900 dark:text-amber-200">
+              <div className="font-bold text-[#142344] dark:text-[#FAF3E3]">
                 {stats?.pendingRetailers} Retailer Registration Application{stats?.pendingRetailers! > 1 ? 's' : ''} Pending
               </div>
-              <div className="text-xs text-amber-700 dark:text-amber-300">
+              <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC]">
                 New retail businesses are waiting for verification and approval.
               </div>
             </div>
           </div>
           <Link
             to="/admin/retailers?status=PENDING"
-            className="px-4 py-2 bg-amber-600 text-white text-xs font-semibold rounded-lg hover:bg-amber-700 transition"
+            className="px-5 py-2.5 bg-[#FFB020] text-[#142344] text-xs font-bold rounded-full hover:bg-[#EDA012] transition self-start sm:self-auto shrink-0"
           >
             Review Applications
           </Link>
@@ -243,14 +247,14 @@ export const AdminDashboard: React.FC = () => {
             <Link
               key={card.title}
               to={card.to}
-              className="bg-white dark:bg-slate-900 p-4 xl:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition flex items-start justify-between min-w-0"
+              className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs hover:border-[#142344]/40 dark:hover:border-[#FFB020]/60 hover:-translate-y-0.5 transition-all flex items-start justify-between min-w-0"
             >
               <div className="min-w-0 pr-2">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase block truncate">{card.title}</span>
-                <div className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">{card.value}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">{card.sub}</div>
+                <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4] uppercase tracking-wider block truncate">{card.title}</span>
+                <div className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1">{card.value}</div>
+                <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-1 truncate">{card.sub}</div>
               </div>
-              <div className={`p-2.5 xl:p-3 rounded-xl shrink-0 ${card.color}`}>
+              <div className={`p-3 rounded-2xl shrink-0 ${card.color}`}>
                 <Icon className="w-5 h-5 xl:w-6 xl:h-6" />
               </div>
             </Link>
@@ -289,7 +293,7 @@ export const AdminDashboard: React.FC = () => {
                     r={donutRadius}
                     fill="none"
                     stroke="currentColor"
-                    className="text-slate-100 dark:text-slate-800"
+                    className="text-slate-100 dark:text-[#1F3460]"
                     strokeWidth={donutStrokeWidth}
                   />
 
@@ -412,8 +416,8 @@ export const AdminDashboard: React.FC = () => {
                 <defs>
                   {/* Area Gradient */}
                   <linearGradient id="customerGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#FFB020" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#FFB020" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
@@ -428,7 +432,7 @@ export const AdminDashboard: React.FC = () => {
                         x2={chartWidth - padRight}
                         y2={yPos}
                         stroke="currentColor"
-                        className="text-slate-100 dark:text-slate-800"
+                        className="text-slate-100 dark:text-[#243966]"
                         strokeDasharray={val === 0 ? '0' : '4 4'}
                         strokeWidth="1"
                       />
@@ -457,7 +461,8 @@ export const AdminDashboard: React.FC = () => {
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="#6366f1"
+                    stroke="currentColor"
+                    className="text-[#142344] dark:text-[#FFB020]"
                     strokeWidth="3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -475,8 +480,8 @@ export const AdminDashboard: React.FC = () => {
                           cx={pt.x}
                           cy={pt.y}
                           r="10"
-                          fill="#6366f1"
-                          fillOpacity="0.25"
+                          fill="#FFB020"
+                          fillOpacity="0.35"
                           className="animate-ping"
                         />
                       )}
@@ -485,9 +490,9 @@ export const AdminDashboard: React.FC = () => {
                         cx={pt.x}
                         cy={pt.y}
                         r={isHovered ? '6' : '4.5'}
-                        stroke="#6366f1"
+                        stroke="currentColor"
                         strokeWidth={isHovered ? '3.5' : '2.5'}
-                        className="fill-white dark:fill-slate-900 cursor-pointer transition-all duration-150"
+                        className="text-[#142344] dark:text-[#FFB020] fill-[#FAF3E3] dark:fill-[#142344] cursor-pointer transition-all duration-150"
                         onMouseEnter={() => setHoveredPointIndex(idx)}
                         onMouseLeave={() => setHoveredPointIndex(null)}
                       />
@@ -501,11 +506,11 @@ export const AdminDashboard: React.FC = () => {
                             width="72"
                             height="24"
                             rx="6"
-                            className="fill-slate-800 dark:fill-slate-700"
+                            className="fill-[#142344] dark:fill-[#FFB020]"
                           />
                           <polygon
                             points={`${pt.x - 4},${pt.y - 8} ${pt.x + 4},${pt.y - 8} ${pt.x},${pt.y - 3}`}
-                            className="fill-slate-800 dark:fill-slate-700"
+                            className="fill-[#142344] dark:fill-[#FFB020]"
                           />
                           <text
                             x={pt.x}
@@ -513,7 +518,8 @@ export const AdminDashboard: React.FC = () => {
                             textAnchor="middle"
                             fontSize="10"
                             fontWeight="bold"
-                            fill="#ffffff"
+                            fill="currentColor"
+                            className="text-[#FAF3E3] dark:text-[#0B152B]"
                             fontFamily="sans-serif"
                           >
                             {pt.count} Users

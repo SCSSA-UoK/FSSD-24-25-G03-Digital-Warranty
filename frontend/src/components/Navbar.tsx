@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { ThemeToggle } from './ThemeToggle';
@@ -37,6 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [markingAll, setMarkingAll] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const getHomeRoute = () => {
     if (!user) return '/';
@@ -99,19 +100,19 @@ export const Navbar: React.FC<NavbarProps> = ({
     switch (role) {
       case 'ADMIN':
         return (
-          <span className="bg-[#DEE7DC] dark:bg-[#12281B] text-[#1E4D32] dark:text-[#E5C38F] border border-[#CCD8CA] dark:border-[#1F452E] text-xs font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+          <span className="bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] text-xs font-bold px-3 py-1 rounded-full tracking-wide">
             Administrator
           </span>
         );
       case 'RETAILER':
         return (
-          <span className="bg-[#DDE5E0] dark:bg-[#122421] text-[#1F483D] dark:text-[#A7D9C9] border border-[#CAD8D1] dark:border-[#1B3F35] text-xs font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+          <span className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#D6C39E] dark:border-[#2C4375] text-xs font-bold px-3 py-1 rounded-full tracking-wide">
             Retailer
           </span>
         );
       case 'CUSTOMER':
         return (
-          <span className="bg-[#E2EBE0] dark:bg-[#112719] text-[#1C472A] dark:text-[#B6DFBF] border border-[#CBDAC7] dark:border-[#1D4428] text-xs font-semibold px-2.5 py-0.5 rounded-full tracking-wide">
+          <span className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] border border-[#D6C39E] dark:border-[#2C4375] text-xs font-bold px-3 py-1 rounded-full tracking-wide">
             Customer
           </span>
         );
@@ -120,16 +121,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const isLanding = location.pathname === '/';
+
   return (
-    <header className="bg-[#D3E0D1]/90 dark:bg-[#0E2417]/90 border-b border-[#C0D1BF] dark:border-[#173C27] sticky top-0 z-30 transition-colors backdrop-blur-md">
-      <div className="max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 h-16 flex items-center justify-between">
+    <header className="bg-[#FAF3E3]/95 dark:bg-[#080F1E]/95 border-b border-[#E0CFAF] dark:border-[#203460] sticky top-0 z-30 transition-colors backdrop-blur-sm">
+      <div className="max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-10 h-16 sm:h-[70px] flex items-center justify-between gap-4">
         {/* Left: Mobile Nav Hamburger + Brand */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {user && isDashboardRoute && (
             <button
               type="button"
               onClick={onToggleMobileNav}
-              className="lg:hidden p-2 -ml-1 rounded-lg text-[#163B27] dark:text-[#CAD6CC] hover:bg-[#C2D4C0] dark:hover:bg-[#153823] transition cursor-pointer"
+              className="lg:hidden p-2 -ml-1 rounded-xl text-[#142344] dark:text-[#F3E5C6] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileNavOpen}
             >
@@ -138,17 +141,65 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           <Link to={getHomeRoute()} className="flex items-center gap-2.5 group transition">
-            <div className="bg-[#17432A] dark:bg-[#1E5234] text-[#E8F3EA] p-2 rounded-2xl shrink-0 shadow-xs border border-[#27643E]/40 group-hover:scale-105 transition-transform">
-              <ShieldCheck className="w-5 h-5 text-[#86E4AE] dark:text-[#86E4AE]" />
+            <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FAF3E3] p-2 rounded-2xl shrink-0 shadow-xs border border-[#243966] group-hover:-translate-y-0.5 transition-transform">
+              <ShieldCheck className="w-5 h-5 text-[#FFB020]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#0D182E]" />
             </div>
-            <span className="font-serif text-xl sm:text-2xl tracking-tight text-[#0C2114] dark:text-[#EDF2EB] font-bold">
-              Warran<span className="text-[#256B40] dark:text-[#86E4AE] italic font-normal">Track</span>
+            <span className="font-display text-base sm:text-lg tracking-[0.14em] uppercase text-[#142344] dark:text-[#FAF3E3] font-extrabold">
+              WARRAN<span className="text-[#D48A00] dark:text-[#FFB020]">TRACK</span>
             </span>
           </Link>
         </div>
 
+        {/* Center: Minimal Editorial Links on Public Pages */}
+        {!isDashboardRoute && (
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#36486B] dark:text-[#CBD5E8]"
+          >
+            <a
+              href={isLanding ? '#capabilities' : '/#capabilities'}
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group"
+            >
+              <span>Capabilities</span>
+              <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+            </a>
+            <a
+              href={isLanding ? '#how-it-works' : '/#how-it-works'}
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group"
+            >
+              <span>How It Works</span>
+              <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+            </a>
+            <a
+              href={isLanding ? '#reviews' : '/#reviews'}
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group"
+            >
+              <span>Reviews</span>
+              <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+            </a>
+            <Link
+              to="/register/retailer"
+              className={`relative py-1 transition-colors group ${
+                location.pathname === '/register/retailer'
+                  ? 'text-[#142344] dark:text-[#FAF3E3]'
+                  : 'hover:text-[#142344] dark:hover:text-[#FAF3E3]'
+              }`}
+            >
+              <span>For Retailers</span>
+              <span
+                className={`absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full transition-transform origin-left ${
+                  location.pathname === '/register/retailer'
+                    ? 'scale-x-100'
+                    : 'scale-x-0 group-hover:scale-x-100'
+                }`}
+              />
+            </Link>
+          </nav>
+        )}
+
         {/* Right Nav */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ThemeToggle />
 
           {user ? (
@@ -156,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {!isDashboardRoute && (
                 <Link
                   to={getHomeRoute()}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#F3F7F2] dark:text-[#0C2114] bg-[#17432A] dark:bg-[#86E4AE] hover:bg-[#123621] dark:hover:bg-[#68D897] rounded-full shadow-xs transition"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#142344] bg-[#FFB020] hover:bg-[#EDA012] rounded-full shadow-xs hover:-translate-y-0.5 transition-all"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Go to Dashboard</span>
@@ -176,35 +227,32 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-label="Toggle notifications menu"
                   className={`relative p-2 rounded-full transition cursor-pointer ${
                     showNotifications
-                      ? 'bg-[#C2D4C0] dark:bg-[#163C27] text-[#0C2114] dark:text-[#86E4AE] ring-2 ring-[#27643E]/30'
-                      : 'text-[#2A523A] hover:text-[#0C2114] dark:text-[#A7C8B4] dark:hover:text-[#F0F6F2] hover:bg-[#C5D7C3] dark:hover:bg-[#153823]'
+                      ? 'bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] ring-2 ring-[#FFB020]/50'
+                      : 'text-[#36486B] hover:text-[#142344] dark:text-[#B8C4DC] dark:hover:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52]'
                   }`}
                   title="Notifications"
                 >
                   <Bell className="w-5 h-5" />
                   {unreadCount > 0 && (
-                    <>
-                      <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping opacity-75" />
-                      <span className="absolute -top-0.5 -right-0.5 bg-[#17432A] text-white text-[10px] font-bold px-1.5 min-w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-[#D3E0D1] dark:ring-[#0E2417] shadow-xs">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    </>
+                    <span className="absolute -top-0.5 -right-0.5 bg-[#FFB020] text-[#142344] text-[10px] font-extrabold px-1.5 min-w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-[#FAF3E3] dark:ring-[#0D182E] shadow-xs">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
                   )}
                 </button>
 
                 {/* Notifications Dropdown Panel */}
                 {showNotifications && (
-                  <div className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto mt-2 sm:w-[420px] max-w-[calc(100vw-1rem)] bg-[#E2ECE1] dark:bg-[#11291B] rounded-3xl shadow-2xl border border-[#BDD0BC] dark:border-[#1E4C32] py-0 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                  <div className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto mt-2 sm:w-[420px] max-w-[calc(100vw-1rem)] bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] py-0 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                     {/* Header */}
-                    <div className="p-4 bg-[#D7E4D6] dark:bg-[#153423] border-b border-[#BDD0BC] dark:border-[#1E4C32] flex items-center justify-between">
+                    <div className="p-4 bg-[#EFE2C8] dark:bg-[#16274B] border-b border-[#E0CFAF] dark:border-[#2A4172] flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#0C2114] dark:text-[#F0F6F2]">Notifications</span>
+                        <span className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3]">Notifications</span>
                         {unreadCount > 0 ? (
-                          <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#C2D7C1] dark:bg-[#1C4830] text-[#133A24] dark:text-[#86E4AE] border border-[#AEC5AD] dark:border-[#27643E]">
+                          <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-[#FFB020] text-[#142344]">
                             {unreadCount} unread
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-[#CAD8C9] dark:bg-[#183B27] text-[#345741] dark:text-[#A7C8B4]">
+                          <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#E6D6B5] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#B8C4DC]">
                             All caught up
                           </span>
                         )}
@@ -215,7 +263,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           type="button"
                           onClick={handleMarkAllAsRead}
                           disabled={markingAll}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#17432A] dark:text-[#86E4AE] hover:text-[#0C2114] dark:hover:text-[#A7E9C4] font-semibold px-2 py-1 rounded-md hover:bg-[#CCD9CB] dark:hover:bg-[#1C4830] transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#142344] dark:text-[#FFB020] hover:bg-[#E4D3B1] dark:hover:bg-[#1B2C52] font-bold px-2.5 py-1 rounded-full transition cursor-pointer disabled:opacity-50"
                           title="Mark all notifications as read"
                         >
                           <CheckCheck className="w-3.5 h-3.5" />
@@ -225,14 +273,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Filter Tabs */}
-                    <div className="px-4 py-2 bg-[#DDE9DC] dark:bg-[#132E1F] border-b border-[#BDD0BC] dark:border-[#1E4C32] flex items-center gap-2 text-xs">
+                    <div className="px-4 py-2.5 bg-[#F5EBDA] dark:bg-[#12203E] border-b border-[#E0CFAF] dark:border-[#243966] flex items-center gap-2 text-xs">
                       <button
                         type="button"
                         onClick={() => setFilterMode('ALL')}
-                        className={`px-3 py-1 rounded-full font-medium transition cursor-pointer ${
+                        className={`px-3 py-1 rounded-full font-semibold transition cursor-pointer ${
                           filterMode === 'ALL'
-                            ? 'bg-[#17432A] dark:bg-[#86E4AE] text-white dark:text-[#0C2114] shadow-xs'
-                            : 'text-[#2D543C] dark:text-[#A7C8B4] hover:bg-[#CAD9C9] dark:hover:bg-[#183B27]'
+                            ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] shadow-xs'
+                            : 'text-[#36486B] dark:text-[#B8C4DC] hover:bg-[#E7D8B9] dark:hover:bg-[#1B2C52]'
                         }`}
                       >
                         All ({notifications.length})
@@ -240,16 +288,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <button
                         type="button"
                         onClick={() => setFilterMode('UNREAD')}
-                        className={`px-3 py-1 rounded-full font-medium transition cursor-pointer flex items-center gap-1 ${
+                        className={`px-3 py-1 rounded-full font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                           filterMode === 'UNREAD'
-                            ? 'bg-[#17432A] dark:bg-[#86E4AE] text-white dark:text-[#0C2114] shadow-xs'
-                            : 'text-[#2D543C] dark:text-[#A7C8B4] hover:bg-[#CAD9C9] dark:hover:bg-[#183B27]'
+                            ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] shadow-xs'
+                            : 'text-[#36486B] dark:text-[#B8C4DC] hover:bg-[#E7D8B9] dark:hover:bg-[#1B2C52]'
                         }`}
                       >
                         <span>Unread</span>
                         {unreadCount > 0 && (
                           <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                            filterMode === 'UNREAD' ? 'bg-[#10B981] text-white' : 'bg-[#C2D7C1] dark:bg-[#1C4830] text-[#133A24] dark:text-[#86E4AE]'
+                            filterMode === 'UNREAD' ? 'bg-[#FFB020] text-[#142344] dark:bg-[#142344] dark:text-[#FFB020]' : 'bg-[#FFB020] text-[#142344]'
                           }`}>
                             {unreadCount}
                           </span>
@@ -258,14 +306,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Notification List */}
-                    <div className="max-h-[380px] overflow-y-auto divide-y divide-[#CFDCCD] dark:divide-[#183B27]">
+                    <div className="max-h-[380px] overflow-y-auto divide-y divide-[#EADBC0] dark:divide-[#243966]">
                       {displayedNotifications.length === 0 ? (
                         <div className="px-6 py-10 text-center space-y-2">
-                          <Inbox className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
-                          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                          <Inbox className="w-10 h-10 mx-auto text-[#B5A382] dark:text-[#4F628B]" />
+                          <p className="text-sm font-bold text-[#142344] dark:text-[#FAF3E3]">
                             {filterMode === 'UNREAD' ? 'No unread notifications' : 'No notifications yet'}
                           </p>
-                          <p className="text-xs text-slate-400 dark:text-slate-500 max-w-xs mx-auto">
+                          <p className="text-xs text-[#556585] dark:text-[#98A7C4] max-w-xs mx-auto">
                             {filterMode === 'UNREAD'
                               ? "You're all caught up! Switch to 'All' to review historical notifications."
                               : 'Real-time alerts for warranty links, claim reviews, and account updates appear here.'}
@@ -282,16 +330,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                               onClick={() => handleNotificationClick(n)}
                               className={`group px-4 py-3.5 text-xs transition cursor-pointer flex items-start gap-3 relative ${
                                 isUnread
-                                  ? 'bg-indigo-50/75 dark:bg-indigo-950/40 border-l-4 border-l-indigo-600 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50'
-                                  : 'bg-white dark:bg-slate-900 border-l-4 border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                                  ? 'bg-[#F5E7C6]/80 dark:bg-[#1B2D56] border-l-4 border-l-[#FFB020] hover:bg-[#EFE0BC] dark:hover:bg-[#223768]'
+                                  : 'bg-[#FAF3E3] dark:bg-[#142344] border-l-4 border-l-transparent hover:bg-[#F3E9D2] dark:hover:bg-[#192A50]'
                               }`}
                             >
                               {/* Read/Unread Status Indicator */}
                               <div className="mt-1 shrink-0">
                                 {isUnread ? (
-                                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400 ring-4 ring-indigo-200 dark:ring-indigo-900 block shadow-xs" />
+                                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFB020] ring-4 ring-[#FFB020]/25 block shadow-xs" />
                                 ) : (
-                                  <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 block" />
+                                  <span className="w-2 h-2 rounded-full bg-[#CBB792] dark:bg-[#3A4F7D] block" />
                                 )}
                               </div>
 
@@ -304,22 +352,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                                     {meta.category}
                                   </span>
                                   {isUnread && (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-indigo-600 text-white">
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344]">
                                       New
                                     </span>
                                   )}
-                                  <span className="text-[10px] text-slate-400 dark:text-slate-400 flex items-center gap-1 ml-auto">
+                                  <span className="text-[10px] text-[#556585] dark:text-[#98A7C4] flex items-center gap-1 ml-auto">
                                     <Clock className="w-3 h-3" />
                                     {formatNotificationTime(n.createdAt)}
                                   </span>
                                 </div>
 
-                                <p className={`leading-snug line-clamp-2 ${isUnread ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-400'}`}>
+                                <p className={`leading-snug line-clamp-2 ${isUnread ? 'font-semibold text-[#142344] dark:text-[#FAF3E3]' : 'text-[#4D5F82] dark:text-[#A9B7D0]'}`}>
                                   {n.message}
                                 </p>
                               </div>
 
-                              {/* Action Buttons: Mark as Read & Context Navigation Arrow */}
+                              {/* Action Buttons */}
                               <div className="flex items-center gap-1 shrink-0 self-center">
                                 {isUnread && (
                                   <button
@@ -329,12 +377,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                                       markAsRead(n.id);
                                     }}
                                     title="Mark as read without opening"
-                                    className="p-1 rounded-md text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:bg-indigo-200/50 dark:hover:bg-slate-800 transition cursor-pointer"
+                                    className="p-1 rounded-md text-[#142344] dark:text-[#FFB020] hover:bg-[#E7D5AE] dark:hover:bg-[#243B6E] transition cursor-pointer"
                                   >
                                     <CheckCircle2 className="w-4 h-4" />
                                   </button>
                                 )}
-                                <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition" />
+                                <ChevronRight className="w-4 h-4 text-[#9E8B6B] dark:text-[#6679A3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] group-hover:translate-x-0.5 transition" />
                               </div>
                             </div>
                           );
@@ -343,12 +391,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
 
                     {/* Footer */}
-                    <div className="px-4 py-2.5 bg-[#D7E4D6] dark:bg-[#153423] border-t border-[#BDD0BC] dark:border-[#1E4C32] flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-[#476B53] dark:text-[#8EAE9A]">Clicking any alert marks it as read and opens the record</span>
+                    <div className="px-4 py-2.5 bg-[#EFE2C8] dark:bg-[#16274B] border-t border-[#E0CFAF] dark:border-[#2A4172] flex items-center justify-between text-xs">
+                      <span className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Clicking an alert opens the record</span>
                       <Link
                         to="/notifications"
                         onClick={() => setShowNotifications(false)}
-                        className="text-xs text-[#17432A] dark:text-[#86E4AE] hover:text-[#0C2114] dark:hover:text-[#A7E9C4] font-bold transition flex items-center gap-1"
+                        className="text-xs text-[#142344] dark:text-[#FFB020] hover:underline font-bold transition flex items-center gap-1"
                       >
                         <span>View All</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -361,17 +409,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* User details & Profile Link */}
               <Link
                 to={user.role === 'CUSTOMER' ? '/customer/profile' : user.role === 'RETAILER' ? '/retailer/profile' : '#'}
-                className="flex items-center gap-2.5 text-left p-1.5 rounded-2xl hover:bg-[#C2D4C0] dark:hover:bg-[#153823] transition group"
+                className="flex items-center gap-2.5 text-left p-1.5 rounded-2xl hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition group"
                 title={user.role === 'CUSTOMER' ? 'View My Customer Profile' : 'View Profile'}
               >
-                <div className="w-8 h-8 rounded-xl bg-[#C2D7C1] dark:bg-[#1C4830] border border-[#AEC5AD] dark:border-[#27643E] flex items-center justify-center text-[#133A24] dark:text-[#86E4AE] font-bold text-xs shrink-0 group-hover:bg-[#17432A] group-hover:text-[#F3F7F2] transition">
+                <div className="w-8 h-8 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-bold text-xs shrink-0 group-hover:bg-[#FFB020] group-hover:text-[#142344] transition">
                   <UserIcon className="w-4 h-4" />
                 </div>
                 <div className="hidden sm:flex flex-col text-left min-w-0">
-                  <span className="text-xs font-bold text-[#0C2114] dark:text-[#EDF2EB] group-hover:text-[#17432A] dark:group-hover:text-[#86E4AE] transition leading-tight truncate max-w-[120px] md:max-w-[160px] xl:max-w-[220px]">
+                  <span className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition leading-tight truncate max-w-[120px] md:max-w-[160px] xl:max-w-[220px]">
                     {user.name}
                   </span>
-                  <span className="text-[11px] text-[#476B53] dark:text-[#8EAE9A] leading-tight truncate max-w-[120px] md:max-w-[160px] xl:max-w-[220px]">
+                  <span className="text-[11px] text-[#556585] dark:text-[#98A7C4] leading-tight truncate max-w-[120px] md:max-w-[160px] xl:max-w-[220px]">
                     {user.email}
                   </span>
                 </div>
@@ -380,7 +428,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Logout Button */}
               <button
                 onClick={logout}
-                className="p-2 text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition cursor-pointer"
+                className="p-2 text-[#556585] hover:text-rose-600 dark:text-[#98A7C4] dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition cursor-pointer"
                 title="Log out"
               >
                 <LogOut className="w-5 h-5" />
@@ -390,13 +438,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2 sm:gap-3">
               <Link
                 to="/login"
-                className="text-xs sm:text-sm font-semibold text-[#1C3D2A] hover:text-[#0C1E14] dark:text-[#CBD9CD] dark:hover:text-white px-3 sm:px-3.5 py-2 rounded-xl hover:bg-[#DEE7DC] dark:hover:bg-[#12271B] transition"
+                className="text-xs sm:text-sm font-bold text-[#142344] hover:text-[#36486B] dark:text-[#FAF3E3] dark:hover:text-[#FFB020] px-3 sm:px-4 py-2 rounded-full hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="text-xs sm:text-sm font-semibold bg-[#173D26] hover:bg-[#102B1B] dark:bg-[#D5A06D] dark:hover:bg-[#C58E57] text-[#F3F7F2] dark:text-[#07130B] px-4 sm:px-4.5 py-2 rounded-xl shadow-xs hover:shadow-sm transition"
+                className="text-xs sm:text-sm font-bold bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] px-4 sm:px-5 py-2 rounded-full shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all"
               >
                 Get Started
               </Link>
