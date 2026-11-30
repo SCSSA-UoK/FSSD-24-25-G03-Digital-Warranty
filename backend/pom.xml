@@ -116,6 +116,7 @@
                 <configuration>
                     <!-- Exclude e2e browser tests from default unit test execution -->
                     <excludedGroups>e2e</excludedGroups>
+                    <argLine>-Dnet.bytebuddy.experimental=true -XX:+EnableDynamicAgentLoading</argLine>
                 </configuration>
             </plugin>
         </plugins>

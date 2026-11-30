@@ -1,6 +1,7 @@
 package com.warrantrack.e2e.tests;
 
 import com.warrantrack.e2e.base.BaseE2ETest;
+import com.warrantrack.e2e.config.TestConfig;
 import com.warrantrack.e2e.pages.ForgotPasswordPage;
 import com.warrantrack.e2e.pages.LandingPage;
 import com.warrantrack.e2e.pages.LoginPage;
@@ -55,8 +56,8 @@ public class AuthE2ETest extends BaseE2ETest {
     }
 
     @Test
-    @DisplayName("Customer registration form navigation and field interactions")
-    public void testCustomerRegistrationNavigation() {
+    @DisplayName("Customer registration submits valid details and shows verification prompt")
+    public void testCustomerRegistrationSubmission() {
         navigateTo("/register");
         RegisterCustomerPage registerPage = new RegisterCustomerPage(driver);
         assertTrue(registerPage.isLoaded(), "Customer registration page should be loaded");
@@ -68,28 +69,34 @@ public class AuthE2ETest extends BaseE2ETest {
                 "Secret@123",
                 "Secret@123"
         );
-        // Form fields accept inputs cleanly
-        assertTrue(registerPage.isLoaded());
+        registerPage.clickSubmit();
+
+        assertTrue(registerPage.isSuccessDisplayed() || driver.getCurrentUrl().contains("/verify-email"),
+                "Customer registration should succeed and prompt for email verification");
     }
 
     @Test
-    @DisplayName("Retailer registration form displays business information fields")
-    public void testRetailerRegistrationNavigation() {
+    @DisplayName("Retailer registration submits business application and shows confirmation")
+    public void testRetailerRegistrationSubmission() {
         navigateTo("/register/retailer");
         RegisterRetailerPage retailerPage = new RegisterRetailerPage(driver);
         assertTrue(retailerPage.isLoaded(), "Retailer registration page should be loaded");
 
+        long ts = System.currentTimeMillis();
         retailerPage.fillRetailerForm(
-                "Apex Electronics",
-                "BRN-99887766",
+                "Apex Electronics " + ts,
+                "BRN-" + ts,
                 "Marcus Vance",
-                "marcus" + System.currentTimeMillis() + "@apex.com",
+                "marcus" + ts + "@apex.com",
                 "ApexSecret@123",
                 "ApexSecret@123",
                 "+19876543210",
                 "100 Commerce Way, Tech Park"
         );
-        assertTrue(retailerPage.isLoaded());
+        retailerPage.clickSubmit();
+
+        assertTrue(retailerPage.isSuccessDisplayed() || driver.getCurrentUrl().contains("/verify-email"),
+                "Retailer registration should succeed and show confirmation");
     }
 
     @Test
@@ -99,9 +106,8 @@ public class AuthE2ETest extends BaseE2ETest {
         ForgotPasswordPage forgotPage = new ForgotPasswordPage(driver);
         assertTrue(forgotPage.isLoaded(), "Forgot password page should load");
 
-        forgotPage.requestOtp("customer@example.com");
-        // Page either shows OTP input or friendly network notice if backend is offline
-        assertTrue(forgotPage.isOtpInputDisplayed() || forgotPage.isErrorDisplayed() || forgotPage.isSuccessDisplayed(),
-                "Forgot password should show response status");
+        forgotPage.requestOtp(TestConfig.CUSTOMER_EMAIL);
+        assertTrue(forgotPage.isOtpInputDisplayed() || forgotPage.isSuccessDisplayed(),
+                "Forgot password should progress to OTP input or show success status");
     }
 }

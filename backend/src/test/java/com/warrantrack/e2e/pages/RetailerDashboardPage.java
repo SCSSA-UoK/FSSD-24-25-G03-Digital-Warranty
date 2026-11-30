@@ -18,7 +18,7 @@ public class RetailerDashboardPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return getCurrentUrl().contains("/retailer");
+        return waitForUrlContains("/retailer") && isElementDisplayed(posNavLink);
     }
 
     public void navigateToPos() {

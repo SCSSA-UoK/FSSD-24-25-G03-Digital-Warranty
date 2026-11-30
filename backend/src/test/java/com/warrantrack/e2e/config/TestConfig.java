@@ -34,6 +34,36 @@ public class TestConfig {
             Long.parseLong(System.getProperty("e2e.explicit.wait.sec", "12"))
     );
 
+    public static final String ADMIN_EMAIL = System.getProperty(
+            "e2e.admin.email",
+            System.getenv().getOrDefault("E2E_ADMIN_EMAIL", "admin@warrantrack.com")
+    );
+
+    public static final String ADMIN_PASSWORD = System.getProperty(
+            "e2e.admin.password",
+            System.getenv().getOrDefault("E2E_ADMIN_PASSWORD", "admin123")
+    );
+
+    public static final String RETAILER_EMAIL = System.getProperty(
+            "e2e.retailer.email",
+            System.getenv().getOrDefault("E2E_RETAILER_EMAIL", "retailer@example.com")
+    );
+
+    public static final String RETAILER_PASSWORD = System.getProperty(
+            "e2e.retailer.password",
+            System.getenv().getOrDefault("E2E_RETAILER_PASSWORD", "Password@123")
+    );
+
+    public static final String CUSTOMER_EMAIL = System.getProperty(
+            "e2e.customer.email",
+            System.getenv().getOrDefault("E2E_CUSTOMER_EMAIL", "customer@example.com")
+    );
+
+    public static final String CUSTOMER_PASSWORD = System.getProperty(
+            "e2e.customer.password",
+            System.getenv().getOrDefault("E2E_CUSTOMER_PASSWORD", "Password@123")
+    );
+
     private TestConfig() {
         // static constants container
     }

@@ -8,7 +8,7 @@ import org.openqa.selenium.WebDriver;
  */
 public class CustomerWarrantiesPage extends BasePage {
 
-    private final By heading = By.xpath("//h1[contains(text(), 'Digital Warranties') or contains(text(), 'Warranties')] | //h2[contains(text(), 'Warranties')]");
+    private final By heading = By.xpath("//h1[contains(text(), 'Warranty') or contains(text(), 'Warranties')] | //h2[contains(text(), 'Warranties')]");
     private final By searchInput = By.xpath("//input[contains(@placeholder, 'Search') or contains(@placeholder, 'serial') or contains(@placeholder, 'product')]");
     private final By warrantyCards = By.xpath("//div[contains(@class, 'rounded-2xl') and .//h3]");
     private final By qrCodeBtn = By.xpath("//button[contains(@title, 'QR') or contains(@title, 'Passport')]");
@@ -20,7 +20,7 @@ public class CustomerWarrantiesPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return getCurrentUrl().contains("/customer/warranties");
+        return waitForUrlContains("/customer/warranties") && isElementDisplayed(heading);
     }
 
     public void searchWarranty(String query) {
