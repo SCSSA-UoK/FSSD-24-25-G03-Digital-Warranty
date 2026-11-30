@@ -1,0 +1,4 @@
+spring:
+  data:
+    mongodb:
+      database: warrantrack_test_db

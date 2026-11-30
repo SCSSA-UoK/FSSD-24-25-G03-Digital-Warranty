@@ -8,35 +8,47 @@ import org.openqa.selenium.WebDriver;
  */
 public class RetailerPosPage extends BasePage {
 
-    private final By customerLookupInput = By.xpath("//input[contains(@placeholder, 'Search existing customer') or contains(@placeholder, 'phone')]");
-    private final By newCustomerNameInput = By.xpath("//input[@placeholder='Customer Full Name'] | //label[contains(text(), 'Customer Name')]/following-sibling::input");
-    private final By newCustomerPhoneInput = By.xpath("//input[@placeholder='Phone Number'] | //label[contains(text(), 'Phone')]/following-sibling::input");
-    private final By productSearchInput = By.xpath("//input[contains(@placeholder, 'Search catalog') or contains(@placeholder, 'product')]");
-    private final By productCards = By.xpath("//div[contains(@class, 'cursor-pointer') and .//h4]");
-    private final By checkoutBtn = By.xpath("//button[contains(text(), 'Issue Warranty') or contains(text(), 'Complete') or contains(text(), 'Checkout')]");
-    private final By invoiceModal = By.xpath("//div[contains(@class, 'fixed')]//h2[contains(text(), 'Tax Invoice') or contains(text(), 'Receipt') or contains(text(), 'Warranty')]");
+    private final By productSearchInput = By.xpath("//input[contains(@placeholder, 'Search') or contains(@placeholder, 'catalog') or contains(@placeholder, 'product')]");
+    private final By customerNameInput = By.xpath("//label[contains(., 'Customer Full Name')]/following-sibling::input | //input[@placeholder='e.g. John Doe']");
+    private final By customerPhoneInput = By.xpath("//label[contains(., 'Phone Number')]/following-sibling::input | //input[@placeholder='e.g. +1 (555) 000-0000']");
+    private final By serialNumberInput = By.xpath("//input[contains(@title, 'Physical Serial Number')]");
+    private final By exactTenderBtn = By.xpath("//button[@title='Fill exact amount']");
+    private final By checkoutBtn = By.xpath("//button[contains(., 'Complete Sale & Print')]");
+    private final By invoiceModal = By.xpath("//div[contains(@class, 'fixed')]//*[contains(text(), 'Tax Invoice') or contains(text(), 'Receipt') or contains(text(), 'Bill')]");
 
     public RetailerPosPage(WebDriver driver) {
         super(driver);
     }
 
     public boolean isLoaded() {
-        return getCurrentUrl().contains("/retailer/pos");
+        return waitForUrlContains("/retailer/pos") && isElementDisplayed(checkoutBtn);
     }
 
-    public void searchAndSelectProduct(String productName) {
-        if (isElementPresent(productSearchInput)) {
-            type(productSearchInput, productName);
-        }
+    public void searchAndAddProduct(String productName) {
+        type(productSearchInput, productName);
+        By productCard = By.xpath("//h4[contains(text(), '" + productName + "')]/ancestor::div[contains(@class, 'cursor-pointer')]");
+        click(productCard);
     }
 
     public void enterCustomerDetails(String name, String phone) {
-        if (isElementPresent(newCustomerNameInput)) {
-            type(newCustomerNameInput, name);
+        type(customerNameInput, name);
+        type(customerPhoneInput, phone);
+    }
+
+    public void enterFirstSerialNumber(String serial) {
+        if (isElementDisplayed(serialNumberInput)) {
+            type(serialNumberInput, serial);
         }
-        if (isElementPresent(newCustomerPhoneInput)) {
-            type(newCustomerPhoneInput, phone);
+    }
+
+    public void clickExactTender() {
+        if (isElementDisplayed(exactTenderBtn)) {
+            click(exactTenderBtn);
         }
+    }
+
+    public void completeSale() {
+        click(checkoutBtn);
     }
 
     public boolean isInvoiceModalDisplayed() {

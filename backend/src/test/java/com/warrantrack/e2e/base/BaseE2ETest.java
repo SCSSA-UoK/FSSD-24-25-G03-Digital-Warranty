@@ -12,6 +12,8 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
+
 /**
  * Base class for all Selenium E2E tests.
  * Manages browser initialization, options, explicit wait instance, and clean teardown.
@@ -25,7 +27,8 @@ public abstract class BaseE2ETest {
     @BeforeEach
     public void setUp() {
         this.driver = createWebDriver();
-        this.driver.manage().timeouts().implicitlyWait(TestConfig.IMPLICIT_WAIT);
+        // Keep implicit wait at zero so explicit WebDriverWait controls all timeouts predictably
+        this.driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         this.driver.manage().window().setSize(new Dimension(1440, 900));
         this.wait = new WebDriverWait(driver, TestConfig.EXPLICIT_WAIT);
     }

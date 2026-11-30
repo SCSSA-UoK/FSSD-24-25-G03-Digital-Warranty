@@ -19,7 +19,7 @@ public class CustomerDashboardPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return isElementDisplayed(warrantiesNavLink) || getCurrentUrl().contains("/customer");
+        return waitForUrlContains("/customer") && isElementDisplayed(warrantiesNavLink);
     }
 
     public void navigateToWarranties() {

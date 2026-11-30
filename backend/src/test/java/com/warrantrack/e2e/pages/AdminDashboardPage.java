@@ -18,7 +18,7 @@ public class AdminDashboardPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return getCurrentUrl().contains("/admin");
+        return waitForUrlContains("/admin") && isElementDisplayed(retailersNavLink);
     }
 
     public void navigateToRetailers() {

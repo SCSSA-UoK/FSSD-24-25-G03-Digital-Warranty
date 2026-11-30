@@ -11,6 +11,7 @@ public class RegisterRetailerPage extends BasePage {
     private final By businessNameInput = By.cssSelector("input[name='businessName']");
     private final By regNumInput = By.cssSelector("input[name='registrationNumber']");
     private final By contactNameInput = By.cssSelector("input[name='name']");
+    private final By accountEmailInput = By.cssSelector("input[name='email']");
     private final By emailInput = By.cssSelector("input[name='contactEmail']");
     private final By passwordInput = By.cssSelector("input[name='password']");
     private final By confirmPasswordInput = By.cssSelector("input[name='confirmPassword']");
@@ -34,6 +35,7 @@ public class RegisterRetailerPage extends BasePage {
         type(businessNameInput, businessName);
         type(regNumInput, regNum);
         type(contactNameInput, contactName);
+        type(accountEmailInput, email);
         type(emailInput, email);
         type(passwordInput, password);
         type(confirmPasswordInput, confirmPassword);

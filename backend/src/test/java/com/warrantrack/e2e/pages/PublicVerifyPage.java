@@ -8,8 +8,10 @@ import org.openqa.selenium.WebDriver;
  */
 public class PublicVerifyPage extends BasePage {
 
-    private final By certificateCard = By.xpath("//div[contains(@class, 'rounded-3xl') or contains(@class, 'border-double')]");
+    private final By certificateCard = By.xpath("//div[contains(@class, 'rounded-2xl') and .//button[@aria-label='Close verification']]");
     private final By verifiedBadge = By.xpath("//*[contains(text(), 'Valid') or contains(text(), 'Active') or contains(text(), 'Verified')]");
+    private final By verificationFailedHeading = By.xpath("//h2[contains(text(), 'Verification Failed')]");
+    private final By returnHomeLink = By.xpath("//a[contains(text(), 'Return to Home')]");
     private final By productName = By.xpath("//h1 | //h2[contains(@class, 'font-bold')]");
 
     public PublicVerifyPage(WebDriver driver) {
@@ -17,7 +19,16 @@ public class PublicVerifyPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return getCurrentUrl().contains("/verify/");
+        return getCurrentUrl().contains("/verify/")
+                && (isElementDisplayed(certificateCard) || isElementDisplayed(verificationFailedHeading));
+    }
+
+    public boolean isVerificationFailedDisplayed() {
+        return isElementDisplayed(verificationFailedHeading);
+    }
+
+    public void clickReturnHome() {
+        click(returnHomeLink);
     }
 
     public boolean isCertificateDisplayed() {

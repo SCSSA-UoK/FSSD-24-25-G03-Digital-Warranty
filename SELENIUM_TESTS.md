@@ -110,3 +110,9 @@ Because tests are standard JUnit 5 test classes:
 2. Navigate to `backend/src/test/java/com/warrantrack/e2e/tests/`.
 3. Right-click any test file (e.g. `AuthE2ETest.java`) and select **Run 'AuthE2ETest'**.
 4. You can pass VM arguments (e.g. `-De2e.headless=false`) in your IDE's Run Configuration if you wish to see the browser window.
+
+
+mvn test -f backend/pom.xml -P e2e -De2e.headless=false -De2e.customer.email=tharmithaj0207@gmail.com -De2e.customer.password=Tharmi456 -De2e.retailer.email=tharmithaktr@gmail.com -De2e.retailer.password=Tharmi456
+
+
+
