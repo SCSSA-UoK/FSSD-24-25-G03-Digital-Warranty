@@ -97,9 +97,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
       : customerLinks;
 
   const renderNavItems = () => (
-    <div className="space-y-1">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-[#345741] dark:text-[#8EAE9A] px-2.5 xl:px-3 py-1.5 xl:py-2">
-        {user.role} Navigation
+    <div className="space-y-1.5">
+      <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#556585] dark:text-[#98A7C4] px-2.5 xl:px-3 py-1.5 xl:py-2 flex items-center gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+        <span>{user.role} Navigation</span>
       </div>
       {links.map((link) => {
         const Icon = link.icon;
@@ -112,19 +113,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
               if (onClose) onClose();
             }}
             className={({ isActive }) =>
-              `flex items-center gap-2.5 xl:gap-3 px-2.5 xl:px-3 py-2 xl:py-2.5 rounded-2xl text-xs xl:text-sm font-medium transition ${
+              `flex items-center gap-2.5 xl:gap-3 px-3 py-2 xl:py-2.5 rounded-2xl text-xs xl:text-sm font-semibold transition-all ${
                 isActive
-                  ? 'bg-[#17432A] dark:bg-[#1B4B2F] text-[#86E4AE] font-semibold border border-[#27643E]/50 shadow-xs'
-                  : 'text-[#2D543C] dark:text-[#A7C8B4] hover:bg-[#CAD8C9] dark:hover:bg-[#163824] hover:text-[#0C2114] dark:hover:text-[#F0F6F2]'
+                  ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#0B152B] font-bold shadow-xs'
+                  : 'text-[#36486B] dark:text-[#C4CEDF] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] hover:text-[#142344] dark:hover:text-[#FAF3E3]'
               }`
             }
           >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span className="flex-1 truncate">{link.label}</span>
-            {link.to === '/notifications' && unreadCount > 0 && (
-              <span className="bg-[#10B981] text-[#0C2114] text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-xs">
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </span>
+            {({ isActive }) => (
+              <>
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#FFB020] dark:text-[#0B152B]' : ''}`} />
+                <span className="flex-1 truncate">{link.label}</span>
+                {link.to === '/notifications' && unreadCount > 0 && (
+                  <span
+                    className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow-xs ${
+                      isActive
+                        ? 'bg-[#FFB020] text-[#142344] dark:bg-[#0B152B] dark:text-[#FFB020]'
+                        : 'bg-[#FFB020] text-[#142344]'
+                    }`}
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </>
             )}
           </NavLink>
         );
@@ -135,7 +146,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
   return (
     <>
       {/* Desktop Persistent Sidebar (>= 1024px) */}
-      <aside className="hidden lg:flex lg:w-60 xl:w-64 bg-[#D7E4D6] dark:bg-[#11291B] border-r border-[#BDD0BC] dark:border-[#1E4C32] sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto flex-col lg:p-3 xl:p-4 shrink-0 transition-colors">
+      <aside className="hidden lg:flex lg:w-60 xl:w-64 bg-[#FAF3E3] dark:bg-[#0C162B] border-r border-[#E0CFAF] dark:border-[#203460] sticky top-[70px] h-[calc(100dvh-70px)] overflow-y-auto flex-col lg:p-3.5 xl:p-4 shrink-0 transition-colors">
         {renderNavItems()}
       </aside>
 
@@ -144,24 +155,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
         <div className="fixed inset-0 z-50 lg:hidden flex">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-[#0C2114]/75 backdrop-blur-xs transition-opacity duration-200"
+            className="fixed inset-0 bg-[#080F1E]/75 backdrop-blur-xs transition-opacity duration-200"
             onClick={onClose}
             aria-hidden="true"
           />
 
           {/* Drawer Content */}
-          <div className="relative w-72 max-w-[85vw] bg-[#D7E4D6] dark:bg-[#11291B] border-r border-[#BDD0BC] dark:border-[#1E4C32] h-full flex flex-col p-4 shadow-2xl z-10 transition-transform duration-300 ease-in-out">
+          <div className="relative w-72 max-w-[85vw] bg-[#FAF3E3] dark:bg-[#0C162B] border-r border-[#E0CFAF] dark:border-[#203460] h-[100dvh] flex flex-col p-4 shadow-2xl z-10 transition-transform duration-300 ease-in-out">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#BDD0BC] dark:border-[#1E4C32]">
-              <div className="flex items-center gap-2">
-                <div className="bg-[#17432A] dark:bg-[#1B4B2F] text-[#86E4AE] p-1.5 rounded-xl shadow-xs border border-[#27643E]/40">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E0CFAF] dark:border-[#243966]">
+              <div className="flex items-center gap-2.5">
+                <div className="bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] p-1.5 rounded-xl shadow-xs border border-[#243966]">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="font-serif font-bold text-sm text-[#0C2114] dark:text-[#EDF2EB] leading-tight">
+                  <div className="font-display font-extrabold text-sm tracking-wider uppercase text-[#142344] dark:text-[#FAF3E3] leading-tight">
                     WarranTrack
                   </div>
-                  <div className="text-[10px] text-[#476B53] dark:text-[#8EAE9A] capitalize">
+                  <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] capitalize">
                     {user.role?.toLowerCase()} Portal
                   </div>
                 </div>
@@ -169,7 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[#556585] hover:text-[#142344] dark:hover:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
                 aria-label="Close navigation menu"
               >
                 <X className="w-5 h-5" />
@@ -177,11 +188,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
             </div>
 
             {/* User Quick Info */}
-            <div className="p-2.5 mb-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+            <div className="p-3 mb-3 bg-[#EFE2C8] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#243966]">
+              <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
                 {user.name}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] truncate">
                 {user.email}
               </div>
             </div>
@@ -192,14 +203,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
             </div>
 
             {/* Drawer Footer with Logout */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 mt-2">
+            <div className="pt-3 border-t border-[#E0CFAF] dark:border-[#243966] mt-2">
               <button
                 type="button"
                 onClick={() => {
                   if (onClose) onClose();
                   logout();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Log out</span>
@@ -211,5 +222,3 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
     </>
   );
 };
-
-

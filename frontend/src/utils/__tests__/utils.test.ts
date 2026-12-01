@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { extractErrorMessage } from '../error';
 import { getAccessibleImageUrl } from '../imageUrl';
 
@@ -35,6 +35,10 @@ describe('extractErrorMessage', () => {
 });
 
 describe('getAccessibleImageUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('returns empty string for empty input', () => {
     expect(getAccessibleImageUrl('')).toBe('');
     expect(getAccessibleImageUrl(undefined)).toBe('');
@@ -47,11 +51,22 @@ describe('getAccessibleImageUrl', () => {
   });
 
   it('prefixes relative backend paths with server origin', () => {
+    vi.stubEnv('VITE_API_URL', 'http://localhost:8080/api');
     expect(getAccessibleImageUrl('/api/public/uploads/evidence/test.png')).toBe(
       'http://localhost:8080/api/public/uploads/evidence/test.png'
     );
     expect(getAccessibleImageUrl('api/public/uploads/evidence/test.png')).toBe(
       'http://localhost:8080/api/public/uploads/evidence/test.png'
+    );
+  });
+
+  it('keeps relative /api paths when VITE_API_URL is /api', () => {
+    vi.stubEnv('VITE_API_URL', '/api');
+    expect(getAccessibleImageUrl('/api/public/uploads/evidence/test.png')).toBe(
+      '/api/public/uploads/evidence/test.png'
+    );
+    expect(getAccessibleImageUrl('api/public/uploads/evidence/test.png')).toBe(
+      '/api/public/uploads/evidence/test.png'
     );
   });
 });

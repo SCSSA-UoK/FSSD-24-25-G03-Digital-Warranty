@@ -1080,8 +1080,8 @@ export const CustomerClaims: React.FC = () => {
 
       {/* Cancel Modal */}
       {cancelModal && selectedClaim && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Cancel Warranty Claim</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               You may cancel your claim while it is under initial review. Please state a reason.
@@ -1325,8 +1325,8 @@ export const CustomerClaims: React.FC = () => {
 
       {/* Feedback Modal */}
       {feedbackModal && selectedClaim && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Rate After-Sales Service</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Your rating helps {selectedClaim.retailerBusinessName} and WarranTrack maintain high service standards.
