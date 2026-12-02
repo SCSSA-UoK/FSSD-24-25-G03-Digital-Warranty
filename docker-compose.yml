@@ -1,0 +1,56 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: warrantrack-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - backend_uploads:/app/uploads
+    networks:
+      - warrantrack-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: warrantrack-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - warrantrack-net
+
+  # Optional local MongoDB container (only starts when using `--profile local-db`).
+  # By default, the backend uses SPRING_DATA_MONGODB_URI from ./backend/.env (MongoDB Atlas).
+  # To use this container instead, set SPRING_DATA_MONGODB_URI=mongodb://mongo:27017/warrantrack_db
+  # in ./backend/.env and run: docker compose --profile local-db up --build
+  mongo:
+    image: mongo:7
+    container_name: warrantrack-mongo
+    restart: unless-stopped
+    profiles:
+      - local-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - warrantrack-net
+
+volumes:
+  backend_uploads:
+  mongo_data:
+
+networks:
+  warrantrack-net:
+    driver: bridge
