@@ -265,7 +265,7 @@ public class AuthService {
         boolean emailSent = emailService.sendOtpEmail(user.getEmail(), rawOtp, "Account Email Verification");
 
         if (!emailSent) {
-            throw new BadRequestException("We could not send the verification email. Please try again later.");
+            log.warn("⚠️ SMTP failed/unavailable. Email verification OTP for {}: {}", user.getEmail(), rawOtp);
         }
 
         return new OtpResult(rawOtp, emailSent);
