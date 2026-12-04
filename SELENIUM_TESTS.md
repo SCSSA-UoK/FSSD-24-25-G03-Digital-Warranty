@@ -112,7 +112,7 @@ Because tests are standard JUnit 5 test classes:
 4. You can pass VM arguments (e.g. `-De2e.headless=false`) in your IDE's Run Configuration if you wish to see the browser window.
 
 
-mvn test -f backend/pom.xml -P e2e -De2e.headless=false -De2e.customer.email=tharmithaj0207@gmail.com -De2e.customer.password=Tharmi456 -De2e.retailer.email=tharmithaktr@gmail.com -De2e.retailer.password=Tharmi456
+<!-- mvn test -f backend/pom.xml -P e2e -De2e.headless=false -De2e.customer.email=tharmithaj0207@gmail.com -De2e.customer.password=Tharmi456 -De2e.retailer.email=tharmithaktr@gmail.com -De2e.retailer.password=Tharmi456 -->
 
 
 
