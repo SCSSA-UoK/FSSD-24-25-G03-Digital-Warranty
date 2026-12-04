@@ -86,7 +86,7 @@ WarranTrack/
 ## 👥 3. User Roles & Functional Modules
 
 ### 🛡️ Module 1: System Administrator
-- **Secure Bootstrapping**: Default admin account (`admin@warrantrack.com`) is provisioned on startup via `DataInitializer` using the `INITIAL_ADMIN_PASSWORD` environment variable.
+- **Default Bootstrapping**: Default admin account is provisioned on system startup via `DataInitializer`.
 - **Merchant Verification (KYC)**: Inspect retailer business details (Tax Registration Number, business email, physical address) and approve, reject (with mandatory reason), or suspend merchant accounts.
 - **Customer & Platform Claim Oversight**: Manage customer account statuses (`/admin/customers`) and monitor platform-wide warranty claims (`/admin/claims`).
 - **Platform Analytics**: Real-time aggregated metrics across total merchants, customers, catalog inventory, issued warranties, and platform claim volume.
