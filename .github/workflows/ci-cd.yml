@@ -79,7 +79,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     outputs:
-      registry: ${{ steps.login-ecr.outputs.registry }}
+      aws_account_id: ${{ steps.aws-account.outputs.account_id }}
       image_tag: ${{ github.sha }}
     steps:
       - name: Checkout repository
@@ -91,6 +91,10 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Get AWS account ID
+        id: aws-account
+        run: echo "account_id=$(aws sts get-caller-identity --query Account --output text)" >> "$GITHUB_OUTPUT"
 
       - name: Log in to Amazon ECR
         id: login-ecr
@@ -154,10 +158,11 @@ jobs:
             set -e
             cd "${{ vars.EC2_APP_DIR || '/home/ubuntu/warrantrack' }}"
 
+            ECR_REGISTRY="${{ needs.build-and-push.outputs.aws_account_id }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com"
             aws ecr get-login-password --region "${{ secrets.AWS_REGION }}" | \
-              docker login --username AWS --password-stdin "${{ needs.build-and-push.outputs.registry }}"
+              docker login --username AWS --password-stdin "$ECR_REGISTRY"
 
-            export ECR_REGISTRY="${{ needs.build-and-push.outputs.registry }}"
+            export ECR_REGISTRY
             export ECR_BACKEND_REPOSITORY="${{ env.ECR_BACKEND_REPOSITORY }}"
             export ECR_FRONTEND_REPOSITORY="${{ env.ECR_FRONTEND_REPOSITORY }}"
             export IMAGE_TAG="${{ needs.build-and-push.outputs.image_tag }}"
