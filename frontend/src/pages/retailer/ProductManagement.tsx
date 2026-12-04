@@ -3,6 +3,21 @@ import { productApi } from '../../api';
 import { Product, WarrantyUnit } from '../../types';
 import { Package, Plus, Edit2, Ban, Search, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 
+const PRODUCT_CATEGORIES = [
+  'Televisions',
+  'Smartphones & Tablets',
+  'Laptops & Computers',
+  'Home Appliances',
+  'Kitchen Appliances',
+  'Audio & Headphones',
+  'Cameras & Photography',
+  'Gaming & Consoles',
+  'Wearables & Smartwatches',
+  'Networking & Storage',
+  'Power Tools & Hardware',
+  'Accessories',
+] as const;
+
 export const ProductManagement: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +52,7 @@ export const ProductManagement: React.FC = () => {
 
   const [formData, setFormData] = useState(defaultFormData);
   const [initialFormData, setInitialFormData] = useState(defaultFormData);
+  const [isCustomCategory, setIsCustomCategory] = useState(false);
 
   const fetchProducts = async () => {
     try {
@@ -61,6 +77,7 @@ export const ProductManagement: React.FC = () => {
     setEditingProduct(null);
     setFormData(defaultFormData);
     setInitialFormData(defaultFormData);
+    setIsCustomCategory(false);
     setFormError(null);
     setShowDiscardConfirm(false);
     setShowModal(true);
@@ -68,11 +85,13 @@ export const ProductManagement: React.FC = () => {
 
   const openEditModal = (p: Product) => {
     setEditingProduct(p);
+    const trimmedCategory = p.category?.trim() || '';
+    const isPresetCategory = (PRODUCT_CATEGORIES as readonly string[]).includes(trimmedCategory);
     const editData = {
       name: p.name || '',
       brand: p.brand || '',
       model: p.model || '',
-      category: p.category || '',
+      category: trimmedCategory,
       description: p.description || '',
       price: p.price || 0,
       stockQuantity: p.stockQuantity != null ? p.stockQuantity : 0,
@@ -83,6 +102,7 @@ export const ProductManagement: React.FC = () => {
     };
     setFormData(editData);
     setInitialFormData(editData);
+    setIsCustomCategory(trimmedCategory.length > 0 && !isPresetCategory);
     setFormError(null);
     setShowDiscardConfirm(false);
     setShowModal(true);
@@ -159,18 +179,24 @@ export const ProductManagement: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    const trimmedCategory = formData.category.trim();
+    if (!trimmedCategory) {
+      setFormError('Please select or enter a product category.');
+      return;
+    }
+    const payload = { ...formData, category: trimmedCategory };
     try {
       if (editingProduct) {
-        await productApi.updateProduct(editingProduct.id, formData);
+        await productApi.updateProduct(editingProduct.id, payload);
         setStatusFeedback({
           type: 'success',
-          message: `Product "${formData.name}" was updated successfully.`,
+          message: `Product "${payload.name}" was updated successfully.`,
         });
       } else {
-        await productApi.createProduct(formData);
+        await productApi.createProduct(payload);
         setStatusFeedback({
           type: 'success',
-          message: `Product "${formData.name}" was added to your catalog.`,
+          message: `Product "${payload.name}" was added to your catalog.`,
         });
       }
       setShowModal(false);
@@ -534,15 +560,43 @@ export const ProductManagement: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Category</label>
-                    <input
-                      type="text"
+                    <label htmlFor="product-category" className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                    <select
+                      id="product-category"
+                      name="category"
                       required
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      placeholder="e.g. Televisions"
-                      className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
+                      value={isCustomCategory ? 'OTHER' : formData.category}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'OTHER') {
+                          setIsCustomCategory(true);
+                          setFormData({ ...formData, category: '' });
+                        } else {
+                          setIsCustomCategory(false);
+                          setFormData({ ...formData, category: val });
+                        }
+                      }}
+                      className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="" disabled>Select category</option>
+                      {PRODUCT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                      <option value="OTHER">Other (Custom)</option>
+                    </select>
+                    {isCustomCategory && (
+                      <input
+                        type="text"
+                        name="customCategory"
+                        required
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        placeholder="Enter custom category"
+                        className="mt-2 w-full px-3 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    )}
                   </div>
                   <div>
                     <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Unit Price ($)</label>
