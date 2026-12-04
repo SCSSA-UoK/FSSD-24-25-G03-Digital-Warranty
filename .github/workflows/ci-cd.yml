@@ -78,9 +78,6 @@ jobs:
     needs: [backend-test, frontend-test]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    outputs:
-      registry: ${{ steps.login-ecr.outputs.registry }}
-      image_tag: ${{ github.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -154,13 +151,14 @@ jobs:
             set -e
             cd "${{ vars.EC2_APP_DIR || '/home/ubuntu/warrantrack' }}"
 
-            aws ecr get-login-password --region "${{ secrets.AWS_REGION }}" | \
-              docker login --username AWS --password-stdin "${{ needs.build-and-push.outputs.registry }}"
-
-            export ECR_REGISTRY="${{ needs.build-and-push.outputs.registry }}"
+            AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+            export ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com"
             export ECR_BACKEND_REPOSITORY="${{ env.ECR_BACKEND_REPOSITORY }}"
             export ECR_FRONTEND_REPOSITORY="${{ env.ECR_FRONTEND_REPOSITORY }}"
-            export IMAGE_TAG="${{ needs.build-and-push.outputs.image_tag }}"
+            export IMAGE_TAG="${{ github.sha }}"
+
+            aws ecr get-login-password --region "${{ secrets.AWS_REGION }}" | \
+              docker login --username AWS --password-stdin "${ECR_REGISTRY}"
 
             docker compose -f docker-compose.prod.yml pull
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
