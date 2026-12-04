@@ -1,6 +1,7 @@
 package com.warrantrack.e2e.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebDriver;
 
 /**
@@ -14,7 +15,8 @@ public class RetailerProductsPage extends BasePage {
     private final By nameInput = By.xpath("//input[contains(@placeholder, 'Smart TV') or @name='name']");
     private final By brandInput = By.xpath("//input[contains(@placeholder, 'Sony') or @name='brand']");
     private final By modelInput = By.xpath("//input[contains(@placeholder, 'KD-55X80K') or @name='model']");
-    private final By categoryInput = By.xpath("//input[contains(@placeholder, 'Televisions') or @name='category']");
+    private final By categorySelect = By.xpath("//select[@name='category']");
+    private final By customCategoryInput = By.xpath("//input[@name='customCategory']");
     private final By priceInput = By.xpath("(//form//input[@type='number'])[1]");
     private final By stockInput = By.xpath("(//form//input[@type='number'])[2]");
     private final By saveBtn = By.xpath("//button[@type='submit' and (contains(., 'Create Product') or contains(., 'Save Changes'))]");
@@ -36,7 +38,12 @@ public class RetailerProductsPage extends BasePage {
         type(nameInput, name);
         type(brandInput, brand);
         type(modelInput, model);
-        type(categoryInput, category);
+        try {
+            selectDropdownByText(categorySelect, category);
+        } catch (NoSuchElementException e) {
+            selectDropdownByValue(categorySelect, "OTHER");
+            type(customCategoryInput, category);
+        }
         type(priceInput, price);
         type(stockInput, stock);
     }
