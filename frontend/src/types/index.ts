@@ -31,6 +31,7 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
+  profilePictureUrl?: string;
   role: Role;
   emailVerified: boolean;
   accountStatus: AccountStatus;
@@ -72,6 +73,7 @@ export interface Retailer {
   contactPhone: string;
   address: string;
   description?: string;
+  profilePictureUrl?: string;
   approvalStatus: ApprovalStatus;
   approvedBy?: string;
   approvedAt?: string;

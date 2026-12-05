@@ -36,23 +36,39 @@ public class PublicController {
 
     @GetMapping("/uploads/evidence/{filename:.+}")
     public ResponseEntity<Resource> getEvidenceFile(@PathVariable String filename) {
-        Path filePath = Paths.get("uploads", "evidence").resolve(filename).normalize();
-        if (!Files.exists(filePath)) {
-            filePath = Paths.get("backend", "uploads", "evidence").resolve(filename).normalize();
-        }
-        if (!Files.exists(filePath)) {
-            return ResponseEntity.notFound().build();
+        return serveUploadedFile("evidence", filename);
+    }
+
+    @GetMapping("/uploads/avatars/{filename:.+}")
+    public ResponseEntity<Resource> getAvatarFile(@PathVariable String filename) {
+        return serveUploadedFile("avatars", filename);
+    }
+
+    private ResponseEntity<Resource> serveUploadedFile(String subfolder, String filename) {
+        Path baseDir = Paths.get("uploads", subfolder).toAbsolutePath().normalize();
+        Path filePath = baseDir.resolve(filename).normalize();
+        if (!filePath.startsWith(baseDir) || !Files.exists(filePath)) {
+            Path altBaseDir = Paths.get("backend", "uploads", subfolder).toAbsolutePath().normalize();
+            filePath = altBaseDir.resolve(filename).normalize();
+            if (!filePath.startsWith(altBaseDir) || !Files.exists(filePath)) {
+                return ResponseEntity.notFound().build();
+            }
         }
         Resource resource = new FileSystemResource(filePath);
         String contentType = "application/octet-stream";
+        String lower = filename.toLowerCase();
         try {
             String probed = Files.probeContentType(filePath);
             if (probed != null) {
                 contentType = probed;
-            } else if (filename.endsWith(".jpg") || filename.endsWith(".jpeg")) {
+            } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
                 contentType = "image/jpeg";
-            } else if (filename.endsWith(".png")) {
+            } else if (lower.endsWith(".png")) {
                 contentType = "image/png";
+            } else if (lower.endsWith(".webp")) {
+                contentType = "image/webp";
+            } else if (lower.endsWith(".gif")) {
+                contentType = "image/gif";
             }
         } catch (IOException ignored) {}
 

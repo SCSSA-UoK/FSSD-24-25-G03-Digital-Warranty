@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { NotificationItem } from '../types';
 import { getNotificationTargetRoute, getNotificationMeta, formatNotificationTime } from '../utils/notificationUtils';
+import { getAccessibleImageUrl } from '../utils/imageUrl';
 
 interface NavbarProps {
   onToggleMobileNav?: () => void;
@@ -37,7 +38,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [publicMenuOpen, setPublicMenuOpen] = useState(false);
   const [filterMode, setFilterMode] = useState<'ALL' | 'UNREAD'>('ALL');
   const [markingAll, setMarkingAll] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [user?.profilePictureUrl]);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -430,8 +436,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="flex items-center gap-2.5 text-left p-1 sm:p-1.5 rounded-2xl hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition group"
                 title={user.role === 'CUSTOMER' ? 'View My Customer Profile' : 'View Profile'}
               >
-                <div className="w-8 h-8 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-bold text-xs shrink-0 group-hover:bg-[#FFB020] group-hover:text-[#142344] transition">
-                  <UserIcon className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-bold text-xs shrink-0 group-hover:bg-[#FFB020] group-hover:text-[#142344] transition overflow-hidden">
+                  {user.profilePictureUrl && !avatarLoadError ? (
+                    <img
+                      src={getAccessibleImageUrl(user.profilePictureUrl)}
+                      alt={user.name}
+                      onError={() => setAvatarLoadError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="w-4 h-4" />
+                  )}
                 </div>
                 <div className="hidden sm:flex flex-col text-left min-w-0">
                   <span className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition leading-tight truncate max-w-[120px] md:max-w-[160px] xl:max-w-[220px]">

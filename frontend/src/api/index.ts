@@ -71,6 +71,18 @@ export const authApi = {
     const res = await apiClient.put<ApiResponse<User>>('/auth/profile', data);
     return res.data.data;
   },
+  uploadProfilePicture: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await apiClient.post<ApiResponse<User>>('/auth/profile/picture', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data.data;
+  },
+  removeProfilePicture: async () => {
+    const res = await apiClient.delete<ApiResponse<User>>('/auth/profile/picture');
+    return res.data.data;
+  },
   changePassword: async (data: { currentPassword: string; newPassword: string }) => {
     const res = await apiClient.post<ApiResponse<string>>('/auth/change-password', data);
     return res.data;
@@ -152,6 +164,18 @@ export const retailerApi = {
   },
   updateProfile: async (data: Partial<Retailer>) => {
     const res = await apiClient.put<ApiResponse<Retailer>>('/retailer/profile', data);
+    return res.data.data;
+  },
+  uploadProfilePicture: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await apiClient.post<ApiResponse<Retailer>>('/retailer/profile/picture', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data.data;
+  },
+  removeProfilePicture: async () => {
+    const res = await apiClient.delete<ApiResponse<Retailer>>('/retailer/profile/picture');
     return res.data.data;
   },
   getAnalytics: async () => {

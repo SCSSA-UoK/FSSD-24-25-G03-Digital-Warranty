@@ -219,6 +219,7 @@ public class AuthService {
                 .userId(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .role(user.getRole())
                 .emailVerified(user.isEmailVerified())
                 .retailerId(retailerId)
@@ -459,19 +460,7 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        return UserResponse.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .phone(user.getPhone())
-                .role(user.getRole())
-                .emailVerified(user.isEmailVerified())
-                .accountStatus(user.getAccountStatus())
-                .statusReason(user.getStatusReason())
-                .statusChangedAt(user.getStatusChangedAt())
-                .statusChangedBy(user.getStatusChangedBy())
-                .createdAt(user.getCreatedAt())
-                .build();
+        return mapToUserResponse(user);
     }
 
     public UserResponse updateProfile(String userId, UpdateProfileRequest request) {
@@ -484,15 +473,45 @@ public class AuthService {
         if (request.getPhone() != null) {
             user.setPhone(request.getPhone().trim());
         }
+        user.setUpdatedAt(Instant.now());
         userRepository.save(user);
 
         log.info("Profile updated for user: {}", user.getEmail());
 
+        return mapToUserResponse(user);
+    }
+
+    public UserResponse updateProfilePicture(String userId, String profilePictureUrl) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+
+        user.setProfilePictureUrl(profilePictureUrl);
+        user.setUpdatedAt(Instant.now());
+        userRepository.save(user);
+
+        if (user.getRole() == Role.RETAILER) {
+            retailerRepository.findByUserId(userId).ifPresent(retailer -> {
+                retailer.setProfilePictureUrl(profilePictureUrl);
+                retailer.setUpdatedAt(Instant.now());
+                retailerRepository.save(retailer);
+            });
+        }
+
+        log.info("Profile picture updated for user: {}", user.getEmail());
+        return mapToUserResponse(user);
+    }
+
+    public UserResponse removeProfilePicture(String userId) {
+        return updateProfilePicture(userId, null);
+    }
+
+    private UserResponse mapToUserResponse(User user) {
         return UserResponse.builder()
                 .id(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
                 .phone(user.getPhone())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .role(user.getRole())
                 .emailVerified(user.isEmailVerified())
                 .accountStatus(user.getAccountStatus())
@@ -575,6 +594,7 @@ public class AuthService {
                 .userId(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .role(user.getRole())
                 .emailVerified(user.isEmailVerified())
                 .accountStatus(user.getAccountStatus())

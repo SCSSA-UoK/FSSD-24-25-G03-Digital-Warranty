@@ -30,6 +30,8 @@ public class Retailer {
 
     private String description;
 
+    private String profilePictureUrl;
+
     private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
 
     private String approvedBy;
@@ -132,6 +134,14 @@ public class Retailer {
         this.description = description;
     }
 
+    public String getProfilePictureUrl() {
+        return this.profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
+    }
+
     public ApprovalStatus getApprovalStatus() {
         return this.approvalStatus;
     }
@@ -201,6 +211,7 @@ public class Retailer {
         private String contactPhone;
         private String address;
         private String description;
+        private String profilePictureUrl;
         private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
         private String approvedBy;
         private Instant approvedAt;
@@ -251,6 +262,11 @@ public class Retailer {
             return this;
         }
 
+        public Builder profilePictureUrl(String profilePictureUrl) {
+            this.profilePictureUrl = profilePictureUrl;
+            return this;
+        }
+
         public Builder approvalStatus(ApprovalStatus approvalStatus) {
             this.approvalStatus = approvalStatus;
             return this;
@@ -287,7 +303,9 @@ public class Retailer {
         }
 
         public Retailer build() {
-            return new Retailer(this.id, this.userId, this.businessName, this.registrationNumber, this.contactEmail, this.contactPhone, this.address, this.description, this.approvalStatus, this.approvedBy, this.approvedAt, this.rejectionReason, this.suspensionReason, this.createdAt, this.updatedAt);
+            Retailer retailer = new Retailer(this.id, this.userId, this.businessName, this.registrationNumber, this.contactEmail, this.contactPhone, this.address, this.description, this.approvalStatus, this.approvedBy, this.approvedAt, this.rejectionReason, this.suspensionReason, this.createdAt, this.updatedAt);
+            retailer.setProfilePictureUrl(this.profilePictureUrl);
+            return retailer;
         }
     }
 

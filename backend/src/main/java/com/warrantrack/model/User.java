@@ -25,6 +25,8 @@ public class User {
 
     private String phone;
 
+    private String profilePictureUrl;
+
     private String passwordHash;
 
     private Role role;
@@ -122,6 +124,14 @@ public class User {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getProfilePictureUrl() {
+        return this.profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
     }
 
     public String getPasswordHash() {
@@ -330,6 +340,7 @@ public class User {
         private String email;
         private String emailNormalized;
         private String phone;
+        private String profilePictureUrl;
         private String passwordHash;
         private Role role;
         private boolean emailVerified = false;
@@ -370,6 +381,11 @@ public class User {
 
         public Builder phone(String phone) {
             this.phone = phone;
+            return this;
+        }
+
+        public Builder profilePictureUrl(String profilePictureUrl) {
+            this.profilePictureUrl = profilePictureUrl;
             return this;
         }
 
@@ -450,6 +466,7 @@ public class User {
 
         public User build() {
             User user = new User(this.id, this.name, this.email, this.emailNormalized, this.phone, this.passwordHash, this.role, this.emailVerified, this.accountStatus, this.otpHash, this.otpExpiresAt, this.otpAttempts, this.lastOtpSentAt, this.resetToken, this.resetTokenExpiresAt, this.createdAt, this.updatedAt);
+            user.setProfilePictureUrl(this.profilePictureUrl);
             user.setStatusReason(this.statusReason);
             user.setStatusChangedAt(this.statusChangedAt);
             user.setStatusChangedBy(this.statusChangedBy);
