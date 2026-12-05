@@ -15,8 +15,7 @@ import {
   ShoppingBag, 
   History,
   X,
-  Banknote,
-  DollarSign
+  Banknote
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CustomerLookupInput } from '../../components/CustomerLookupInput';
@@ -71,6 +70,7 @@ export const PosBilling: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdBill, setCreatedBill] = useState<Bill | null>(null);
+  const [formResetKey, setFormResetKey] = useState(0);
 
   const receiptRef = useRef<HTMLDivElement>(null);
 
@@ -238,11 +238,13 @@ export const PosBilling: React.FC = () => {
     setDiscountAmount(0);
     setTaxAmount(0);
     setReceivedAmount('');
+    setPaymentMethod('CASH');
     setCustomerName('');
     setCustomerEmail('');
     setCustomerPhone('');
     setPaymentNotes('');
     setError(null);
+    setFormResetKey((prev) => prev + 1);
   };
 
   // Calculations
@@ -389,6 +391,8 @@ export const PosBilling: React.FC = () => {
       const bill = await billingApi.create(payload);
       setCreatedBill(bill);
       clearCart();
+      setSearch('');
+      setFilterType('ALL');
       fetchActiveProducts(); // refresh product catalog with updated stock!
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to generate bill. Please try again.');
@@ -596,6 +600,7 @@ export const PosBilling: React.FC = () => {
             {/* Customer Information with Auto-Lookup & Fill */}
             <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
               <CustomerLookupInput
+                key={formResetKey}
                 customerName={customerName}
                 customerEmail={customerEmail}
                 customerPhone={customerPhone}
