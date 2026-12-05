@@ -4,6 +4,7 @@ import { Star, PenLine, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { reviewApi } from '../api';
 import { PlatformReview } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { REVIEWS_UPDATED_EVENT } from '../utils/reviewUtils';
 import { PlatformReviewModal } from './PlatformReviewModal';
 import { Skeleton } from './Skeleton';
 
@@ -16,20 +17,26 @@ export const PlatformReviewCard: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    const loadReview = async () => {
+    const loadReview = async (silent = false) => {
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
         const data = await reviewApi.getMyReview();
         if (active) setMyReview(data ?? null);
       } catch {
         // Keep card usable even if fetch fails transiently
       } finally {
-        if (active) setLoading(false);
+        if (active && !silent) setLoading(false);
       }
     };
-    void loadReview();
+    void loadReview(false);
+
+    const handleUpdated = () => {
+      void loadReview(true);
+    };
+    window.addEventListener(REVIEWS_UPDATED_EVENT, handleUpdated);
     return () => {
       active = false;
+      window.removeEventListener(REVIEWS_UPDATED_EVENT, handleUpdated);
     };
   }, []);
 

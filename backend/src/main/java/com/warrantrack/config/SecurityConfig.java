@@ -85,6 +85,9 @@ public class SecurityConfig {
                 // Claims - both retailer and customer
                 .requestMatchers("/api/claims/**").authenticated()
 
+                // Platform reviews - authenticated users can submit/edit/delete
+                .requestMatchers("/api/reviews/**").authenticated()
+
                 // Notifications & analytics
                 .requestMatchers("/api/notifications/**").authenticated()
                 .requestMatchers("/api/analytics/**").authenticated()

@@ -459,11 +459,17 @@ export const chatApi = {
 
 export const reviewApi = {
   getPublicReviews: async () => {
-    const res = await apiClient.get<ApiResponse<PlatformReviewSummary>>('/public/reviews');
+    const res = await apiClient.get<ApiResponse<PlatformReviewSummary>>('/public/reviews', {
+      params: { _t: Date.now() },
+      headers: { 'Cache-Control': 'no-cache' },
+    });
     return res.data.data;
   },
   getMyReview: async () => {
-    const res = await apiClient.get<ApiResponse<PlatformReview | null>>('/reviews/me');
+    const res = await apiClient.get<ApiResponse<PlatformReview | null>>('/reviews/me', {
+      params: { _t: Date.now() },
+      headers: { 'Cache-Control': 'no-cache' },
+    });
     return res.data.data;
   },
   submitReview: async (rating: number, comment: string) => {

@@ -191,6 +191,10 @@ public class PlatformReviewService {
                 ? resolveProfilePictureUrl(user, retailer)
                 : review.getAuthorProfilePictureUrl();
 
+        Instant effectiveUpdatedAt = review.getUpdatedAt() != null
+                ? review.getUpdatedAt()
+                : review.getCreatedAt();
+
         return new PlatformReviewResponse(
                 review.getId(),
                 review.getUserId(),
@@ -201,7 +205,7 @@ public class PlatformReviewService {
                 review.getRating(),
                 review.getComment(),
                 review.getCreatedAt(),
-                review.getUpdatedAt()
+                effectiveUpdatedAt
         );
     }
 

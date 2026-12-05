@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Star, X, AlertCircle, Trash2, Send, CheckCircle2 } from 'lucide-react';
 import { PlatformReview, Role } from '../types';
 import { reviewApi, extractErrorMessage } from '../api';
+import { notifyReviewsUpdated } from '../utils/reviewUtils';
 import { NavyBannerDecor } from './GeometricDecor';
 
 const RATING_LABELS: Record<number, string> = {
@@ -89,6 +90,7 @@ export const PlatformReviewModal: React.FC<PlatformReviewModalProps> = ({
     try {
       setSubmitting(true);
       const saved = await reviewApi.submitReview(rating, comment.trim());
+      notifyReviewsUpdated();
       onSaved(saved);
       onClose();
     } catch (err) {
@@ -103,6 +105,7 @@ export const PlatformReviewModal: React.FC<PlatformReviewModalProps> = ({
     try {
       setDeleting(true);
       await reviewApi.deleteMyReview();
+      notifyReviewsUpdated();
       if (onDeleted) {
         onDeleted();
       }

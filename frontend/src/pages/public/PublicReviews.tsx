@@ -13,6 +13,12 @@ import { reviewApi } from '../../api';
 import { PlatformReview, PlatformReviewSummary } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { getAccessibleImageUrl } from '../../utils/imageUrl';
+import {
+  REVIEWS_UPDATED_EVENT,
+  notifyReviewsUpdated,
+  removeReviewFromSummary,
+  upsertReviewInSummary,
+} from '../../utils/reviewUtils';
 import { NavyBannerDecor } from '../../components/GeometricDecor';
 import { PlatformReviewModal } from '../../components/PlatformReviewModal';
 import { Skeleton } from '../../components/Skeleton';
@@ -52,26 +58,49 @@ export const PublicReviews: React.FC = () => {
   const [sortBy, setSortBy] = useState<SortOption>('HIGHEST_RATED');
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  const loadReviews = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await reviewApi.getPublicReviews();
-      setSummary(data);
-      if (user) {
-        const own = data.reviews.find((r) => r.userId === user.id) ?? null;
-        setMyReview(own);
-      } else {
-        setMyReview(null);
+  const loadReviews = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent) setLoading(true);
+        const data = await reviewApi.getPublicReviews();
+        const reviewsList = Array.isArray(data?.reviews) ? data.reviews : [];
+        setSummary({
+          averageRating: data?.averageRating ?? 0,
+          totalReviews: data?.totalReviews ?? reviewsList.length,
+          ratingBreakdown: data?.ratingBreakdown ?? {},
+          reviews: reviewsList,
+        });
+        if (user) {
+          const own = reviewsList.find((r) => r.userId === user.id) ?? null;
+          setMyReview(own);
+        } else {
+          setMyReview(null);
+        }
+      } catch {
+        if (!silent) {
+          setSummary({ averageRating: 0, totalReviews: 0, ratingBreakdown: {}, reviews: [] });
+        }
+      } finally {
+        if (!silent) setLoading(false);
       }
-    } catch {
-      setSummary({ averageRating: 0, totalReviews: 0, ratingBreakdown: {}, reviews: [] });
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
+    },
+    [user]
+  );
 
   useEffect(() => {
-    void loadReviews();
+    void loadReviews(false);
+  }, [loadReviews]);
+
+  useEffect(() => {
+    const handleRefresh = () => {
+      void loadReviews(true);
+    };
+    window.addEventListener(REVIEWS_UPDATED_EVENT, handleRefresh);
+    window.addEventListener('focus', handleRefresh);
+    return () => {
+      window.removeEventListener(REVIEWS_UPDATED_EVENT, handleRefresh);
+      window.removeEventListener('focus', handleRefresh);
+    };
   }, [loadReviews]);
 
   const showToast = (msg: string) => {
@@ -83,7 +112,9 @@ export const PublicReviews: React.FC = () => {
     try {
       setRemovingId(reviewId);
       await reviewApi.deleteReviewAsAdmin(reviewId);
-      await loadReviews();
+      setSummary((prev) => removeReviewFromSummary(prev, (r) => r.id === reviewId));
+      notifyReviewsUpdated();
+      void loadReviews(true);
       showToast('Review removed by administrator.');
     } catch {
       showToast('Could not remove review. Please try again.');
@@ -438,7 +469,8 @@ export const PublicReviews: React.FC = () => {
           onSaved={(saved) => {
             const wasEditing = Boolean(myReview);
             setMyReview(saved);
-            void loadReviews();
+            setSummary((prev) => upsertReviewInSummary(prev, saved));
+            void loadReviews(true);
             showToast(
               wasEditing
                 ? 'Your community review has been updated.'
@@ -447,7 +479,8 @@ export const PublicReviews: React.FC = () => {
           }}
           onDeleted={() => {
             setMyReview(null);
-            void loadReviews();
+            setSummary((prev) => removeReviewFromSummary(prev, (r) => r.userId === user.id));
+            void loadReviews(true);
             showToast('Your review has been removed.');
           }}
         />
