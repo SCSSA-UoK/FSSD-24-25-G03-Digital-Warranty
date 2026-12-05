@@ -421,4 +421,24 @@ export interface AuditLog {
   details?: string;
 }
 
+export interface PlatformReview {
+  id: string;
+  userId: string;
+  authorName: string;
+  authorRole: Role;
+  authorRoleLabel: string;
+  authorProfilePictureUrl?: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformReviewSummary {
+  averageRating: number;
+  totalReviews: number;
+  ratingBreakdown: Record<string, number>;
+  reviews: PlatformReview[];
+}
+
 

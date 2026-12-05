@@ -25,6 +25,8 @@ import {
   FindPurchasesResult,
   SecondaryEmailRecord,
   AuditLog,
+  PlatformReview,
+  PlatformReviewSummary,
 } from '../types';
 
 export const authApi = {
@@ -452,6 +454,29 @@ export const chatApi = {
   getStatus: async () => {
     const res = await apiClient.get<ApiResponse<{ configured: boolean; model: string; role: string }>>('/chat/status');
     return res.data.data;
+  },
+};
+
+export const reviewApi = {
+  getPublicReviews: async () => {
+    const res = await apiClient.get<ApiResponse<PlatformReviewSummary>>('/public/reviews');
+    return res.data.data;
+  },
+  getMyReview: async () => {
+    const res = await apiClient.get<ApiResponse<PlatformReview | null>>('/reviews/me');
+    return res.data.data;
+  },
+  submitReview: async (rating: number, comment: string) => {
+    const res = await apiClient.post<ApiResponse<PlatformReview>>('/reviews', { rating, comment });
+    return res.data.data;
+  },
+  deleteMyReview: async () => {
+    const res = await apiClient.delete<ApiResponse<string>>('/reviews/me');
+    return res.data;
+  },
+  deleteReviewAsAdmin: async (id: string) => {
+    const res = await apiClient.delete<ApiResponse<string>>(`/reviews/${id}`);
+    return res.data;
   },
 };
 

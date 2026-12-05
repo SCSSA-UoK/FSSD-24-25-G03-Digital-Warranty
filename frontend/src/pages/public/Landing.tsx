@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ShieldCheck,
   QrCode,
@@ -16,66 +16,136 @@ import {
   Clock,
   Layers,
   Check,
+  PenLine,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { reviewApi } from '../../api';
+import { PlatformReview, PlatformReviewSummary } from '../../types';
+import { getAccessibleImageUrl } from '../../utils/imageUrl';
 import { HeroGeometricBackdrop, NavyBannerDecor } from '../../components/GeometricDecor';
+import { PlatformReviewModal } from '../../components/PlatformReviewModal';
+import { Skeleton } from '../../components/Skeleton';
 
-interface PassSample {
-  id: string;
-  label: string;
-  swatchColor: string;
-  product: string;
-  brand: string;
-  serial: string;
-  retailer: string;
-  expiry: string;
-  coverage: string;
-  tokenCode: string;
-}
+const FEATURED_PASS = {
+  product: 'Studio ANC Wireless Headphones',
+  brand: 'Aldervik Audio',
+  serial: 'WT-AUD-94821',
+  retailer: 'Apex Sound & Tech',
+  expiry: 'Nov 2028',
+  coverage: '24 Months Full Replacement',
+  tokenCode: 'WT-QR-8841-A9',
+};
 
-const PASS_SAMPLES: PassSample[] = [
+const FALLBACK_REVIEWS = [
   {
-    id: 'audio',
-    label: 'Audio Gear',
-    swatchColor: '#142344',
-    product: 'Studio ANC Wireless Headphones',
-    brand: 'Aldervik Audio',
-    serial: 'WT-AUD-94821',
-    retailer: 'Apex Sound & Tech',
-    expiry: 'Nov 2028',
-    coverage: '24 Months Full Replacement',
-    tokenCode: 'WT-QR-8841-A9',
+    id: 'featured-1',
+    quote:
+      'No more keeping stacks of paper bills in shoeboxes. When my coffee machine failed, the technician scanned the QR code in my phone and approved the warranty in under a minute.',
+    author: 'Ayesha K.',
+    role: 'Verified Customer',
+    stars: 5,
   },
   {
-    id: 'electronics',
-    label: 'Electronics',
-    swatchColor: '#FFB020',
-    product: 'ProBook 14 Creator Laptop',
-    brand: 'Nordic Compute',
-    serial: 'WT-ELC-30294',
-    retailer: 'Metro Electronics',
-    expiry: 'Mar 2029',
-    coverage: '36 Months Hardware Care',
-    tokenCode: 'WT-QR-4192-E3',
+    id: 'featured-2',
+    quote:
+      'As an electronics retailer, our disputed warranty claims dropped by 85%. WarranTrack eliminated fraudulent claims and customer receipt loss completely.',
+    author: 'Marcus Vance',
+    role: 'Retail Store Owner',
+    stars: 5,
   },
   {
-    id: 'appliances',
-    label: 'Appliances',
-    swatchColor: '#5B6B8A',
-    product: 'Barista Precision Espresso',
-    brand: 'Kettler Home',
-    serial: 'WT-HOM-77105',
-    retailer: 'Harbor Living Co.',
-    expiry: 'Aug 2028',
-    coverage: '24 Months Service & Parts',
-    tokenCode: 'WT-QR-7720-H6',
+    id: 'featured-3',
+    quote:
+      'The transparent claim tracking is exceptional. I could see exactly when the retailer approved my replacement without endless support emails.',
+    author: 'Sarah M.',
+    role: 'Verified Consumer',
+    stars: 5,
   },
 ];
 
+const ReviewerBadge: React.FC<{ name: string; avatarUrl?: string }> = ({ name, avatarUrl }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  const resolvedUrl = avatarUrl ? getAccessibleImageUrl(avatarUrl) : '';
+
+  if (resolvedUrl && !imgFailed) {
+    return (
+      <img
+        src={resolvedUrl}
+        alt={name}
+        onError={() => setImgFailed(true)}
+        className="w-9 h-9 rounded-xl object-cover border border-[#DFCFAE] dark:border-[#2B4378] shrink-0"
+      />
+    );
+  }
+
+  return (
+    <div className="w-9 h-9 rounded-xl bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] flex items-center justify-center shrink-0">
+      <Award className="w-4 h-4" />
+    </div>
+  );
+};
+
 export const Landing: React.FC = () => {
   const { user } = useAuth();
-  const [selectedSampleIdx, setSelectedSampleIdx] = useState(0);
-  const activeSample = PASS_SAMPLES[selectedSampleIdx];
+  const location = useLocation();
+  const activeSample = FEATURED_PASS;
+
+  const [reviewSummary, setReviewSummary] = useState<PlatformReviewSummary | null>(null);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [myReview, setMyReview] = useState<PlatformReview | null>(null);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+  const [removingReviewId, setRemovingReviewId] = useState<string | null>(null);
+
+  const loadReviews = useCallback(async () => {
+    try {
+      setReviewsLoading(true);
+      const summary = await reviewApi.getPublicReviews();
+      setReviewSummary(summary);
+      if (user) {
+        const own = summary.reviews.find((r) => r.userId === user.id) ?? null;
+        setMyReview(own);
+      } else {
+        setMyReview(null);
+      }
+    } catch {
+      // Keep fallback testimonials visible if public reviews endpoint is unreachable
+    } finally {
+      setReviewsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void loadReviews();
+  }, [loadReviews]);
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.replace('#', '');
+    const element = document.getElementById(targetId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [location.hash]);
+
+  const showReviewFeedback = (message: string) => {
+    setReviewFeedback(message);
+    setTimeout(() => setReviewFeedback(null), 4500);
+  };
+
+  const handleAdminDeleteReview = async (reviewId: string) => {
+    try {
+      setRemovingReviewId(reviewId);
+      await reviewApi.deleteReviewAsAdmin(reviewId);
+      await loadReviews();
+      showReviewFeedback('Review removed by administrator.');
+    } catch {
+      showReviewFeedback('Could not remove review. Please try again.');
+    } finally {
+      setRemovingReviewId(null);
+    }
+  };
 
   const getDashboardRoute = () => {
     if (!user) return '/login';
@@ -83,6 +153,18 @@ export const Landing: React.FC = () => {
     if (user.role === 'RETAILER') return '/retailer';
     return '/customer';
   };
+
+  const liveReviews = reviewSummary?.reviews ?? [];
+  const hasLiveReviews = liveReviews.length > 0;
+  const topRatedReviews = [...liveReviews]
+    .sort((a, b) => {
+      if (b.rating !== a.rating) return b.rating - a.rating;
+      return (
+        new Date(b.updatedAt || b.createdAt).getTime() -
+        new Date(a.updatedAt || a.createdAt).getTime()
+      );
+    })
+    .slice(0, 3);
 
   return (
     <div className="w-full overflow-x-clip">
@@ -152,38 +234,6 @@ export const Landing: React.FC = () => {
                       </Link>
                     </>
                   )}
-                </div>
-
-                {/* Interactive Category / Pass Swatch Switcher */}
-                <div className="pt-1 sm:pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3.5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#556585] dark:text-[#98A7C4]">
-                    Pass Preview
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                    {PASS_SAMPLES.map((sample, idx) => {
-                      const isActive = selectedSampleIdx === idx;
-                      return (
-                        <button
-                          key={sample.id}
-                          type="button"
-                          onClick={() => setSelectedSampleIdx(idx)}
-                          aria-pressed={isActive}
-                          aria-label={`Preview ${sample.label} warranty pass`}
-                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-                            isActive
-                              ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] border-[#142344] dark:border-[#FFB020] shadow-xs'
-                              : 'bg-[#F3E5C6] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border-[#DFCFAE] dark:border-[#2A4070] hover:border-[#142344] dark:hover:border-[#FFB020]'
-                          }`}
-                        >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/15"
-                            style={{ backgroundColor: sample.swatchColor }}
-                          />
-                          <span>{sample.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
               </div>
 
@@ -563,77 +613,244 @@ export const Landing: React.FC = () => {
           </div>
         </section>
 
-        {/* 5. TESTIMONIALS */}
+        {/* 5. TESTIMONIALS & COMMUNITY RATINGS */}
         <section
           id="reviews"
           className="space-y-8 bg-[#FAF3E3] dark:bg-[#101D38] p-6 sm:p-10 lg:p-12 rounded-[2rem] border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs scroll-mt-24"
         >
-          <div className="text-center max-w-xl mx-auto space-y-2.5">
-            <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#B87300] dark:text-[#FFB020]">
-              <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
-              <span>Verified Community</span>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="text-center lg:text-left max-w-xl mx-auto lg:mx-0 space-y-2.5">
+              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#B87300] dark:text-[#FFB020]">
+                <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+                <span>Verified Community</span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+                Trusted by Buyers &amp; Merchants
+              </h2>
+              <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
+                Hear how businesses and everyday consumers experience frictionless after-sales
+                protection.
+              </p>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-              Trusted by Buyers &amp; Merchants
-            </h2>
-            <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
-              Hear how businesses and everyday consumers experience frictionless after-sales
-              protection.
-            </p>
+
+            {/* Live Rating Summary & Review CTA */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-end gap-3.5 shrink-0">
+              {hasLiveReviews && reviewSummary && (
+                <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#F3E5C6] dark:bg-[#16274B] border border-[#DFCFAE] dark:border-[#2B4378]">
+                  <div className="flex items-center gap-0.5 text-[#FFB020]" aria-hidden="true">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className={`w-3.5 h-3.5 ${
+                          star <= Math.round(reviewSummary.averageRating)
+                            ? 'fill-current'
+                            : 'text-[#CBB893] dark:text-[#3A5388]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="font-display text-sm font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                    {reviewSummary.averageRating.toFixed(1)}
+                  </span>
+                  <span className="text-xs font-semibold text-[#556585] dark:text-[#98A7C4]">
+                    ({reviewSummary.totalReviews}{' '}
+                    {reviewSummary.totalReviews === 1 ? 'review' : 'reviews'})
+                  </span>
+                </div>
+              )}
+
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => setReviewModalOpen(true)}
+                  className="min-h-[42px] px-5 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-extrabold text-xs sm:text-sm rounded-full shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <PenLine className="w-4 h-4" />
+                  <span>{myReview ? 'Edit Your Review' : 'Write a Review'}</span>
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="min-h-[42px] px-5 py-2.5 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#142344] font-extrabold text-xs sm:text-sm rounded-full shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center gap-2"
+                >
+                  <Star className="w-4 h-4 fill-current text-[#FFB020] dark:text-[#142344]" />
+                  <span>Sign in to Rate &amp; Review</span>
+                </Link>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                quote:
-                  'No more keeping stacks of paper bills in shoeboxes. When my coffee machine failed, the technician scanned the QR code in my phone and approved the warranty in under a minute.',
-                author: 'Ayesha K.',
-                role: 'Verified Customer',
-                stars: 5,
-              },
-              {
-                quote:
-                  'As an electronics retailer, our disputed warranty claims dropped by 85%. WarranTrack eliminated fraudulent claims and customer receipt loss completely.',
-                author: 'Marcus Vance',
-                role: 'Retail Store Owner',
-                stars: 5,
-              },
-              {
-                quote:
-                  'The transparent claim tracking is exceptional. I could see exactly when the retailer approved my replacement without endless support emails.',
-                author: 'Sarah M.',
-                role: 'Verified Consumer',
-                stars: 5,
-              },
-            ].map((item, idx) => (
-              <div
-                key={item.author}
-                className={`${idx === 2 ? 'md:col-span-2 lg:col-span-1 ' : ''}bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border border-[#DFCFAE] dark:border-[#2B4378] space-y-4 flex flex-col justify-between`}
-              >
-                <div className="flex items-center gap-1 text-[#FFB020]">
-                  {[...Array(item.stars)].map((_, s) => (
-                    <Star key={s} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-                <p className="text-sm text-[#142344] dark:text-[#FAF3E3] leading-relaxed font-medium">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-                <div className="pt-3 border-t border-[#DFCFAE] dark:border-[#243966] flex items-center justify-between">
-                  <div>
-                    <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
-                      {item.author}
-                    </div>
-                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
-                      {item.role}
-                    </div>
+          {reviewFeedback && (
+            <div
+              role="status"
+              className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{reviewFeedback}</span>
+            </div>
+          )}
+
+          {reviewsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border border-[#DFCFAE] dark:border-[#2B4378] space-y-4"
+                >
+                  <Skeleton className="w-24 h-4 rounded" />
+                  <div className="space-y-2">
+                    <Skeleton className="w-full h-3.5 rounded" />
+                    <Skeleton className="w-full h-3.5 rounded" />
+                    <Skeleton className="w-3/4 h-3.5 rounded" />
                   </div>
-                  <div className="w-8 h-8 rounded-xl bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] flex items-center justify-center">
-                    <Award className="w-4 h-4" />
+                  <div className="pt-3 border-t border-[#DFCFAE] dark:border-[#243966] flex items-center justify-between">
+                    <div className="space-y-1.5">
+                      <Skeleton className="w-24 h-3.5 rounded" />
+                      <Skeleton className="w-28 h-3 rounded" />
+                    </div>
+                    <Skeleton className="w-9 h-9 rounded-xl" />
                   </div>
                 </div>
+              ))}
+            </div>
+          ) : hasLiveReviews ? (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {topRatedReviews.map((review, idx) => {
+                  const isOwn = user?.id === review.userId;
+                  return (
+                    <div
+                      key={review.id}
+                      className={`${idx === 2 ? 'md:col-span-2 lg:col-span-1 ' : ''}bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border ${
+                        isOwn
+                          ? 'border-[#FFB020] dark:border-[#FFB020]/70 ring-1 ring-[#FFB020]/30'
+                          : 'border-[#DFCFAE] dark:border-[#2B4378]'
+                      } space-y-4 flex flex-col justify-between`}
+                    >
+                      <div className="space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div
+                            className="flex items-center gap-1 text-[#FFB020]"
+                            aria-label={`Rated ${review.rating} out of 5 stars`}
+                          >
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                className={`w-4 h-4 ${
+                                  star <= review.rating
+                                    ? 'fill-current'
+                                    : 'text-[#CBB893] dark:text-[#3A5388]'
+                                }`}
+                              />
+                            ))}
+                            <span className="ml-1 text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                              {review.rating}.0
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            {isOwn && (
+                              <button
+                                type="button"
+                                onClick={() => setReviewModalOpen(true)}
+                                className="px-2.5 py-0.5 rounded-full bg-[#FFB020]/20 text-[#945D00] dark:text-[#FFB020] text-[10px] font-extrabold uppercase tracking-wider hover:bg-[#FFB020]/30 transition cursor-pointer"
+                              >
+                                Your Review · Edit
+                              </button>
+                            )}
+                            {user?.role === 'ADMIN' && !isOwn && (
+                              <button
+                                type="button"
+                                onClick={() => handleAdminDeleteReview(review.id)}
+                                disabled={removingReviewId === review.id}
+                                title="Remove review"
+                                aria-label={`Remove review by ${review.authorName}`}
+                                className="p-1.5 rounded-lg text-[#556585] dark:text-[#98A7C4] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer disabled:opacity-50"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <p className="text-sm text-[#142344] dark:text-[#FAF3E3] leading-relaxed font-medium break-words">
+                          &ldquo;{review.comment}&rdquo;
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#DFCFAE] dark:border-[#243966] flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3] truncate">
+                            {review.authorName}
+                          </div>
+                          <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] truncate">
+                            {review.authorRoleLabel} ·{' '}
+                            {new Date(review.updatedAt || review.createdAt).toLocaleDateString(
+                              undefined,
+                              { month: 'short', year: 'numeric' }
+                            )}
+                          </div>
+                        </div>
+                        <ReviewerBadge
+                          name={review.authorName}
+                          avatarUrl={review.authorProfilePictureUrl}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
+
+              <div className="flex justify-center pt-1">
+                <Link
+                  to="/reviews"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#142344] hover:bg-[#1E3361] dark:bg-[#16274B] dark:hover:bg-[#1E3361] border border-[#142344] dark:border-[#2B4378] text-xs sm:text-sm font-extrabold text-[#FAF3E3] shadow-xs hover:-translate-y-0.5 transition-all group"
+                >
+                  <span>
+                    View All Reviews{liveReviews.length > 0 ? ` (${liveReviews.length})` : ''}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[#FFB020] group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {FALLBACK_REVIEWS.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className={`${idx === 2 ? 'md:col-span-2 lg:col-span-1 ' : ''}bg-[#F3E5C6] dark:bg-[#16274B] p-6 rounded-2xl border border-[#DFCFAE] dark:border-[#2B4378] space-y-4 flex flex-col justify-between`}
+                  >
+                    <div className="flex items-center gap-1 text-[#FFB020]">
+                      {[...Array(item.stars)].map((_, s) => (
+                        <Star key={s} className="w-4 h-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-[#142344] dark:text-[#FAF3E3] leading-relaxed font-medium">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                    <div className="pt-3 border-t border-[#DFCFAE] dark:border-[#243966] flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                          {item.author}
+                        </div>
+                        <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                          {item.role}
+                        </div>
+                      </div>
+                      <div className="w-9 h-9 rounded-xl bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] flex items-center justify-center">
+                        <Award className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-center text-xs text-[#556585] dark:text-[#98A7C4]">
+                Have experience using WarranTrack? Be the first community member to publish your
+                verified star rating and review above.
+              </p>
+            </div>
+          )}
         </section>
 
         {/* 6. MINIMALIST GUARANTEE STRIP */}
@@ -729,6 +946,30 @@ export const Landing: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {user && (
+        <PlatformReviewModal
+          isOpen={reviewModalOpen}
+          onClose={() => setReviewModalOpen(false)}
+          existingReview={myReview}
+          userRole={user.role}
+          onSaved={(saved) => {
+            const wasEditing = Boolean(myReview);
+            setMyReview(saved);
+            void loadReviews();
+            showReviewFeedback(
+              wasEditing
+                ? 'Your community review has been updated.'
+                : 'Thank you! Your rating and review are now live.'
+            );
+          }}
+          onDeleted={() => {
+            setMyReview(null);
+            void loadReviews();
+            showReviewFeedback('Your review has been removed.');
+          }}
+        />
+      )}
     </div>
   );
 };
