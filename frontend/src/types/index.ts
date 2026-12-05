@@ -64,6 +64,13 @@ export interface CustomerLookupResult {
   matchType?: string;
 }
 
+export interface RetailerDocument {
+  name: string;
+  url: string;
+  type?: string;
+  uploadedAt?: string;
+}
+
 export interface Retailer {
   id: string;
   userId: string;
@@ -74,6 +81,10 @@ export interface Retailer {
   address: string;
   description?: string;
   profilePictureUrl?: string;
+  ownerName?: string;
+  ownerEmail?: string;
+  ownerPhone?: string;
+  documents?: RetailerDocument[];
   approvalStatus: ApprovalStatus;
   approvedBy?: string;
   approvedAt?: string;

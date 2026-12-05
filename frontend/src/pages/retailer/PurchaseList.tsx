@@ -2,30 +2,28 @@ import React, { useEffect, useState } from 'react';
 import { purchaseApi } from '../../api';
 import { Purchase } from '../../types';
 import { TableSkeleton } from '../../components/Skeleton';
-import { 
-  ShoppingCart, 
-  QrCode, 
-  Search, 
-  ExternalLink, 
-  Download, 
-  Printer, 
-  Award, 
-  Calendar, 
-  CheckCircle2, 
-  CreditCard, 
-  Receipt, 
-  ShieldCheck, 
-  ShieldAlert, 
-  Clock, 
+import { NavyBannerDecor } from '../../components/GeometricDecor';
+import {
+  ShoppingCart,
+  QrCode,
+  Search,
+  ExternalLink,
+  Download,
+  Calendar,
+  CheckCircle2,
+  CreditCard,
+  Receipt,
+  ShieldCheck,
+  ShieldAlert,
+  Clock,
   Barcode,
   Mail,
   User,
-  Filter,
   X,
   Copy,
   Check,
-  Sparkles,
-  ArrowUpDown
+  ArrowUpRight,
+  Package,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
@@ -35,12 +33,30 @@ export const PurchaseList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterTab, setFilterTab] = useState<'ALL' | 'WARRANTY' | 'BILL_ONLY' | 'LINKED' | 'UNCLAIMED'>('ALL');
-  const [selectedPurchase, setSelectedPurchase] = useState<Purchase | null>(null);
+  const [detailPurchase, setDetailPurchase] = useState<Purchase | null>(null);
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchPurchases();
+    void fetchPurchases();
   }, []);
+
+  // Lock body scroll and close details dialog on Escape
+  useEffect(() => {
+    if (!detailPurchase) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDetailPurchase(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [detailPurchase]);
 
   const fetchPurchases = async () => {
     try {
@@ -56,7 +72,7 @@ export const PurchaseList: React.FC = () => {
 
   const copyToClipboard = (text: string) => {
     if (!text) return;
-    navigator.clipboard.writeText(text);
+    void navigator.clipboard.writeText(text);
     setCopiedText(text);
     setTimeout(() => setCopiedText(null), 1800);
   };
@@ -64,7 +80,7 @@ export const PurchaseList: React.FC = () => {
   const getLinkingBadge = (status: string, hasWarranty?: boolean) => {
     if (hasWarranty === false) {
       return (
-        <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-slate-200 dark:border-slate-700">
+        <span className="inline-flex items-center gap-1 bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-[#D6C39E] dark:border-[#2C4375]">
           Standard Sale (No Warranty)
         </span>
       );
@@ -72,19 +88,19 @@ export const PurchaseList: React.FC = () => {
     switch (status) {
       case 'LINKED':
         return (
-          <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-emerald-200 dark:border-emerald-800/60">
+          <span className="inline-flex items-center gap-1 bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-emerald-300/70 dark:border-emerald-800/60">
             <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Linked to Customer
           </span>
         );
       case 'PENDING_VERIFICATION':
         return (
-          <span className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-amber-200 dark:border-amber-800/60">
-            <Clock className="w-3 h-3 text-amber-500 dark:text-amber-400" /> Pending Claim Verification
+          <span className="inline-flex items-center gap-1 bg-[#FEF4DA] dark:bg-amber-950/60 text-[#8F5800] dark:text-[#FFB020] text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-[#FAD37A] dark:border-amber-800/60">
+            <Clock className="w-3 h-3 text-amber-600 dark:text-[#FFB020]" /> Pending Verification
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-slate-200 dark:border-slate-700">
+          <span className="inline-flex items-center gap-1 bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-[#D6C39E] dark:border-[#2C4375]">
             Unclaimed by Customer
           </span>
         );
@@ -110,13 +126,11 @@ export const PurchaseList: React.FC = () => {
   const unclaimedCount = purchases.filter((p) => p.linkingStatus !== 'LINKED' && p.hasWarranty !== false).length;
 
   const filtered = purchases.filter((p) => {
-    // Tab filter
     if (filterTab === 'WARRANTY' && p.hasWarranty === false) return false;
     if (filterTab === 'BILL_ONLY' && p.hasWarranty !== false) return false;
     if (filterTab === 'LINKED' && p.linkingStatus !== 'LINKED') return false;
     if (filterTab === 'UNCLAIMED' && (p.linkingStatus === 'LINKED' || p.hasWarranty === false)) return false;
 
-    // Search query filter
     const s = search.trim().toLowerCase();
     if (!s) return true;
     return (
@@ -188,23 +202,26 @@ export const PurchaseList: React.FC = () => {
       {/* Top Header & Quick Action Buttons */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Purchases & Issued Warranties</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Auditable sales ledger tracking registered customer purchases, unique hardware serial numbers, and digital warranty certificates
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#142344] dark:text-[#FAF3E3]">
+            Purchases &amp; Issued Warranties
+          </h1>
+          <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-0.5">
+            Auditable sales ledger tracking customer purchases, serial numbers, and digital warranty certificates
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
             onClick={exportToCSV}
             disabled={filtered.length === 0}
-            className="px-3.5 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition text-sm shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 border border-[#E0CFAF] dark:border-[#263C6E] text-[#142344] dark:text-[#FAF3E3] bg-[#FAF3E3] dark:bg-[#101D38] font-bold rounded-full hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition text-xs shadow-2xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             title="Export filtered records as CSV"
           >
-            <Download className="w-4 h-4 text-slate-500 dark:text-slate-400" /> Export CSV
+            <Download className="w-3.5 h-3.5" /> Export CSV
           </button>
           <Link
             to="/retailer/pos"
-            className="px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 active:bg-indigo-800 transition text-sm shadow-xs flex items-center gap-2"
+            className="px-5 py-2.5 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] font-bold rounded-full transition text-xs shadow-xs flex items-center gap-2"
           >
             <CreditCard className="w-4 h-4" /> Open POS Terminal
           </Link>
@@ -213,123 +230,100 @@ export const PurchaseList: React.FC = () => {
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3.5 xl:gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3.5 xl:p-4 shadow-xs flex items-center gap-3.5 min-w-0">
-          <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0">
-            <ShoppingCart className="w-4 h-4 xl:w-5 xl:h-5" />
+        <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] p-4 shadow-xs flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] flex items-center justify-center text-[#142344] dark:text-[#FFB020] shrink-0">
+            <ShoppingCart className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-none">{totalCount}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 truncate">Total Purchases</div>
+            <div className="font-display text-xl font-extrabold text-[#142344] dark:text-[#FAF3E3] leading-none tabular-nums">
+              {totalCount}
+            </div>
+            <div className="text-xs text-[#556585] dark:text-[#98A7C4] font-medium mt-1 truncate">Total Purchases</div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3.5 xl:p-4 shadow-xs flex items-center gap-3.5 min-w-0">
-          <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-            <ShieldCheck className="w-4 h-4 xl:w-5 xl:h-5" />
+        <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] p-4 shadow-xs flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-100/90 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+            <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400 leading-none">{warrantyCount}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 truncate">Digital Warranties</div>
+            <div className="font-display text-xl font-extrabold text-emerald-800 dark:text-emerald-400 leading-none tabular-nums">
+              {warrantyCount}
+            </div>
+            <div className="text-xs text-[#556585] dark:text-[#98A7C4] font-medium mt-1 truncate">Digital Warranties</div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3.5 xl:p-4 shadow-xs flex items-center gap-3.5 min-w-0">
-          <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-            <CheckCircle2 className="w-4 h-4 xl:w-5 xl:h-5" />
+        <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] p-4 shadow-xs flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] flex items-center justify-center text-[#142344] dark:text-[#FFB020] shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xl font-bold text-indigo-700 dark:text-indigo-400 leading-none">{linkedCount}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 truncate">Linked Customers</div>
+            <div className="font-display text-xl font-extrabold text-[#142344] dark:text-[#FAF3E3] leading-none tabular-nums">
+              {linkedCount}
+            </div>
+            <div className="text-xs text-[#556585] dark:text-[#98A7C4] font-medium mt-1 truncate">Linked Customers</div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3.5 xl:p-4 shadow-xs flex items-center gap-3.5 min-w-0">
-          <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-lg bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-            <Receipt className="w-4 h-4 xl:w-5 xl:h-5" />
+        <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] p-4 shadow-xs flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#FEF4DA] dark:bg-amber-950/60 flex items-center justify-center text-[#8F5800] dark:text-[#FFB020] shrink-0">
+            <Receipt className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xl font-bold text-amber-700 dark:text-amber-400 leading-none">{unclaimedCount}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 truncate">Unclaimed Cards</div>
+            <div className="font-display text-xl font-extrabold text-[#8F5800] dark:text-[#FFB020] leading-none tabular-nums">
+              {unclaimedCount}
+            </div>
+            <div className="text-xs text-[#556585] dark:text-[#98A7C4] font-medium mt-1 truncate">Unclaimed Cards</div>
           </div>
         </div>
       </div>
 
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-        {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setFilterTab('ALL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
-              filterTab === 'ALL'
-                ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            All Purchases ({totalCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab('WARRANTY')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-              filterTab === 'WARRANTY'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" /> Warranties ({warrantyCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab('BILL_ONLY')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-              filterTab === 'BILL_ONLY'
-                ? 'bg-slate-700 dark:bg-slate-600 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <Receipt className="w-3.5 h-3.5" /> Bill Only ({billOnlyCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab('LINKED')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-              filterTab === 'LINKED'
-                ? 'bg-indigo-700 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" /> Linked ({linkedCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab('UNCLAIMED')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
-              filterTab === 'UNCLAIMED'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            Unclaimed ({unclaimedCount})
-          </button>
+          {[
+            { id: 'ALL' as const, label: `All (${totalCount})` },
+            { id: 'WARRANTY' as const, label: `Warranties (${warrantyCount})` },
+            { id: 'BILL_ONLY' as const, label: `Bill Only (${billOnlyCount})` },
+            { id: 'LINKED' as const, label: `Linked (${linkedCount})` },
+            { id: 'UNCLAIMED' as const, label: `Unclaimed (${unclaimedCount})` },
+          ].map((tab) => {
+            const isActive = filterTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilterTab(tab.id)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#0B152B] shadow-xs'
+                    : 'bg-[#FAF3E3] dark:bg-[#101D38] text-[#36486B] dark:text-[#B8C4DC] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] border border-[#E0CFAF] dark:border-[#243966]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Search Input */}
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" />
+          <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-[#7E8AA4]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search reference, serial, product..."
-            className="w-full pl-9 pr-8 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs sm:text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            className="w-full pl-10 pr-8 py-2 border border-[#D6C39E] dark:border-[#2E467A] rounded-full text-xs sm:text-sm"
           />
           {search && (
             <button
+              type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute right-2.5 top-2.5 text-[#7E8AA4] hover:text-[#142344] dark:hover:text-[#FAF3E3] cursor-pointer"
               title="Clear search"
+              aria-label="Clear search"
             >
               <X className="w-4 h-4" />
             </button>
@@ -337,26 +331,29 @@ export const PurchaseList: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Purchases & Warranties Data Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      {/* Essential-Details Purchases & Warranties Table */}
+      <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs overflow-hidden">
         {loading ? (
-          <TableSkeleton rows={6} columns={6} label="Loading purchases and warranties" />
+          <TableSkeleton rows={6} columns={5} label="Loading purchases and warranties" />
         ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-slate-500 dark:text-slate-400 space-y-3">
-            <ShoppingCart className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />
-            <div className="text-base font-semibold text-slate-700 dark:text-slate-200">No records found</div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+          <div className="py-16 text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#556585] dark:text-[#FFB020] flex items-center justify-center mx-auto border border-[#DFCFAE] dark:border-[#2C4375]">
+              <ShoppingCart className="w-6 h-6" />
+            </div>
+            <div className="font-display text-base font-bold text-[#142344] dark:text-[#FAF3E3]">No records found</div>
+            <p className="text-xs text-[#556585] dark:text-[#98A7C4] max-w-sm mx-auto">
               {search || filterTab !== 'ALL'
                 ? 'No purchases match your current search query and filter criteria.'
                 : 'No purchases have been registered yet. Open the POS billing terminal to record a sale.'}
             </p>
             {(search || filterTab !== 'ALL') && (
               <button
+                type="button"
                 onClick={() => {
                   setSearch('');
                   setFilterTab('ALL');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 rounded-lg transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#0B152B] rounded-full transition cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -364,192 +361,126 @@ export const PurchaseList: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse table-auto">
-              <thead>
-                <tr className="bg-slate-50/90 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800 select-none">
-                  <th className="px-5 py-3.5 w-[16%] min-w-[170px]">Reference & Invoice</th>
-                  <th className="px-5 py-3.5 w-[22%] min-w-[210px]">Product & Details</th>
-                  <th className="px-5 py-3.5 w-[15%] min-w-[155px]">Serial Number</th>
-                  <th className="px-5 py-3.5 w-[14%] min-w-[145px]">Customer</th>
-                  <th className="px-5 py-3.5 w-[13%] min-w-[140px]">Sale Date & Time</th>
-                  <th className="px-5 py-3.5 w-[12%] min-w-[145px]">Warranty Status</th>
-                  <th className="px-5 py-3.5 w-[8%] min-w-[125px] text-right">Actions</th>
+            <table className="w-full min-w-[640px] text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
+              <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966] select-none">
+                <tr>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Product</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Customer</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Sale Date</th>
+                  <th className="px-6 py-3.5 whitespace-nowrap">Warranty</th>
+                  <th className="px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
+                  <th className="w-12 pr-5 py-3.5" aria-label="Open purchase details" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              <tbody className="divide-y divide-[#EADBC0] dark:divide-[#243966] text-xs">
                 {filtered.map((p) => {
                   const hasWarranty = p.hasWarranty !== false;
+                  const isDetailOpen = detailPurchase?.id === p.id;
+
                   return (
                     <tr
                       key={p.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors duration-150 group"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setDetailPurchase(p)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setDetailPurchase(p);
+                        }
+                      }}
+                      aria-label={`View full details for ${p.productName} (${p.purchaseReference})`}
+                      className={`group cursor-pointer transition-colors focus:outline-none focus-visible:bg-[#F3E5C6] dark:focus-visible:bg-[#1B2D56] ${
+                        isDetailOpen
+                          ? 'bg-[#F3E5C6] dark:bg-[#1B2D56]'
+                          : 'hover:bg-[#F3E5C6]/65 dark:hover:bg-[#16274B]/55'
+                      }`}
                     >
-                      {/* Reference & Invoice */}
-                      <td className="px-5 py-4 align-top">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className="font-mono font-bold text-xs text-slate-900 dark:text-slate-100 tracking-tight cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"
-                            onClick={() => copyToClipboard(p.purchaseReference)}
-                            title="Click to copy reference"
-                          >
-                            {p.purchaseReference}
-                          </span>
-                          {copiedText === p.purchaseReference ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          ) : (
-                            <button
-                              onClick={() => copyToClipboard(p.purchaseReference)}
-                              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition opacity-0 group-hover:opacity-100 cursor-pointer"
-                              title="Copy Reference"
-                            >
-                              <Copy className="w-3 h-3" />
-                            </button>
-                          )}
-                        </div>
-                        <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                          Inv: {p.invoiceNumber}
-                        </div>
-                        <div className="mt-1.5">
-                          {p.billId ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200/60 dark:border-indigo-800/60">
-                              <Receipt className="w-2.5 h-2.5" /> POS Bill
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
-                              <Receipt className="w-2.5 h-2.5 text-slate-400" /> Direct Sale
-                            </span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Product & Details */}
-                      <td className="px-5 py-4 align-top">
-                        <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-400 transition-colors">
+                      {/* Product & Reference */}
+                      <td className="px-6 py-4 align-middle">
+                        <div className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors leading-snug">
                           {p.productName}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                          {p.productBrand ? `${p.productBrand} ${p.productModel || ''}` : p.productModel || '—'}
+                        <div className="text-[11px] font-mono text-[#556585] dark:text-[#98A7C4] mt-0.5">
+                          {p.purchaseReference}
                         </div>
-                        {p.unitPrice != null && (
-                          <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1">
-                            ${p.unitPrice.toFixed(2)}
-                            {p.quantity ? (
-                              <span className="text-slate-500 dark:text-slate-400 font-normal">× {p.quantity}</span>
-                            ) : null}
-                          </div>
-                        )}
                       </td>
 
-                      {/* Serial Number */}
-                      <td className="px-5 py-4 align-top whitespace-nowrap">
-                        {p.serialNumber ? (
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-slate-800 text-white border border-slate-800 dark:border-slate-700 shadow-2xs tracking-wider cursor-pointer hover:bg-slate-800 dark:hover:bg-slate-700 transition"
-                              onClick={() => copyToClipboard(p.serialNumber!)}
-                              title="Click to copy unique serial number"
-                            >
-                              <Barcode className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
-                              {p.serialNumber}
-                            </span>
-                            {copiedText === p.serialNumber && (
-                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            )}
-                          </div>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 rounded-lg border border-slate-200/70 dark:border-slate-700 italic">
-                            No Serial
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Customer Contact */}
-                      <td className="px-5 py-4 align-top">
+                      {/* Customer */}
+                      <td className="px-6 py-4 align-middle">
                         {p.customerEmail ? (
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-200">
-                            <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate max-w-[155px]" title={p.customerEmail}>
-                              {p.customerEmail}
-                            </span>
-                          </div>
+                          <span
+                            className="text-xs font-medium text-[#394A6D] dark:text-[#C4CEDF] block truncate max-w-[180px]"
+                            title={p.customerEmail}
+                          >
+                            {p.customerEmail}
+                          </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                            <User className="w-3 h-3 text-slate-400" /> Walk-in Buyer
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#556585] dark:text-[#98A7C4] bg-[#EFE2C8] dark:bg-[#1B2C52] px-2.5 py-0.5 rounded-full">
+                            <User className="w-3 h-3" /> Walk-in Buyer
                           </span>
                         )}
                       </td>
 
-                      {/* Sale Date & Time */}
-                      <td className="px-5 py-4 align-top whitespace-nowrap">
-                        <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>{p.purchaseDate}</span>
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5 mt-1">
-                          <Clock className="w-3 h-3 text-slate-400 shrink-0" />
-                          <span>{formatSaleTime(p.createdAt)}</span>
-                        </div>
+                      {/* Sale Date */}
+                      <td className="px-6 py-4 align-middle whitespace-nowrap text-xs font-semibold text-[#142344] dark:text-[#FAF3E3]">
+                        {p.purchaseDate}
                       </td>
 
-                      {/* Warranty Status & Coverage */}
-                      <td className="px-5 py-4 align-top space-y-1.5 whitespace-nowrap">
+                      {/* Warranty Status */}
+                      <td className="px-6 py-4 align-middle whitespace-nowrap">
                         {hasWarranty ? (
-                          <>
-                            <div>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-2xs">
-                                <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Digital Warranty
-                              </span>
-                            </div>
-                            <div>{getLinkingBadge(p.linkingStatus, true)}</div>
-                            {p.warranty?.expiryDate && (
-                              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                                Valid till: <span className="text-slate-700 dark:text-slate-200 font-semibold">{p.warranty.expiryDate}</span>
-                              </div>
-                            )}
-                          </>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                            <ShieldCheck className="w-3 h-3" /> Digital Warranty
+                          </span>
                         ) : (
-                          <>
-                            <div>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                <ShieldAlert className="w-3 h-3 text-slate-400" /> Bill Only
-                              </span>
-                            </div>
-                            <div className="text-[10px] text-slate-500 dark:text-slate-400 italic">No warranty issued</div>
-                          </>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
+                            <ShieldAlert className="w-3 h-3" /> Bill Only
+                          </span>
                         )}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-5 py-4 align-top text-right whitespace-nowrap">
-                        {p.warranty?.qrToken ? (
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedPurchase(p)}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:bg-indigo-200 px-2.5 py-1.5 rounded-lg border border-indigo-200/80 dark:border-indigo-800/60 transition shadow-2xs cursor-pointer"
-                              title="View official digital warranty card & QR"
-                            >
-                              <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> View Card
-                            </button>
+                      <td
+                        className="px-6 py-4 align-middle text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-end gap-2">
+                          {p.warranty?.qrToken ? (
                             <Link
                               to={`/verify/${p.warranty.qrToken}`}
-                              className="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
-                              title="Open verification page"
+                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] transition shadow-2xs"
+                              title="Open public warranty verification page"
                             >
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              <QrCode className="w-3.5 h-3.5" /> Verify
                             </Link>
-                          </div>
-                        ) : p.billId ? (
-                          <Link
-                            to="/retailer/bills"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition"
-                            title="View POS invoice receipt"
-                          >
-                            <Receipt className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> Receipt
-                          </Link>
-                        ) : (
-                          <span className="text-xs text-slate-500 dark:text-slate-400 italic">Standard Sale</span>
-                        )}
+                          ) : p.billId ? (
+                            <Link
+                              to="/retailer/bills"
+                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#D6C39E] dark:border-[#2C4375] bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] hover:bg-[#E7D5AE] dark:hover:bg-[#243966] transition"
+                              title="View POS invoice receipt"
+                            >
+                              <Receipt className="w-3.5 h-3.5" /> Receipt
+                            </Link>
+                          ) : (
+                            <span className="text-xs text-[#7E8AA4] dark:text-[#6679A3]">—</span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Trailing Row Open Indicator */}
+                      <td className="w-12 pr-5 py-4 align-middle text-right">
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-all ${
+                            isDetailOpen
+                              ? 'bg-[#FFB020] text-[#142344]'
+                              : 'text-[#7E8AA4] dark:text-[#6679A3] group-hover:bg-[#FFB020] group-hover:text-[#142344]'
+                          }`}
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
                       </td>
                     </tr>
                   );
@@ -561,119 +492,261 @@ export const PurchaseList: React.FC = () => {
 
         {/* Table Footer Summary Bar */}
         {!loading && filtered.length > 0 && (
-          <div className="px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="px-6 py-3.5 bg-[#EFE2C8]/65 dark:bg-[#16274B]/70 border-t border-[#E0CFAF] dark:border-[#243966] text-xs text-[#556585] dark:text-[#98A7C4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              Showing <span className="font-semibold text-slate-800 dark:text-slate-200">{filtered.length}</span> of{' '}
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{purchases.length}</span> registered purchase records
+              Showing <span className="font-bold text-[#142344] dark:text-[#FAF3E3]">{filtered.length}</span> of{' '}
+              <span className="font-bold text-[#142344] dark:text-[#FAF3E3]">{purchases.length}</span> registered purchase records
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-              <span>Unique Serial Key Verification Active</span>
-              <span>•</span>
-              <span>Live Blockchain/QR Ready</span>
+            <div className="text-[11px] font-medium">
+              Click any row to inspect serial number, sale details, and QR warranty certificate
             </div>
           </div>
         )}
       </div>
 
-      {/* Quick-View Digital Warranty Certificate Modal */}
-      {selectedPurchase && selectedPurchase.warranty && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 sm:space-y-5 my-auto max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-            {/* Modal Header */}
-            <div className="flex justify-between items-start border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
+      {/* Centered Purchase & Warranty Details Dialog */}
+      {detailPurchase && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#080F1E]/70 backdrop-blur-xs"
+          onClick={() => setDetailPurchase(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${detailPurchase.productName} purchase details`}
+            className="relative w-full max-w-xl max-h-[90dvh] bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(20,35,68,0.45)] border border-[#E0CFAF] dark:border-[#2A4172] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Deep Navy Branded Header */}
+            <div className="relative bg-[#142344] dark:bg-[#091122] px-6 py-6 border-b border-[#243966] text-[#FAF3E3] shrink-0 overflow-hidden">
+              <NavyBannerDecor />
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-14 h-14 rounded-2xl bg-[#1D315C] ring-2 ring-[#FFB020]/55 flex items-center justify-center text-[#FFB020] shrink-0 shadow-lg">
+                    {detailPurchase.hasWarranty !== false ? (
+                      <ShieldCheck className="w-6 h-6" />
+                    ) : (
+                      <Receipt className="w-6 h-6" />
+                    )}
+                  </div>
+                  <div className="min-w-0 space-y-1.5">
+                    <h2 className="font-display text-lg sm:text-xl font-extrabold text-white tracking-tight leading-tight truncate">
+                      {detailPurchase.productName}
+                    </h2>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {detailPurchase.hasWarranty !== false ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-400/35 px-2.5 py-0.5 text-[11px] font-bold">
+                          Digital Warranty
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border bg-white/15 text-[#D2DCEB] border-white/25 px-2.5 py-0.5 text-[11px] font-bold">
+                          Bill Only
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(detailPurchase.purchaseReference)}
+                        className="inline-flex items-center gap-1 text-[11px] font-mono text-[#C7D4EC] hover:text-[#FFB020] transition cursor-pointer bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15"
+                        title="Copy purchase reference"
+                      >
+                        <span>Ref: {detailPurchase.purchaseReference}</span>
+                        {copiedText === detailPurchase.purchaseReference ? (
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Official Digital Warranty</div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-tight">{selectedPurchase.productName}</h3>
-                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDetailPurchase(null)}
+                  className="p-2 rounded-full text-[#C7D4EC] hover:text-[#142344] hover:bg-[#FFB020] bg-white/10 border border-white/15 transition cursor-pointer shrink-0"
+                  aria-label="Close purchase details"
+                  title="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+              {/* Product & Sale Information */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+                  <span>Sale &amp; Product Details</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] flex items-center gap-1.5">
+                      <Package className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" />
+                      <span>Brand &amp; model</span>
+                    </div>
+                    <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] mt-1">
+                      {detailPurchase.productBrand || detailPurchase.productModel
+                        ? `${detailPurchase.productBrand || ''} ${detailPurchase.productModel || ''}`.trim()
+                        : '—'}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] flex items-center gap-1.5">
+                      <Receipt className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" />
+                      <span>Invoice &amp; channel</span>
+                    </div>
+                    <div className="text-xs font-mono font-bold text-[#142344] dark:text-[#FAF3E3] mt-1 flex items-center justify-between gap-2">
+                      <span className="truncate">{detailPurchase.invoiceNumber}</span>
+                      <span className="font-sans text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#FFB020] shrink-0">
+                        {detailPurchase.billId ? 'POS Bill' : 'Direct Sale'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" />
+                      <span>Sale date &amp; time</span>
+                    </div>
+                    <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] mt-1">
+                      {detailPurchase.purchaseDate} · <span className="font-mono font-medium text-[#556585] dark:text-[#98A7C4]">{formatSaleTime(detailPurchase.createdAt)}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Price &amp; quantity</div>
+                    <div className="font-display text-sm font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1 tabular-nums">
+                      {detailPurchase.unitPrice != null ? `$${detailPurchase.unitPrice.toFixed(2)}` : '—'}
+                      {detailPurchase.quantity ? (
+                        <span className="text-xs font-medium text-[#556585] dark:text-[#98A7C4] ml-1.5">
+                          × {detailPurchase.quantity}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Serial Number & Customer Ownership */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+                  <span>Hardware Serial &amp; Customer Ownership</span>
+                </h3>
+                <div className="rounded-2xl border border-[#E0CFAF] dark:border-[#243966] bg-[#F3E5C6]/70 dark:bg-[#142344]/65 p-4 space-y-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[#556585] dark:text-[#98A7C4] inline-flex items-center gap-1.5">
+                      <Barcode className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" /> Serial number
+                    </span>
+                    {detailPurchase.serialNumber ? (
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(detailPurchase.serialNumber!)}
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-[#142344] dark:bg-[#1B2C52] text-[#FAF3E3] border border-[#243966] hover:bg-[#1E3361] transition cursor-pointer"
+                        title="Click to copy serial number"
+                      >
+                        <span>{detailPurchase.serialNumber}</span>
+                        {copiedText === detailPurchase.serialNumber ? (
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3 h-3 text-[#FFB020]" />
+                        )}
+                      </button>
+                    ) : (
+                      <span className="text-[#7E8AA4] dark:text-[#8B9DBB] italic">No serial recorded</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[#556585] dark:text-[#98A7C4] inline-flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" /> Customer
+                    </span>
+                    <span className="font-bold text-[#142344] dark:text-[#FAF3E3] break-all text-right">
+                      {detailPurchase.customerEmail || 'Walk-in Buyer'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E0CFAF] dark:border-[#243966] flex-wrap">
+                    <span className="text-[#556585] dark:text-[#98A7C4]">Ownership status</span>
+                    {getLinkingBadge(detailPurchase.linkingStatus, detailPurchase.hasWarranty)}
+                  </div>
+                </div>
+              </section>
+
+              {/* Warranty Coverage & Scannable QR */}
+              {detailPurchase.warranty && (
+                <section className="space-y-2.5">
+                  <h3 className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+                    <span>Digital Warranty Certificate</span>
+                  </h3>
+                  <div className="rounded-2xl border border-[#E0CFAF] dark:border-[#243966] bg-[#F3E5C6]/70 dark:bg-[#142344]/65 p-4 space-y-4">
+                    <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                      <span className="text-[#556585] dark:text-[#98A7C4] font-medium">Coverage period</span>
+                      <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                        {detailPurchase.warranty.startDate} &rarr; {detailPurchase.warranty.expiryDate}
+                      </span>
+                    </div>
+
+                    {detailPurchase.warranty.qrToken && (
+                      <div className="pt-3 border-t border-[#E0CFAF] dark:border-[#243966] flex flex-col sm:flex-row items-center gap-4">
+                        <div className="p-2.5 bg-white rounded-2xl border border-[#E0CFAF] shadow-2xs shrink-0">
+                          <QRCodeSVG
+                            value={`${window.location.origin}/verify/${detailPurchase.warranty.qrToken}`}
+                            size={112}
+                            level="H"
+                            className="block"
+                          />
+                        </div>
+                        <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1">
+                          <div className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3]">
+                            Public Verification QR Passport
+                          </div>
+                          <p className="text-[11px] text-[#556585] dark:text-[#98A7C4] leading-relaxed">
+                            Scan with any smartphone camera to verify authenticity and active warranty coverage without exposing private contact details.
+                          </p>
+                          <div className="text-[10px] font-mono text-[#556585] dark:text-[#98A7C4] truncate">
+                            Token: {detailPurchase.warranty.qrToken}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {/* Sticky Footer */}
+            <div className="px-6 py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => setSelectedPurchase(null)}
-                className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition text-lg font-bold cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-
-            {/* Certificate Details Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700 text-xs">
-              <div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Product Brand / Model:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-100">
-                  {selectedPurchase.productBrand || '—'} {selectedPurchase.productModel || ''}
-                </span>
-              </div>
-              <div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Serial Number:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                  {selectedPurchase.serialNumber || 'N/A'}
-                </span>
-              </div>
-              <div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Purchase Reference:</span>
-                <span className="font-mono text-slate-800 dark:text-slate-200">{selectedPurchase.purchaseReference}</span>
-              </div>
-              <div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Invoice Number:</span>
-                <span className="font-mono text-slate-800 dark:text-slate-200">{selectedPurchase.invoiceNumber}</span>
-              </div>
-              <div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Registered Customer:</span>
-                <span className="font-medium text-slate-800 dark:text-slate-200 truncate block">
-                  {selectedPurchase.customerEmail || 'Walk-in Buyer'}
-                </span>
-              </div>
-              <div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Sale Date:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedPurchase.purchaseDate}</span>
-              </div>
-              <div className="col-span-2 pt-2 border-t border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Coverage Period:</span>
-                <span className="font-bold text-emerald-700 dark:text-emerald-400 font-mono text-xs">
-                  {selectedPurchase.warranty.startDate} &rarr; {selectedPurchase.warranty.expiryDate}
-                </span>
-              </div>
-            </div>
-
-            {/* QR Code Container */}
-            <div className="text-center p-4 bg-slate-50/50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-              <div className="flex justify-center">
-                <div className="p-3 bg-white rounded-xl border border-slate-200 dark:border-slate-600 shadow-xs flex items-center justify-center">
-                  <QRCodeSVG
-                    value={`${window.location.origin}/verify/${selectedPurchase.warranty.qrToken}`}
-                    size={140}
-                    level="H"
-                    className="block"
-                  />
-                </div>
-              </div>
-              <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                Scan with smartphone camera to verify authenticity
-              </div>
-              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-xs mx-auto">
-                Token: {selectedPurchase.warranty.qrToken}
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div className="flex items-center gap-2 pt-1">
-              <Link
-                to={`/verify/${selectedPurchase.warranty.qrToken}`}
-                className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-1.5 shadow-xs"
-              >
-                Open Verification Page <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setSelectedPurchase(null)}
-                className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                onClick={() => setDetailPurchase(null)}
+                className="px-4 py-2 border border-[#D6C39E] dark:border-[#2C4375] bg-[#FAF3E3] dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#E7D5AE] dark:hover:bg-[#1B2C52] transition cursor-pointer"
               >
                 Close
               </button>
+              <div className="flex items-center gap-2">
+                {detailPurchase.warranty?.qrToken ? (
+                  <Link
+                    to={`/verify/${detailPurchase.warranty.qrToken}`}
+                    className="px-4 py-2 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs"
+                  >
+                    <span>Open Verification Page</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                ) : detailPurchase.billId ? (
+                  <Link
+                    to="/retailer/bills"
+                    className="px-4 py-2 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs"
+                  >
+                    <Receipt className="w-3.5 h-3.5" />
+                    <span>View Invoice Receipt</span>
+                  </Link>
+                ) : null}
+              </div>
             </div>
           </div>
         </div>

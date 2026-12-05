@@ -8,6 +8,8 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Document(collection = "retailers")
 public class Retailer {
@@ -31,6 +33,8 @@ public class Retailer {
     private String description;
 
     private String profilePictureUrl;
+
+    private List<RetailerDocument> documents = new ArrayList<>();
 
     private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
 
@@ -140,6 +144,40 @@ public class Retailer {
 
     public void setProfilePictureUrl(String profilePictureUrl) {
         this.profilePictureUrl = profilePictureUrl;
+    }
+
+    public List<RetailerDocument> getDocuments() {
+        return this.documents;
+    }
+
+    public void setDocuments(List<RetailerDocument> documents) {
+        this.documents = documents != null ? documents : new ArrayList<>();
+    }
+
+    public static class RetailerDocument {
+        private String name;
+        private String url;
+        private String type;
+        private Instant uploadedAt;
+
+        public RetailerDocument() {
+        }
+
+        public RetailerDocument(String name, String url, String type, Instant uploadedAt) {
+            this.name = name;
+            this.url = url;
+            this.type = type;
+            this.uploadedAt = uploadedAt;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getUrl() { return url; }
+        public void setUrl(String url) { this.url = url; }
+        public String getType() { return type; }
+        public void setType(String type) { this.type = type; }
+        public Instant getUploadedAt() { return uploadedAt; }
+        public void setUploadedAt(Instant uploadedAt) { this.uploadedAt = uploadedAt; }
     }
 
     public ApprovalStatus getApprovalStatus() {

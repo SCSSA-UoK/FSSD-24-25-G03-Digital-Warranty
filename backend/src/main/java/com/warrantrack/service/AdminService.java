@@ -62,7 +62,7 @@ public class AdminService {
                 : retailerRepository.findAll(pageable);
 
         List<RetailerResponse> content = page.getContent().stream()
-                .map(retailerService::mapToResponse)
+                .map(this::mapEnrichedRetailer)
                 .toList();
 
         return PagedResponse.<RetailerResponse>builder()
@@ -78,7 +78,23 @@ public class AdminService {
     public RetailerResponse getRetailerById(String id) {
         Retailer retailer = retailerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Retailer", "id", id));
-        return retailerService.mapToResponse(retailer);
+        return mapEnrichedRetailer(retailer);
+    }
+
+    private RetailerResponse mapEnrichedRetailer(Retailer retailer) {
+        RetailerResponse response = retailerService.mapToResponse(retailer);
+        if (response != null && retailer.getUserId() != null && !retailer.getUserId().isBlank()) {
+            userRepository.findById(retailer.getUserId()).ifPresent(owner -> {
+                response.setOwnerName(owner.getName());
+                response.setOwnerEmail(owner.getEmail());
+                response.setOwnerPhone(owner.getPhone());
+                if ((response.getProfilePictureUrl() == null || response.getProfilePictureUrl().isBlank())
+                        && owner.getProfilePictureUrl() != null && !owner.getProfilePictureUrl().isBlank()) {
+                    response.setProfilePictureUrl(owner.getProfilePictureUrl());
+                }
+            });
+        }
+        return response;
     }
 
     @Transactional
