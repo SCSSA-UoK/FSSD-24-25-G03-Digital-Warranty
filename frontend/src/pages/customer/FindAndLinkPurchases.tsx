@@ -853,7 +853,7 @@ export const FindAndLinkPurchases: React.FC = () => {
                           {purchase.productBrand ? `${purchase.productBrand} ${purchase.productModel || ''}` : 'Item Record'}
                           {purchase.unitPrice !== undefined && purchase.unitPrice > 0 && (
                             <span className="font-semibold text-slate-700 dark:text-slate-300 ml-2">
-                              • ${purchase.unitPrice.toFixed(2)}
+                              • Rs {purchase.unitPrice.toFixed(2)}
                             </span>
                           )}
                         </p>

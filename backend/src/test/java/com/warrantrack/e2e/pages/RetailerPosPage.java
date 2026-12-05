@@ -10,7 +10,7 @@ public class RetailerPosPage extends BasePage {
 
     private final By productSearchInput = By.xpath("//input[contains(@placeholder, 'Search') or contains(@placeholder, 'catalog') or contains(@placeholder, 'product')]");
     private final By customerNameInput = By.xpath("//label[contains(., 'Customer Full Name')]/following-sibling::input | //input[@placeholder='e.g. John Doe']");
-    private final By customerPhoneInput = By.xpath("//label[contains(., 'Phone Number')]/following-sibling::input | //input[@placeholder='e.g. +1 (555) 000-0000']");
+    private final By customerPhoneInput = By.xpath("//label[contains(., 'Phone Number')]/following-sibling::div//input | //input[@placeholder='7XXXXXXXX']");
     private final By serialNumberInput = By.xpath("//input[contains(@title, 'Physical Serial Number')]");
     private final By exactTenderBtn = By.xpath("//button[@title='Fill exact amount']");
     private final By checkoutBtn = By.xpath("//button[contains(., 'Complete Sale & Print')]");

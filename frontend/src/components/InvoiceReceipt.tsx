@@ -246,10 +246,10 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                   {group.totalQuantity}
                 </div>
                 <div className="col-span-2 text-right font-medium text-slate-600 dark:text-slate-400">
-                  ${group.unitPrice.toFixed(2)}
+                  Rs {group.unitPrice.toFixed(2)}
                 </div>
                 <div className="col-span-2 text-right font-bold text-slate-900 dark:text-slate-100">
-                  ${group.totalLineAmount.toFixed(2)}
+                  Rs {group.totalLineAmount.toFixed(2)}
                 </div>
               </div>
             );
@@ -273,27 +273,27 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
           <div className="flex justify-between text-slate-600 dark:text-slate-400">
             <span>Subtotal:</span>
             <span className="font-semibold text-slate-900 dark:text-slate-100">
-              ${bill.subtotal.toFixed(2)}
+              Rs {bill.subtotal.toFixed(2)}
             </span>
           </div>
 
           {bill.discountAmount > 0 && (
             <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium">
               <span>Discount:</span>
-              <span>-${bill.discountAmount.toFixed(2)}</span>
+              <span>-Rs {bill.discountAmount.toFixed(2)}</span>
             </div>
           )}
 
           {bill.taxAmount > 0 && (
             <div className="flex justify-between text-slate-600 dark:text-slate-400">
               <span>Tax / VAT:</span>
-              <span>+${bill.taxAmount.toFixed(2)}</span>
+              <span>+Rs {bill.taxAmount.toFixed(2)}</span>
             </div>
           )}
 
           <div className="flex justify-between text-base font-black text-slate-950 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
             <span>Grand Total:</span>
-            <span className="text-emerald-700 dark:text-emerald-400">${bill.grandTotal.toFixed(2)}</span>
+            <span className="text-emerald-700 dark:text-emerald-400">Rs {bill.grandTotal.toFixed(2)}</span>
           </div>
 
           {/* Payment Tender: Received Amount & Balance */}
@@ -304,7 +304,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                 Received Amount:
               </span>
               <span className="font-mono font-bold text-slate-950 dark:text-white">
-                ${receivedAmount.toFixed(2)}
+                Rs {receivedAmount.toFixed(2)}
               </span>
             </div>
 
@@ -319,7 +319,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                     : 'text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-800'
                 }`}
               >
-                ${(isOverpaidOrExact ? changeAmount : balanceDue).toFixed(2)}
+                Rs {(isOverpaidOrExact ? changeAmount : balanceDue).toFixed(2)}
               </span>
             </div>
           </div>

@@ -1,5 +1,6 @@
 package com.warrantrack.dto.auth;
 
+import com.warrantrack.validation.SriLankaPhone;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -9,6 +10,7 @@ public class UpdateProfileRequest {
     @Size(max = 100, message = "Name must be at most 100 characters")
     private String name;
 
+    @SriLankaPhone
     private String phone;
 
     public UpdateProfileRequest() {

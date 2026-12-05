@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { retailerApi } from '../api';
 import { CustomerLookupResult } from '../types';
+import { isValidSriLankaPhone, formatSriLankaPhone, SRI_LANKA_PHONE_ERROR } from '../utils/phoneValidation';
+import { SriLankaPhoneInput } from './SriLankaPhoneInput';
 import { 
   Search, 
   User, 
@@ -333,13 +335,24 @@ export const CustomerLookupInput: React.FC<CustomerLookupInputProps> = ({
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               Phone Number
             </label>
-            <input
-              type="text"
+            <SriLankaPhoneInput
+              size="sm"
+              variant="slate"
               value={customerPhone}
-              onChange={(e) => onCustomerPhoneChange(e.target.value)}
-              placeholder="e.g. +1 (555) 000-0000"
-              className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={onCustomerPhoneChange}
+              onBlur={() => {
+                const formatted = formatSriLankaPhone(customerPhone);
+                if (formatted !== customerPhone) {
+                  onCustomerPhoneChange(formatted);
+                }
+              }}
+              hasError={Boolean(customerPhone.trim() && !isValidSriLankaPhone(customerPhone))}
             />
+            {customerPhone.trim() && !isValidSriLankaPhone(customerPhone) && (
+              <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1 font-medium">
+                {SRI_LANKA_PHONE_ERROR}
+              </p>
+            )}
           </div>
         </div>
       </div>

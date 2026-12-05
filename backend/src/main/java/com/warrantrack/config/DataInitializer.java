@@ -43,7 +43,7 @@ public class DataInitializer implements CommandLineRunner {
                     .name("System Administrator")
                     .email(adminEmail)
                     .emailNormalized(normalizedEmail)
-                    .phone("+1-555-0100")
+                    .phone("+94 11 234 5678")
                     .passwordHash(passwordEncoder.encode(initialAdminPassword))
                     .role(Role.ADMIN)
                     .emailVerified(true)

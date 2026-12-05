@@ -18,6 +18,7 @@ import com.warrantrack.repository.RetailerRepository;
 import com.warrantrack.repository.UserRepository;
 import com.warrantrack.repository.WarrantyRepository;
 import com.warrantrack.util.EmailNormalizer;
+import com.warrantrack.validation.SriLankaPhoneValidator;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -75,7 +76,11 @@ public class RetailerService {
             retailer.setContactEmail(updateRequest.getContactEmail().trim());
         }
         if (updateRequest.getContactPhone() != null && !updateRequest.getContactPhone().isBlank()) {
-            retailer.setContactPhone(updateRequest.getContactPhone().trim());
+            String trimmedPhone = updateRequest.getContactPhone().trim();
+            if (!SriLankaPhoneValidator.isValidPhone(trimmedPhone)) {
+                throw new BadRequestException(SriLankaPhoneValidator.ERROR_MESSAGE);
+            }
+            retailer.setContactPhone(SriLankaPhoneValidator.formatToInternational(trimmedPhone));
         }
         if (updateRequest.getAddress() != null && !updateRequest.getAddress().isBlank()) {
             retailer.setAddress(updateRequest.getAddress().trim());

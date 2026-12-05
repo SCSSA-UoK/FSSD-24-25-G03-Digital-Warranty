@@ -64,7 +64,7 @@ public class RetailerFlowE2ETest extends BaseE2ETest {
         assertTrue(posPage.isLoaded(), "Retailer POS page should load");
 
         posPage.searchAndAddProduct(productName);
-        posPage.enterCustomerDetails("E2E Walkin Customer", "+1555" + (ts % 10000000));
+        posPage.enterCustomerDetails("E2E Walkin Customer", String.format("077%07d", ts % 10000000));
         posPage.enterFirstSerialNumber("SN-E2E-" + ts);
         posPage.clickExactTender();
         posPage.completeSale();

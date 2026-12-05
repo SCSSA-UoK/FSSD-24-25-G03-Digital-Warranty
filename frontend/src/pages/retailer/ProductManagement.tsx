@@ -439,7 +439,7 @@ export const ProductManagement: React.FC = () => {
                       {/* Price */}
                       <td className="px-6 py-4 align-middle whitespace-nowrap">
                         <span className="font-display text-sm font-bold text-[#142344] dark:text-[#FAF3E3] tabular-nums">
-                          ${(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          Rs {(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </td>
 
@@ -616,7 +616,7 @@ export const ProductManagement: React.FC = () => {
                   <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
                     <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Unit price</div>
                     <div className="font-display text-base font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1 tabular-nums">
-                      ${(detailProduct.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      Rs {(detailProduct.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
@@ -897,7 +897,7 @@ export const ProductManagement: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Unit Price ($)</label>
+                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Unit Price (Rs)</label>
                     <input
                       type="number"
                       step="0.01"

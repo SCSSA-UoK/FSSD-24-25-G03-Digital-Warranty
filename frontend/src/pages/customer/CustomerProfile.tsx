@@ -6,6 +6,8 @@ import { SecondaryEmailRecord } from '../../types';
 import { ThemeSettingsCard } from '../../components/ThemeToggle';
 import { ProfileAvatarUploader } from '../../components/ProfileAvatarUploader';
 import { PasswordSecurityCard } from '../../components/PasswordSecurityCard';
+import { SriLankaPhoneInput } from '../../components/SriLankaPhoneInput';
+import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
 import {
   Mail,
   Phone,
@@ -102,9 +104,17 @@ export const CustomerProfile: React.FC = () => {
       return;
     }
 
+    const phoneErr = validateSriLankaPhone(phone);
+    if (phoneErr) {
+      setProfileError(phoneErr);
+      return;
+    }
+
     try {
       setProfileSaving(true);
-      await authApi.updateProfile({ name: name.trim(), phone: phone.trim() });
+      const formattedPhone = phone.trim() ? formatSriLankaPhone(phone) : '';
+      if (formattedPhone !== phone) setPhone(formattedPhone);
+      await authApi.updateProfile({ name: name.trim(), phone: formattedPhone });
       await refreshUser();
       setProfileSuccess('Profile changes saved.');
       setTimeout(() => setProfileSuccess(null), 4000);
@@ -390,17 +400,13 @@ export const CustomerProfile: React.FC = () => {
               <label htmlFor="cust-phone" className="block text-xs font-semibold text-[#25365B] dark:text-[#D2DCEB] mb-1.5">
                 Phone number
               </label>
-              <div className="relative">
-                <input
-                  id="cust-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 border border-[#D6C39E] dark:border-[#2E467A] rounded-xl text-sm"
-                  placeholder="+1 (555) 000-0000"
-                />
-                <Phone className="w-4 h-4 text-[#7E8AA4] absolute left-3 top-3 pointer-events-none" />
-              </div>
+              <SriLankaPhoneInput
+                id="cust-phone"
+                value={phone}
+                onChange={setPhone}
+                onBlur={() => setPhone((prev) => formatSriLankaPhone(prev))}
+                hasError={Boolean(phone.trim() && validateSriLankaPhone(phone))}
+              />
               <p className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-1">
                 Retailers use this number to reach you regarding warranty repairs or replacements.
               </p>
