@@ -9,6 +9,7 @@ public class UserResponse {
     private String name;
     private String email;
     private String phone;
+    private String profilePictureUrl;
     private Role role;
     private boolean emailVerified;
     private AccountStatus accountStatus;
@@ -75,6 +76,14 @@ public class UserResponse {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getProfilePictureUrl() {
+        return this.profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
     }
 
     public Role getRole() {
@@ -158,6 +167,7 @@ public class UserResponse {
         private String name;
         private String email;
         private String phone;
+        private String profilePictureUrl;
         private Role role;
         private boolean emailVerified;
         private AccountStatus accountStatus;
@@ -187,6 +197,11 @@ public class UserResponse {
 
         public Builder phone(String phone) {
             this.phone = phone;
+            return this;
+        }
+
+        public Builder profilePictureUrl(String profilePictureUrl) {
+            this.profilePictureUrl = profilePictureUrl;
             return this;
         }
 
@@ -236,9 +251,11 @@ public class UserResponse {
         }
 
         public UserResponse build() {
-            return new UserResponse(this.id, this.name, this.email, this.phone, this.role, this.emailVerified,
+            UserResponse resp = new UserResponse(this.id, this.name, this.email, this.phone, this.role, this.emailVerified,
                     this.accountStatus, this.statusReason, this.statusChangedAt, this.statusChangedBy,
                     this.warrantiesCount, this.claimsCount, this.createdAt);
+            resp.setProfilePictureUrl(this.profilePictureUrl);
+            return resp;
         }
     }
 }

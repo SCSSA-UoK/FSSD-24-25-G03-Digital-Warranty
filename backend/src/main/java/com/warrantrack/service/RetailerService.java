@@ -90,6 +90,25 @@ public class RetailerService {
         return mapToResponse(retailer);
     }
 
+    public RetailerResponse updateProfilePicture(String userId, String profilePictureUrl) {
+        Retailer retailer = getRetailerByUserId(userId);
+        retailer.setProfilePictureUrl(profilePictureUrl);
+        retailer.setUpdatedAt(Instant.now());
+        retailer = retailerRepository.save(retailer);
+
+        userRepository.findById(userId).ifPresent(user -> {
+            user.setProfilePictureUrl(profilePictureUrl);
+            user.setUpdatedAt(Instant.now());
+            userRepository.save(user);
+        });
+
+        return mapToResponse(retailer);
+    }
+
+    public RetailerResponse removeProfilePicture(String userId) {
+        return updateProfilePicture(userId, null);
+    }
+
     public List<CustomerLookupResponse> lookupCustomers(String userId, String query) {
         // Enforce multi-tenant isolation: retailer ID is derived from the authenticated session
         Retailer retailer = getApprovedRetailerByUserId(userId);
@@ -374,6 +393,7 @@ public class RetailerService {
                 .contactPhone(r.getContactPhone())
                 .address(r.getAddress())
                 .description(r.getDescription())
+                .profilePictureUrl(r.getProfilePictureUrl())
                 .approvalStatus(r.getApprovalStatus())
                 .approvedBy(r.getApprovedBy())
                 .approvedAt(r.getApprovedAt())

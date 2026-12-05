@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
+import { getAccessibleImageUrl } from '../utils/imageUrl';
 import {
   LayoutDashboard,
   Store,
@@ -32,6 +33,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
   const location = useLocation();
+  const [avatarError, setAvatarError] = useState(false);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [user?.profilePictureUrl]);
 
   // Close mobile drawer whenever location changes
   useEffect(() => {
@@ -188,12 +194,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
             </div>
 
             {/* User Quick Info */}
-            <div className="p-3 mb-3 bg-[#EFE2C8] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#243966]">
-              <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
-                {user.name}
+            <div className="p-3 mb-3 bg-[#EFE2C8] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#243966] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-bold text-xs shrink-0 overflow-hidden">
+                {user.profilePictureUrl && !avatarError ? (
+                  <img
+                    src={getAccessibleImageUrl(user.profilePictureUrl)}
+                    alt={user.name}
+                    onError={() => setAvatarError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User className="w-4 h-4" />
+                )}
               </div>
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] truncate">
-                {user.email}
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
+                  {user.name}
+                </div>
+                <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] truncate">
+                  {user.email}
+                </div>
               </div>
             </div>
 

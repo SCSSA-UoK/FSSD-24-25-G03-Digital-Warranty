@@ -47,6 +47,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: authData.userId,
       name: authData.name,
       email: authData.email,
+      profilePictureUrl: authData.profilePictureUrl,
       role: authData.role,
       emailVerified: authData.emailVerified,
       accountStatus: authData.accountStatus || 'ACTIVE',

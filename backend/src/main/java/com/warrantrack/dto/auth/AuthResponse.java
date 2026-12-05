@@ -10,6 +10,7 @@ public class AuthResponse {
     private String userId;
     private String name;
     private String email;
+    private String profilePictureUrl;
     private Role role;
     private boolean emailVerified;
     private String retailerId;
@@ -81,6 +82,14 @@ public class AuthResponse {
         this.email = email;
     }
 
+    public String getProfilePictureUrl() {
+        return this.profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
+    }
+
     public Role getRole() {
         return this.role;
     }
@@ -139,6 +148,7 @@ public class AuthResponse {
         private String userId;
         private String name;
         private String email;
+        private String profilePictureUrl;
         private Role role;
         private boolean emailVerified;
         private String retailerId;
@@ -174,6 +184,11 @@ public class AuthResponse {
             return this;
         }
 
+        public Builder profilePictureUrl(String profilePictureUrl) {
+            this.profilePictureUrl = profilePictureUrl;
+            return this;
+        }
+
         public Builder role(Role role) {
             this.role = role;
             return this;
@@ -205,9 +220,11 @@ public class AuthResponse {
         }
 
         public AuthResponse build() {
-            return new AuthResponse(this.token, this.tokenType, this.userId, this.name, this.email, this.role,
+            AuthResponse resp = new AuthResponse(this.token, this.tokenType, this.userId, this.name, this.email, this.role,
                     this.emailVerified, this.retailerId, this.retailerApprovalStatus,
                     this.accountStatus, this.statusReason);
+            resp.setProfilePictureUrl(this.profilePictureUrl);
+            return resp;
         }
     }
 }

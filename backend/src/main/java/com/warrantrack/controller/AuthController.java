@@ -4,19 +4,23 @@ import com.warrantrack.dto.ApiResponse;
 import com.warrantrack.dto.auth.*;
 import com.warrantrack.security.UserPrincipal;
 import com.warrantrack.service.AuthService;
+import com.warrantrack.service.EvidenceStorageService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
+    private final EvidenceStorageService evidenceStorageService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, EvidenceStorageService evidenceStorageService) {
         this.authService = authService;
+        this.evidenceStorageService = evidenceStorageService;
     }
 
     @PostMapping("/register/customer")
@@ -88,6 +92,28 @@ public class AuthController {
         }
         UserResponse response = authService.updateProfile(principal.getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", response));
+    }
+
+    @PostMapping("/profile/picture")
+    public ResponseEntity<ApiResponse<UserResponse>> uploadProfilePicture(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam("file") MultipartFile file) {
+        if (principal == null) {
+            throw new com.warrantrack.exception.UnauthorizedException("User not authenticated");
+        }
+        EvidenceStorageService.StoredEvidence stored = evidenceStorageService.storeProfilePicture(file);
+        UserResponse response = authService.updateProfilePicture(principal.getId(), stored.url());
+        return ResponseEntity.ok(ApiResponse.success("Profile picture updated successfully", response));
+    }
+
+    @DeleteMapping("/profile/picture")
+    public ResponseEntity<ApiResponse<UserResponse>> removeProfilePicture(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            throw new com.warrantrack.exception.UnauthorizedException("User not authenticated");
+        }
+        UserResponse response = authService.removeProfilePicture(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success("Profile picture removed successfully", response));
     }
 
     @PostMapping("/change-password")
