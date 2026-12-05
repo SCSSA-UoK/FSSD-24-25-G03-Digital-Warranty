@@ -6,8 +6,12 @@ import { SecondaryEmailRecord } from '../../types';
 import { ThemeSettingsCard } from '../../components/ThemeToggle';
 import { ProfileAvatarUploader } from '../../components/ProfileAvatarUploader';
 import { PasswordSecurityCard } from '../../components/PasswordSecurityCard';
+
 import { SriLankaPhoneInput } from '../../components/SriLankaPhoneInput';
 import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
+
+import { PlatformReviewCard } from '../../components/PlatformReviewCard';
+
 import {
   Mail,
   Phone,
@@ -507,6 +511,9 @@ export const CustomerProfile: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* Platform Review & Rating */}
+      <PlatformReviewCard />
 
       {/* Theme Preferences */}
       <ThemeSettingsCard />

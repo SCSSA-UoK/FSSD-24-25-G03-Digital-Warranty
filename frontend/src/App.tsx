@@ -9,6 +9,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 // Public pages
 import { Landing } from './pages/public/Landing';
 import { PublicVerify } from './pages/public/PublicVerify';
+import { PublicReviews } from './pages/public/PublicReviews';
 
 // Auth pages
 import { Login } from './pages/auth/Login';
@@ -55,6 +56,7 @@ export const App: React.FC = () => {
             {/* Layout wrapper */}
             <Route element={<Layout />}>
               <Route path="/" element={<Landing />} />
+              <Route path="/reviews" element={<PublicReviews />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<RegisterCustomer />} />
               <Route path="/register/retailer" element={<RegisterRetailer />} />
