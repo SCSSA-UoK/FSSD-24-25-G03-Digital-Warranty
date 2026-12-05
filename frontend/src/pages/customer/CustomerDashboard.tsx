@@ -5,6 +5,7 @@ import { Warranty, Claim, Purchase } from '../../types';
 import { ShieldCheck, FileText, Link2, ArrowRight, Store } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NavyBannerDecor } from '../../components/GeometricDecor';
+import { DashboardSkeleton } from '../../components/Skeleton';
 
 export const CustomerDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -49,11 +50,7 @@ export const CustomerDashboard: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
-      </div>
-    );
+    return <DashboardSkeleton kpiCount={3} />;
   }
 
   const activeWarrantiesCount = warranties.filter((w) => w.eligibleForClaim).length;

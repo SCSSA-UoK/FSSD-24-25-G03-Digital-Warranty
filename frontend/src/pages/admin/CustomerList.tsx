@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi, extractErrorMessage } from '../../api';
 import { User, AccountStatus } from '../../types';
+import { TableSkeleton } from '../../components/Skeleton';
 import {
   Users,
   CheckCircle2,
@@ -233,7 +234,7 @@ export const CustomerList: React.FC = () => {
       {/* Customers Table */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-400 dark:text-slate-500">Loading customers...</div>
+          <TableSkeleton rows={6} columns={5} label="Loading customers" />
         ) : customers.length === 0 ? (
           <div className="p-12 text-center text-slate-500 dark:text-slate-400">
             <Users className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />

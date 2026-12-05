@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { claimApi } from '../../api';
 import { Claim, ClaimStatus } from '../../types';
+import { ListCardsSkeleton } from '../../components/Skeleton';
 import {
   FileText,
   Clock,
@@ -671,9 +672,8 @@ export const CustomerClaims: React.FC = () => {
 
           <div className="divide-y divide-slate-100 dark:divide-slate-800/80 overflow-y-auto flex-1">
             {loading ? (
-              <div className="p-12 text-center text-slate-400 dark:text-slate-500 space-y-2">
-                <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-500" />
-                <div className="text-xs font-medium">Loading your claims...</div>
+              <div className="p-4">
+                <ListCardsSkeleton count={4} variant="claim" label="Loading your claims" />
               </div>
             ) : filteredClaims.length === 0 ? (
               <div className="p-12 text-center text-slate-500 dark:text-slate-400 space-y-3">

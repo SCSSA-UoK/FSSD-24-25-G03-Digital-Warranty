@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { customerLinkingApi, extractErrorMessage } from '../../api';
 import { AltPurchaseItem, FindPurchasesResult, SecondaryEmailRecord } from '../../types';
 import { useAuth } from '../../context/AuthContext';
+import { ListCardsSkeleton } from '../../components/Skeleton';
 import {
   Link2,
   Search,
@@ -756,11 +757,8 @@ export const FindAndLinkPurchases: React.FC = () => {
           {/* Purchases List */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
             {loadingResults ? (
-              <div className="p-14 text-center space-y-3">
-                <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  Loading purchases registered to {activeEmail}...
-                </p>
+              <div className="p-4">
+                <ListCardsSkeleton count={3} variant="purchase" label={`Loading purchases for ${activeEmail}`} />
               </div>
             ) : !searchResult || searchResult.purchases.length === 0 ? (
               <div className="p-12 text-center space-y-4">

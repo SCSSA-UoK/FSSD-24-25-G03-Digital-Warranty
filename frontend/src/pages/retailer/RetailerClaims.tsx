@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { claimApi } from '../../api';
 import { Claim, ClaimStatus, ResolutionType } from '../../types';
+import { ListCardsSkeleton } from '../../components/Skeleton';
 import {
   ShieldAlert,
   CheckCircle,
@@ -624,9 +625,8 @@ export const RetailerClaims: React.FC = () => {
           {/* List Content */}
           <div className="divide-y divide-slate-100 dark:divide-slate-800/80 overflow-y-auto flex-1">
             {loading ? (
-              <div className="p-12 text-center text-slate-400 dark:text-slate-500 space-y-2">
-                <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-500" />
-                <div className="text-xs font-medium">Loading claims queue...</div>
+              <div className="p-4">
+                <ListCardsSkeleton count={4} variant="claim" label="Loading claims queue" />
               </div>
             ) : filteredClaims.length === 0 ? (
               <div className="p-12 text-center text-slate-500 dark:text-slate-400 space-y-3">

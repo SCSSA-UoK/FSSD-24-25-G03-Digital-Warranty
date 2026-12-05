@@ -5,6 +5,7 @@ import { RetailerAnalytics } from '../../types';
 import { Package, ShoppingCart, ShieldCheck, ShieldAlert, ArrowRight, CreditCard, Receipt } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NavyBannerDecor } from '../../components/GeometricDecor';
+import { DashboardSkeleton } from '../../components/Skeleton';
 
 export const RetailerDashboard: React.FC = () => {
   const { user: _user } = useAuth();
@@ -26,11 +27,7 @@ export const RetailerDashboard: React.FC = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
-      </div>
-    );
+    return <DashboardSkeleton kpiCount={4} />;
   }
 
   const statCards = [

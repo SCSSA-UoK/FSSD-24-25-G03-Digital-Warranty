@@ -4,6 +4,7 @@ import { Warranty } from '../../types';
 import { QRCodeSVG } from 'qrcode.react';
 import { ShieldCheck, QrCode, Search, Send, ExternalLink, Printer, Award, Calendar, Store, CheckCircle2, RefreshCw, ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { CardGridSkeleton } from '../../components/Skeleton';
 
 export const CustomerWarranties: React.FC = () => {
   const [warranties, setWarranties] = useState<Warranty[]>([]);
@@ -98,7 +99,9 @@ export const CustomerWarranties: React.FC = () => {
 
       {/* Grid of Warranty Cards */}
       {loading ? (
-        <div className="p-12 text-center text-slate-400 dark:text-slate-500 print:hidden">Loading your warranties...</div>
+        <div className="print:hidden">
+          <CardGridSkeleton count={6} variant="warranty" label="Loading your warranties" />
+        </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 space-y-3 print:hidden">
           <ShieldCheck className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />

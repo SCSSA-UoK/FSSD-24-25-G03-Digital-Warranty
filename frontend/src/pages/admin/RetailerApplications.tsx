@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../api';
 import { Retailer, ApprovalStatus } from '../../types';
 import { CheckCircle, XCircle, AlertTriangle, ShieldCheck, RefreshCw, Store } from 'lucide-react';
+import { TableSkeleton } from '../../components/Skeleton';
 
 export const RetailerApplications: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -118,7 +119,7 @@ export const RetailerApplications: React.FC = () => {
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400">Loading retailer registrations...</div>
+          <TableSkeleton rows={6} columns={5} label="Loading retailer registrations" />
         ) : retailers.length === 0 ? (
           <div className="p-12 text-center text-slate-500 dark:text-slate-400">
             <Store className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { productApi, billingApi } from '../../api';
 import { Product, Bill, WarrantyUnit, PaymentMethod, CreateBillRequest } from '../../types';
+import { CardGridSkeleton } from '../../components/Skeleton';
 import { 
   CreditCard, 
   Search, 
@@ -514,7 +515,7 @@ export const PosBilling: React.FC = () => {
 
             {/* Product Grid */}
             {loadingProducts ? (
-              <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">Loading catalog products...</div>
+              <CardGridSkeleton count={6} variant="pos" label="Loading catalog products" />
             ) : filteredProducts.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
                 No matching products found. Try a different search or click "+ Custom Item".

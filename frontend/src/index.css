@@ -325,13 +325,59 @@ html.dark .dark\:border-slate-800 {
   animation-delay: 240ms;
 }
 
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: #E7D8B9;
+  background-image: linear-gradient(
+    90deg,
+    #E7D8B9 0%,
+    #F7EFE0 48%,
+    #E7D8B9 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+html.dark .skeleton-shimmer {
+  background-color: #1A2B50;
+  background-image: linear-gradient(
+    90deg,
+    #1A2B50 0%,
+    #294175 48%,
+    #1A2B50 100%
+  );
+  background-size: 200% 100%;
+}
+
+.skeleton-shimmer-on-navy {
+  background-color: rgba(255, 255, 255, 0.1);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.2) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-float-slow,
   .animate-float-reverse,
-  .animate-reveal {
+  .animate-reveal,
+  .skeleton-shimmer,
+  .skeleton-shimmer-on-navy {
     animation: none !important;
     transform: none !important;
   }
