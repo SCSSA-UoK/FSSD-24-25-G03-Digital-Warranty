@@ -159,7 +159,7 @@ export const BillList: React.FC = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div className="font-extrabold text-slate-900 dark:text-slate-100">
-                          ${bill.grandTotal.toFixed(2)}
+                          Rs {bill.grandTotal.toFixed(2)}
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">{bill.paymentMethod}</div>
                       </td>

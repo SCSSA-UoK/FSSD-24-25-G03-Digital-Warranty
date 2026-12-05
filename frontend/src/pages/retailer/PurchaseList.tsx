@@ -619,7 +619,7 @@ export const PurchaseList: React.FC = () => {
                   <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
                     <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Price &amp; quantity</div>
                     <div className="font-display text-sm font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1 tabular-nums">
-                      {detailPurchase.unitPrice != null ? `$${detailPurchase.unitPrice.toFixed(2)}` : '—'}
+                      {detailPurchase.unitPrice != null ? `Rs ${detailPurchase.unitPrice.toFixed(2)}` : '—'}
                       {detailPurchase.quantity ? (
                         <span className="text-xs font-medium text-[#556585] dark:text-[#98A7C4] ml-1.5">
                           × {detailPurchase.quantity}

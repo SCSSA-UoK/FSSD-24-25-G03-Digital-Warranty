@@ -1,6 +1,7 @@
 package com.warrantrack.dto.billing;
 
 import com.warrantrack.model.enums.PaymentMethod;
+import com.warrantrack.validation.SriLankaPhone;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 
@@ -11,6 +12,7 @@ public class BillRequest {
 
     private String customerName;
     private String customerEmail;
+    @SriLankaPhone
     private String customerPhone;
 
     @NotEmpty(message = "Bill must contain at least one item")

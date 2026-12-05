@@ -1,8 +1,8 @@
 package com.warrantrack.dto.auth;
 
+import com.warrantrack.validation.SriLankaPhone;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 public class RegisterRetailerRequest {
     @NotBlank(message = "Representative name is required")
@@ -27,7 +27,7 @@ public class RegisterRetailerRequest {
     private String contactEmail;
 
     @NotBlank(message = "Business contact phone is required")
-    @Pattern(regexp = "^[0-9+()\\-\\s]{7,20}$", message = "Phone number format is invalid")
+    @SriLankaPhone
     private String contactPhone;
 
     @NotBlank(message = "Business address is required")

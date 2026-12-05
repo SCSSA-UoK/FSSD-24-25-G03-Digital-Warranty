@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Store, Building2, AlertCircle, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
+import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
+import { SriLankaPhoneInput } from '../../components/SriLankaPhoneInput';
 import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const RegisterRetailer: React.FC = () => {
@@ -87,13 +89,10 @@ export const RegisterRetailer: React.FC = () => {
         return '';
       }
       case 'contactPhone': {
-        const trimmed = value.trim();
-        if (!trimmed) return 'Public contact phone is required.';
-        const digits = trimmed.replace(/\D/g, '');
-        if (!/^[0-9+()\-.\s]+$/.test(trimmed) || digits.length < 7 || digits.length > 15) {
-          return 'Please enter a valid phone number (7 to 15 digits).';
-        }
-        return '';
+        return validateSriLankaPhone(value, {
+          required: true,
+          requiredMessage: 'Public contact phone is required.',
+        });
       }
       case 'address': {
         const trimmed = value.trim();
@@ -125,7 +124,15 @@ export const RegisterRetailer: React.FC = () => {
 
   const handleBlur = (field: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    const err = validateField(field, (formData as any)[field] || '', formData);
+    let val = (formData as any)[field] || '';
+    if (field === 'contactPhone') {
+      const formatted = formatSriLankaPhone(val);
+      if (formatted !== val) {
+        val = formatted;
+        setFormData((prev) => ({ ...prev, contactPhone: formatted }));
+      }
+    }
+    const err = validateField(field, val, formData);
     setErrors((prev) => ({ ...prev, [field]: err }));
   };
 
@@ -174,7 +181,7 @@ export const RegisterRetailer: React.FC = () => {
         businessName: payload.businessName.trim(),
         registrationNumber: payload.registrationNumber.trim(),
         contactEmail: payload.contactEmail.trim(),
-        contactPhone: payload.contactPhone.trim(),
+        contactPhone: formatSriLankaPhone(payload.contactPhone),
         address: payload.address.trim(),
         description: payload.description.trim() || undefined,
       });
@@ -452,19 +459,22 @@ export const RegisterRetailer: React.FC = () => {
               <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
                 Public Contact Phone
               </label>
-              <input
-                type="tel"
+              <SriLankaPhoneInput
                 name="contactPhone"
                 disabled={loading || Boolean(success)}
                 value={formData.contactPhone}
-                onChange={handleChange}
+                onChange={(nextPhone) => {
+                  const updated = { ...formData, contactPhone: nextPhone };
+                  setFormData(updated);
+                  if (touched.contactPhone) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      contactPhone: validateField('contactPhone', nextPhone, updated),
+                    }));
+                  }
+                }}
                 onBlur={() => handleBlur('contactPhone')}
-                className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
-                  touched.contactPhone && errors.contactPhone
-                    ? 'border-rose-500 dark:border-rose-500'
-                    : 'border-[#D6C39E] dark:border-[#283E6B]'
-                }`}
-                placeholder="+1 555-8888"
+                hasError={Boolean(touched.contactPhone && errors.contactPhone)}
               />
               {touched.contactPhone && errors.contactPhone && (
                 <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">

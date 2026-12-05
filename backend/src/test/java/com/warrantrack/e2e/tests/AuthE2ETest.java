@@ -65,7 +65,7 @@ public class AuthE2ETest extends BaseE2ETest {
         registerPage.fillForm(
                 "Jane Doe",
                 "janedoe" + System.currentTimeMillis() + "@example.com",
-                "+12345678901",
+                "0771234567",
                 "Secret@123",
                 "Secret@123"
         );
@@ -90,7 +90,7 @@ public class AuthE2ETest extends BaseE2ETest {
                 "marcus" + ts + "@apex.com",
                 "ApexSecret@123",
                 "ApexSecret@123",
-                "+19876543210",
+                "0112345678",
                 "100 Commerce Way, Tech Park"
         );
         retailerPage.clickSubmit();

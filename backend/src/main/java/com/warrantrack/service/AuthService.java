@@ -19,6 +19,7 @@ import com.warrantrack.repository.UserRepository;
 import com.warrantrack.security.JwtTokenProvider;
 import com.warrantrack.util.EmailNormalizer;
 import com.warrantrack.util.OtpUtil;
+import com.warrantrack.validation.SriLankaPhoneValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -81,7 +82,7 @@ public class AuthService {
                 .name(request.getName().trim())
                 .email(request.getEmail().trim())
                 .emailNormalized(normalizedEmail)
-                .phone(request.getPhone().trim())
+                .phone(SriLankaPhoneValidator.formatToInternational(request.getPhone()))
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(Role.CUSTOMER)
                 .emailVerified(false)
@@ -115,11 +116,13 @@ public class AuthService {
             throw new DuplicateResourceException("An account with this email address already exists.");
         }
 
+        String formattedContactPhone = SriLankaPhoneValidator.formatToInternational(request.getContactPhone());
+
         User user = User.builder()
                 .name(request.getName().trim())
                 .email(request.getEmail().trim())
                 .emailNormalized(normalizedEmail)
-                .phone(request.getContactPhone().trim())
+                .phone(formattedContactPhone)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(Role.RETAILER)
                 .emailVerified(true) // Retailers verified via manual admin review
@@ -135,7 +138,7 @@ public class AuthService {
                 .businessName(request.getBusinessName().trim())
                 .registrationNumber(request.getRegistrationNumber().trim())
                 .contactEmail(request.getContactEmail().trim())
-                .contactPhone(request.getContactPhone().trim())
+                .contactPhone(formattedContactPhone)
                 .address(request.getAddress().trim())
                 .description(request.getDescription())
                 .approvalStatus(ApprovalStatus.PENDING)
@@ -471,7 +474,7 @@ public class AuthService {
             user.setName(request.getName().trim());
         }
         if (request.getPhone() != null) {
-            user.setPhone(request.getPhone().trim());
+            user.setPhone(SriLankaPhoneValidator.formatToInternational(request.getPhone()));
         }
         user.setUpdatedAt(Instant.now());
         userRepository.save(user);

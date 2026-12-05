@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldCheck, UserPlus, AlertCircle, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
+import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
+import { SriLankaPhoneInput } from '../../components/SriLankaPhoneInput';
 import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const RegisterCustomer: React.FC = () => {
@@ -46,13 +48,7 @@ export const RegisterCustomer: React.FC = () => {
         return '';
       }
       case 'phone': {
-        const trimmed = value.trim();
-        if (!trimmed) return 'Phone number is required.';
-        const digits = trimmed.replace(/\D/g, '');
-        if (!/^[0-9+()\-.\s]+$/.test(trimmed) || digits.length < 7 || digits.length > 15) {
-          return 'Please enter a valid phone number (7 to 15 digits).';
-        }
-        return '';
+        return validateSriLankaPhone(value, { required: true, requiredMessage: 'Phone number is required.' });
       }
       case 'password': {
         if (!value) return 'Password is required.';
@@ -78,7 +74,11 @@ export const RegisterCustomer: React.FC = () => {
     let val = '';
     if (field === 'name') val = name;
     if (field === 'email') val = email;
-    if (field === 'phone') val = phone;
+    if (field === 'phone') {
+      const formatted = formatSriLankaPhone(phone);
+      if (formatted !== phone) setPhone(formatted);
+      val = formatted;
+    }
     if (field === 'password') val = password;
     if (field === 'confirmPassword') val = confirmPassword;
     const err = validateField(field, val, { password });
@@ -140,7 +140,7 @@ export const RegisterCustomer: React.FC = () => {
       await registerCustomer({
         name: name.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+        phone: formatSriLankaPhone(phone),
         password,
       });
       setSuccess('Registration completed successfully! Redirecting to email verification...');
@@ -257,23 +257,17 @@ export const RegisterCustomer: React.FC = () => {
             <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
               Phone Number
             </label>
-            <input
-              type="tel"
+            <SriLankaPhoneInput
               disabled={loading || Boolean(success)}
               value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
+              onChange={(nextPhone) => {
+                setPhone(nextPhone);
                 if (touched.phone) {
-                  setErrors((prev) => ({ ...prev, phone: validateField('phone', e.target.value) }));
+                  setErrors((prev) => ({ ...prev, phone: validateField('phone', nextPhone) }));
                 }
               }}
               onBlur={() => handleBlur('phone')}
-              className={`w-full px-4 py-2.5 rounded-xl border text-sm transition ${
-                touched.phone && errors.phone
-                  ? 'border-rose-500 dark:border-rose-500'
-                  : 'border-[#D6C39E] dark:border-[#283E6B]'
-              }`}
-              placeholder="+1 555-0123"
+              hasError={Boolean(touched.phone && errors.phone)}
             />
             {touched.phone && errors.phone && (
               <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium animate-in fade-in">

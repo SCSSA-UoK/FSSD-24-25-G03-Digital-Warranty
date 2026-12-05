@@ -21,6 +21,7 @@ import {
 import { Link } from 'react-router-dom';
 import { CustomerLookupInput } from '../../components/CustomerLookupInput';
 import { InvoiceReceipt } from '../../components/InvoiceReceipt';
+import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
 
 interface CartLineItem {
   id: string; // local key
@@ -301,6 +302,12 @@ export const PosBilling: React.FC = () => {
       return;
     }
 
+    const phoneErr = validateSriLankaPhone(customerPhone);
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
+
     // Verify no cart item is out of stock or exceeds available inventory
     for (const item of cart) {
       if (item.productId) {
@@ -355,7 +362,7 @@ export const PosBilling: React.FC = () => {
     const payload: CreateBillRequest = {
       customerName: customerName.trim() || 'Walk-in Customer',
       customerEmail: customerEmail.trim() || undefined,
-      customerPhone: customerPhone.trim() || undefined,
+      customerPhone: customerPhone.trim() ? formatSriLankaPhone(customerPhone) : undefined,
       discountAmount: Number(discountAmount) || 0,
       taxAmount: Number(taxAmount) || 0,
       receivedAmount: effectiveReceived,
@@ -563,7 +570,7 @@ export const PosBilling: React.FC = () => {
                       <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
                         <div>
                           <span className={`text-sm font-extrabold block ${isOutOfStock ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-900 dark:text-slate-100'}`}>
-                            ${(p.price || 0).toFixed(2)}
+                            Rs {(p.price || 0).toFixed(2)}
                           </span>
                           <span className={`text-[10px] font-semibold ${
                             (p.stockQuantity ?? 0) > 5 ? 'text-emerald-600 dark:text-emerald-400' : (p.stockQuantity ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400 font-bold'
@@ -700,7 +707,7 @@ export const PosBilling: React.FC = () => {
 
                           {/* Editable Unit Price */}
                           <div className="flex items-center gap-1">
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">@ $</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">@ Rs</span>
                             <input
                               type="number"
                               min="0"
@@ -713,7 +720,7 @@ export const PosBilling: React.FC = () => {
 
                           {/* Line total */}
                           <span className="font-extrabold text-slate-900 dark:text-slate-100">
-                            ${(item.unitPrice * item.quantity).toFixed(2)}
+                            Rs {(item.unitPrice * item.quantity).toFixed(2)}
                           </span>
                         </div>
 
@@ -814,10 +821,10 @@ export const PosBilling: React.FC = () => {
             <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl space-y-2 text-xs border border-slate-200 dark:border-slate-700">
               <div className="flex justify-between text-slate-600 dark:text-slate-300">
                 <span>Subtotal</span>
-                <span className="font-semibold text-slate-900 dark:text-slate-100">${subtotal.toFixed(2)}</span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">Rs {subtotal.toFixed(2)}</span>
               </div>
               <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                <span>Discount ($)</span>
+                <span>Discount (Rs)</span>
                 <input
                   type="number"
                   min="0"
@@ -828,7 +835,7 @@ export const PosBilling: React.FC = () => {
                 />
               </div>
               <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-                <span>Tax / VAT ($)</span>
+                <span>Tax / VAT (Rs)</span>
                 <input
                   type="number"
                   min="0"
@@ -840,7 +847,7 @@ export const PosBilling: React.FC = () => {
               </div>
               <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-slate-900 dark:text-slate-100">
                 <span>Grand Total</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-black">${grandTotal.toFixed(2)}</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-black">Rs {grandTotal.toFixed(2)}</span>
               </div>
 
               {/* Received Amount & Balance / Change Return */}
@@ -848,7 +855,7 @@ export const PosBilling: React.FC = () => {
                 <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                   <span className="font-semibold flex items-center gap-1">
                     <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    Received Amount ($)
+                    Received Amount (Rs)
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -895,7 +902,7 @@ export const PosBilling: React.FC = () => {
                               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                           }`}
                         >
-                          ${preset}
+                          Rs {preset}
                         </button>
                       ))}
                   </div>
@@ -915,7 +922,7 @@ export const PosBilling: React.FC = () => {
                         : 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60'
                     }`}
                   >
-                    ${hasReceivedInput ? Math.abs(changeBalance).toFixed(2) : '0.00'}
+                    Rs {hasReceivedInput ? Math.abs(changeBalance).toFixed(2) : '0.00'}
                   </span>
                 </div>
               </div>
@@ -980,7 +987,7 @@ export const PosBilling: React.FC = () => {
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <CreditCard className="w-5 h-5" />
-              {submitting ? 'Generating Bill...' : `Complete Sale & Print ($${grandTotal.toFixed(2)})`}
+              {submitting ? 'Generating Bill...' : `Complete Sale & Print (Rs ${grandTotal.toFixed(2)})`}
             </button>
           </div>
         </div>
@@ -1011,7 +1018,7 @@ export const PosBilling: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Unit Price ($)</label>
+                <label className="block font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">Unit Price (Rs)</label>
                 <input
                   type="number"
                   step="0.01"

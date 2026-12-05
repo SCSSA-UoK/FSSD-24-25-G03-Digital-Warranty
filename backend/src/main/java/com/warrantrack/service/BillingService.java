@@ -22,6 +22,7 @@ import com.warrantrack.repository.UserRepository;
 import com.warrantrack.repository.WarrantyRepository;
 import com.warrantrack.util.DateCalculator;
 import com.warrantrack.util.EmailNormalizer;
+import com.warrantrack.validation.SriLankaPhoneValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -380,7 +381,9 @@ public class BillingService {
                 .retailerAddress(retailer.getAddress())
                 .customerName(request.getCustomerName() != null ? request.getCustomerName().trim() : "Walk-in Customer")
                 .customerEmail(customerEmail)
-                .customerPhone(request.getCustomerPhone() != null ? request.getCustomerPhone().trim() : null)
+                .customerPhone(request.getCustomerPhone() != null && !request.getCustomerPhone().isBlank()
+                        ? SriLankaPhoneValidator.formatToInternational(request.getCustomerPhone())
+                        : null)
                 .items(billItems)
                 .subtotal(subtotal)
                 .discountAmount(discount)
