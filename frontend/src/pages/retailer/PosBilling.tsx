@@ -51,8 +51,8 @@ export const PosBilling: React.FC = () => {
 
   // Cart
   const [cart, setCart] = useState<CartLineItem[]>([]);
-  const [discountAmount, setDiscountAmount] = useState<number>(0);
-  const [taxAmount, setTaxAmount] = useState<number>(0);
+  const [discountAmount, setDiscountAmount] = useState<string>('');
+  const [taxAmount, setTaxAmount] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
   const [receivedAmount, setReceivedAmount] = useState<string>('');
   const [paymentNotes, setPaymentNotes] = useState('');
@@ -231,8 +231,8 @@ export const PosBilling: React.FC = () => {
 
   const clearCart = () => {
     setCart([]);
-    setDiscountAmount(0);
-    setTaxAmount(0);
+    setDiscountAmount('');
+    setTaxAmount('');
     setReceivedAmount('');
     setPaymentMethod('CASH');
     setCustomerName('');
@@ -244,13 +244,40 @@ export const PosBilling: React.FC = () => {
   };
 
   // Calculations
+  const discountAmountNum = Math.max(0, parseFloat(discountAmount) || 0);
+  const taxAmountNum = Math.max(0, parseFloat(taxAmount) || 0);
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  const grandTotal = Math.max(0, subtotal - (discountAmount || 0) + (taxAmount || 0));
+  const grandTotal = Math.max(0, subtotal - discountAmountNum + taxAmountNum);
 
-  const receivedAmountNum = parseFloat(receivedAmount) || 0;
+  const receivedAmountNum = Math.max(0, parseFloat(receivedAmount) || 0);
   const hasReceivedInput = receivedAmount.trim() !== '';
   const effectiveReceived = hasReceivedInput ? receivedAmountNum : grandTotal;
   const changeBalance = Math.round((effectiveReceived - grandTotal) * 100) / 100;
+
+  const amountInputClassName =
+    'w-24 px-2 py-0.5 border border-slate-300 dark:border-slate-600 rounded text-right font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
+
+  const blockNegativeNumberKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (['-', '+', 'e', 'E'].includes(e.key)) {
+      e.preventDefault();
+    }
+  };
+
+  const handleNonNegativeAmountChange =
+    (setter: React.Dispatch<React.SetStateAction<string>>) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = e.target.value;
+      if (val === '') {
+        if (!e.target.validity?.badInput) {
+          setter('');
+        }
+        return;
+      }
+      if (val.includes('-')) return;
+      const num = parseFloat(val);
+      if (!Number.isNaN(num) && num < 0) return;
+      setter(val);
+    };
 
   const hasStockViolations = cart.some((item) => {
     if (!item.productId) return false;
@@ -363,8 +390,8 @@ export const PosBilling: React.FC = () => {
       customerName: customerName.trim() || 'Walk-in Customer',
       customerEmail: customerEmail.trim() || undefined,
       customerPhone: customerPhone.trim() ? formatSriLankaPhone(customerPhone) : undefined,
-      discountAmount: Number(discountAmount) || 0,
-      taxAmount: Number(taxAmount) || 0,
+      discountAmount: discountAmountNum,
+      taxAmount: taxAmountNum,
       receivedAmount: effectiveReceived,
       changeAmount: Math.max(0, changeBalance),
       paymentMethod,
@@ -830,8 +857,9 @@ export const PosBilling: React.FC = () => {
                   min="0"
                   step="0.01"
                   value={discountAmount}
-                  onChange={(e) => setDiscountAmount(parseFloat(e.target.value) || 0)}
-                  className="w-20 px-2 py-0.5 border border-slate-300 dark:border-slate-600 rounded text-right bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                  onKeyDown={blockNegativeNumberKeys}
+                  onChange={handleNonNegativeAmountChange(setDiscountAmount)}
+                  className={amountInputClassName}
                 />
               </div>
               <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
@@ -841,8 +869,9 @@ export const PosBilling: React.FC = () => {
                   min="0"
                   step="0.01"
                   value={taxAmount}
-                  onChange={(e) => setTaxAmount(parseFloat(e.target.value) || 0)}
-                  className="w-20 px-2 py-0.5 border border-slate-300 dark:border-slate-600 rounded text-right bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                  onKeyDown={blockNegativeNumberKeys}
+                  onChange={handleNonNegativeAmountChange(setTaxAmount)}
+                  className={amountInputClassName}
                 />
               </div>
               <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-slate-900 dark:text-slate-100">
@@ -870,10 +899,10 @@ export const PosBilling: React.FC = () => {
                       type="number"
                       min="0"
                       step="0.01"
-                      placeholder={grandTotal > 0 ? grandTotal.toFixed(2) : '0.00'}
                       value={receivedAmount}
-                      onChange={(e) => setReceivedAmount(e.target.value)}
-                      className="w-24 px-2 py-0.5 border border-slate-300 dark:border-slate-600 rounded text-right font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      onKeyDown={blockNegativeNumberKeys}
+                      onChange={handleNonNegativeAmountChange(setReceivedAmount)}
+                      className={amountInputClassName}
                     />
                   </div>
                 </div>
