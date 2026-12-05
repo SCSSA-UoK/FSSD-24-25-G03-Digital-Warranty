@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
 import { useAuth } from '../../context/AuthContext';
+import { ListCardsSkeleton } from '../../components/Skeleton';
 import {
   Bell,
   CheckCircle2,
@@ -167,9 +168,7 @@ export const NotificationsPage: React.FC = () => {
       {/* Notifications List */}
       <div className="space-y-3">
         {isLoading ? (
-          <div className="bg-white dark:bg-slate-900 p-12 rounded-xl border border-slate-200 dark:border-slate-800 text-center text-slate-400 dark:text-slate-500 text-sm">
-            Loading notifications...
-          </div>
+          <ListCardsSkeleton count={5} variant="notification" label="Loading notifications" />
         ) : filteredNotifications.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 p-12 rounded-xl border border-slate-200 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400 space-y-2">
             <Inbox className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-2" />

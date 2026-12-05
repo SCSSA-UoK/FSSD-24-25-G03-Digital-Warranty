@@ -6,6 +6,7 @@ import { Retailer, RetailerAnalytics } from '../../types';
 import { ThemeSettingsCard } from '../../components/ThemeToggle';
 import { ProfileAvatarUploader } from '../../components/ProfileAvatarUploader';
 import { PasswordSecurityCard } from '../../components/PasswordSecurityCard';
+import { ProfilePageSkeleton } from '../../components/Skeleton';
 import {
   Building2,
   Mail,
@@ -211,11 +212,7 @@ export const RetailerProfile: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#142344] dark:border-[#FFB020] border-t-transparent" />
-      </div>
-    );
+    return <ProfilePageSkeleton />;
   }
 
   if (!retailer) {

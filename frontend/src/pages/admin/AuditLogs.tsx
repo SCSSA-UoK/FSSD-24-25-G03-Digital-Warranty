@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { adminApi, extractErrorMessage } from '../../api';
 import { AuditLog } from '../../types';
+import { TableSkeleton } from '../../components/Skeleton';
 import {
   History,
   Search,
@@ -373,10 +374,7 @@ export const AuditLogs: React.FC = () => {
       {/* Audit Logs Table / Feed */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center space-y-3">
-            <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-slate-500 dark:text-slate-400">Retrieving security audit records...</p>
-          </div>
+          <TableSkeleton rows={8} columns={5} label="Retrieving security audit records" />
         ) : logs.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <History className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />

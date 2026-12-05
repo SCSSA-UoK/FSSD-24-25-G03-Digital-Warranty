@@ -14,6 +14,7 @@ import {
   XCircle 
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DashboardSkeleton } from '../../components/Skeleton';
 
 export const AdminDashboard: React.FC = () => {
   const [stats, setStats] = useState<PlatformAnalytics | null>(null);
@@ -38,11 +39,7 @@ export const AdminDashboard: React.FC = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
-      </div>
-    );
+    return <DashboardSkeleton kpiCount={4} />;
   }
 
   const statCards = [

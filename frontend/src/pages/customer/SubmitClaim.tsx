@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { warrantyApi, claimApi } from '../../api';
 import { Warranty } from '../../types';
+import { Skeleton } from '../../components/Skeleton';
 import {
   Send,
   AlertCircle,
@@ -226,7 +227,10 @@ export const SubmitClaim: React.FC = () => {
             Select Active Warranty <span className="text-rose-500">*</span>
           </label>
           {loading ? (
-            <div className="text-xs text-slate-400 dark:text-slate-500">Loading warranties...</div>
+            <div role="status" aria-busy="true" aria-label="Loading warranties" className="space-y-2">
+              <Skeleton className="w-full h-11 rounded-lg" />
+              <span className="sr-only">Loading warranties...</span>
+            </div>
           ) : warranties.length === 0 ? (
             <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg text-xs text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
               No digital warranties found. Please claim a purchase first.

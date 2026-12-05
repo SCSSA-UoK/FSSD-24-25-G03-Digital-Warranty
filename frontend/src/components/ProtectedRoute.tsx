@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Role } from '../types';
+import { AppShellSkeleton } from './Skeleton';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -13,11 +14,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
   const location = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F3E5C6] dark:bg-[#080F1E]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (!token || !user) {

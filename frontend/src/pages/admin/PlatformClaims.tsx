@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api';
 import { Claim, ClaimStatus } from '../../types';
 import { FileText, Download } from 'lucide-react';
+import { TableSkeleton } from '../../components/Skeleton';
 
 export const PlatformClaims: React.FC = () => {
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -132,7 +133,7 @@ export const PlatformClaims: React.FC = () => {
 
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400">Loading claims...</div>
+          <TableSkeleton rows={6} columns={5} label="Loading platform claims" />
         ) : claims.length === 0 ? (
           <div className="p-12 text-center text-slate-500 dark:text-slate-400">
             <FileText className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />

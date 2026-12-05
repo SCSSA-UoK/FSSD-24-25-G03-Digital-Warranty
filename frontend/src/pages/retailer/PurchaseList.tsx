@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { purchaseApi } from '../../api';
 import { Purchase } from '../../types';
+import { TableSkeleton } from '../../components/Skeleton';
 import { 
   ShoppingCart, 
   QrCode, 
@@ -339,10 +340,7 @@ export const PurchaseList: React.FC = () => {
       {/* Main Purchases & Warranties Data Table */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="py-20 text-center">
-            <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading purchases & issued warranties...</p>
-          </div>
+          <TableSkeleton rows={6} columns={6} label="Loading purchases and warranties" />
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center text-slate-500 dark:text-slate-400 space-y-3">
             <ShoppingCart className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" />

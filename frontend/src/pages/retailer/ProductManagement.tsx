@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { productApi } from '../../api';
 import { Product, WarrantyUnit } from '../../types';
 import { Package, Plus, Edit2, Ban, Search, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
+import { TableSkeleton } from '../../components/Skeleton';
 
 const PRODUCT_CATEGORIES = [
   'Televisions',
@@ -313,7 +314,7 @@ export const ProductManagement: React.FC = () => {
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400">Loading catalog...</div>
+          <TableSkeleton rows={6} columns={7} label="Loading product catalog" />
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center text-slate-500 dark:text-slate-400">
             <Package className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />

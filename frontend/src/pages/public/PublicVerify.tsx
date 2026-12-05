@@ -5,6 +5,7 @@ import { PublicWarranty } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldAlert, CheckCircle2, Clock, Calendar, Store, Package, X, ShieldCheck } from 'lucide-react';
 import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
+import { PublicVerifySkeleton } from '../../components/Skeleton';
 
 export const PublicVerify: React.FC = () => {
   const { qrToken } = useParams<{ qrToken: string }>();
@@ -55,14 +56,7 @@ export const PublicVerify: React.FC = () => {
   }, [qrToken]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots gap-3">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#142344] dark:border-[#FFB020]"></div>
-        <p className="text-xs text-[#36486B] dark:text-[#B8C4DC] font-semibold">
-          Validating warranty verification token...
-        </p>
-      </div>
-    );
+    return <PublicVerifySkeleton />;
   }
 
   if (error || !warranty) {

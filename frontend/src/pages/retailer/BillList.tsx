@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { billingApi } from '../../api';
 import { Bill } from '../../types';
+import { TableSkeleton } from '../../components/Skeleton';
 import { 
   Receipt, 
   Search, 
@@ -93,7 +94,7 @@ export const BillList: React.FC = () => {
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400">Loading invoices...</div>
+          <TableSkeleton rows={6} columns={6} label="Loading invoices" />
         ) : filteredBills.length === 0 ? (
           <div className="p-12 text-center text-slate-500 dark:text-slate-400 space-y-2">
             <Receipt className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" />
