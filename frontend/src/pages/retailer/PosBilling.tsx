@@ -61,10 +61,6 @@ export const PosBilling: React.FC = () => {
   const [customItem, setCustomItem] = useState({
     name: '',
     price: 0,
-    hasWarranty: false,
-    duration: 12,
-    unit: 'MONTHS' as WarrantyUnit,
-    terms: 'Standard retail warranty.',
   });
 
   // Submission & Receipt
@@ -148,20 +144,16 @@ export const PosBilling: React.FC = () => {
       serialNumbers: [''],
       quantity: 1,
       unitPrice: customItem.price || 0,
-      hasWarranty: customItem.hasWarranty,
-      warrantyDuration: customItem.duration,
-      warrantyUnit: customItem.unit,
-      warrantyTerms: customItem.terms,
+      hasWarranty: false,
+      warrantyDuration: 0,
+      warrantyUnit: 'MONTHS',
+      warrantyTerms: '',
     };
     setCart([...cart, newLine]);
     setShowCustomModal(false);
     setCustomItem({
       name: '',
       price: 0,
-      hasWarranty: false,
-      duration: 12,
-      unit: 'MONTHS',
-      terms: 'Standard retail warranty.',
     });
   };
 
@@ -226,7 +218,9 @@ export const PosBilling: React.FC = () => {
 
   const toggleWarranty = (id: string) => {
     setCart((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, hasWarranty: !item.hasWarranty } : item))
+      prev.map((item) =>
+        item.id === id && item.productId ? { ...item, hasWarranty: !item.hasWarranty } : item
+      )
     );
   };
 
@@ -726,17 +720,23 @@ export const PosBilling: React.FC = () => {
                         {/* Line Item Warranty Toggle & Per-Unit Manual Serial Number Inputs */}
                         <div className="space-y-2 pt-1.5 border-t border-slate-200/50 dark:border-slate-700/60 text-[11px]">
                           <div className="flex items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => toggleWarranty(item.id)}
-                              className={`font-semibold px-2 py-0.5 rounded transition shrink-0 cursor-pointer ${
-                                item.hasWarranty
-                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/60'
-                                  : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600'
-                              }`}
-                            >
-                              {item.hasWarranty ? '✓ Has Warranty' : '✕ No Warranty'}
-                            </button>
+                            {item.productId ? (
+                              <button
+                                type="button"
+                                onClick={() => toggleWarranty(item.id)}
+                                className={`font-semibold px-2 py-0.5 rounded transition shrink-0 cursor-pointer ${
+                                  item.hasWarranty
+                                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/60'
+                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600'
+                                }`}
+                              >
+                                {item.hasWarranty ? '✓ Has Warranty' : '✕ No Warranty'}
+                              </button>
+                            ) : (
+                              <span className="font-semibold px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 shrink-0">
+                                Custom Item (No Warranty)
+                              </span>
+                            )}
 
                             {(() => {
                               const filled = item.serialNumbers
@@ -1022,52 +1022,6 @@ export const PosBilling: React.FC = () => {
                   onChange={(e) => setCustomItem({ ...customItem, price: parseFloat(e.target.value) || 0 })}
                   className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-              </div>
-
-              {/* Warranty Toggle */}
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-slate-100 block">Has Warranty?</span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">Toggle on if this item provides warranty</span>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={customItem.hasWarranty}
-                      onChange={(e) => setCustomItem({ ...customItem, hasWarranty: e.target.checked })}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 dark:after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                  </label>
-                </div>
-
-                {customItem.hasWarranty && (
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Duration</label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={customItem.duration}
-                        onChange={(e) => setCustomItem({ ...customItem, duration: parseInt(e.target.value) || 1 })}
-                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Unit</label>
-                      <select
-                        value={customItem.unit}
-                        onChange={(e) => setCustomItem({ ...customItem, unit: e.target.value as WarrantyUnit })}
-                        className="w-full px-2 py-1 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                      >
-                        <option value="DAYS">Days</option>
-                        <option value="MONTHS">Months</option>
-                        <option value="YEARS">Years</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
