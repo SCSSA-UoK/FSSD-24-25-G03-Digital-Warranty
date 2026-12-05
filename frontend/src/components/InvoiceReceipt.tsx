@@ -328,15 +328,27 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
 
       {/* Footer & Barcode Simulation */}
       <div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-center space-y-2">
-        {/* Visual Barcode pattern */}
-        <div className="flex items-center justify-center gap-1 opacity-70 py-1">
-          {[4, 2, 6, 2, 8, 3, 5, 2, 7, 2, 4, 6, 3, 8, 2, 5, 3, 7, 2, 6, 4].map((width, i) => (
-            <div
-              key={i}
-              className="bg-slate-800 dark:bg-slate-300 h-6"
-              style={{ width: `${width}px` }}
-            />
-          ))}
+        {/* Visual Barcode pattern (SVG so it always renders in print/PDF without requiring background graphics) */}
+        <div className="flex items-center justify-center py-1">
+          <svg
+            viewBox="0 0 171 24"
+            className="h-6 w-[171px] text-slate-800 dark:text-slate-300 opacity-75 print:text-black print:opacity-100"
+            aria-hidden="true"
+          >
+            {[4, 2, 6, 2, 8, 3, 5, 2, 7, 2, 4, 6, 3, 8, 2, 5, 3, 7, 2, 6, 4].reduce<{
+              x: number;
+              bars: React.ReactNode[];
+            }>(
+              (acc, width, i) => {
+                acc.bars.push(
+                  <rect key={i} x={acc.x} y={0} width={width} height={24} fill="currentColor" />
+                );
+                acc.x += width + 4;
+                return acc;
+              },
+              { x: 0, bars: [] }
+            ).bars}
+          </svg>
         </div>
         <p className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400">
           *{bill.invoiceNumber}*

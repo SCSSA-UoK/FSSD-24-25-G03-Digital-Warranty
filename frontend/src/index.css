@@ -549,12 +549,71 @@ html.dark input[type="checkbox"], html.dark input[type="radio"] {
 }
 
 @media print {
+  html,
   body {
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background-color: #ffffff !important;
     color: #0f172a !important;
   }
+
   .receipt-container {
     background-color: #ffffff !important;
     color: #0f172a !important;
+  }
+
+  .receipt-container,
+  .receipt-container * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* When a receipt modal is open, collapse all unrelated page content so only the receipt prints */
+  body:has(.receipt-print-modal) *:not(.receipt-print-modal):not(.receipt-print-modal *):not(:has(.receipt-print-modal)) {
+    display: none !important;
+  }
+
+  body:has(.receipt-print-modal) *:has(.receipt-print-modal) {
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  .receipt-print-modal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+  }
+
+  .receipt-print-modal-card {
+    position: static !important;
+    max-height: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .receipt-print-scroll {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
   }
 }

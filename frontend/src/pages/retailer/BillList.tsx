@@ -185,8 +185,8 @@ export const BillList: React.FC = () => {
 
       {/* Reprint Receipt Modal */}
       {selectedBill && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 md:p-6 z-50 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] my-auto">
+        <div className="receipt-print-modal fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 md:p-6 z-50 overflow-y-auto">
+          <div className="receipt-print-modal-card bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 no-print shrink-0">
               <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">Invoice Details & Receipt</h3>
               <button onClick={() => setSelectedBill(null)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Close">
@@ -195,7 +195,7 @@ export const BillList: React.FC = () => {
             </div>
 
             {/* Scrollable Receipt Paper */}
-            <div className="flex-1 overflow-y-auto pr-1 py-1">
+            <div className="receipt-print-scroll flex-1 overflow-y-auto pr-1 py-1">
               <InvoiceReceipt bill={selectedBill} receiptId="printable-bill-receipt" />
             </div>
 
@@ -221,30 +221,6 @@ export const BillList: React.FC = () => {
         </div>
       )}
 
-      {/* Print CSS */}
-      <style>{`
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          #printable-bill-receipt, #printable-bill-receipt * {
-            visibility: visible;
-            color: #0f172a !important;
-          }
-          #printable-bill-receipt {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            border: none;
-            background: white !important;
-            box-shadow: none !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-        }
-      `}</style>
     </div>
   );
 };
