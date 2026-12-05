@@ -394,6 +394,7 @@ public class RetailerService {
                 .address(r.getAddress())
                 .description(r.getDescription())
                 .profilePictureUrl(r.getProfilePictureUrl())
+                .documents(r.getDocuments())
                 .approvalStatus(r.getApprovalStatus())
                 .approvedBy(r.getApprovedBy())
                 .approvedAt(r.getApprovedAt())

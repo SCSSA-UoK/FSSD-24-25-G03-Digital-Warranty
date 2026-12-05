@@ -1,7 +1,10 @@
 package com.warrantrack.dto.retailer;
 
+import com.warrantrack.model.Retailer;
 import com.warrantrack.model.enums.ApprovalStatus;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RetailerResponse {
     private String id;
@@ -13,6 +16,10 @@ public class RetailerResponse {
     private String address;
     private String description;
     private String profilePictureUrl;
+    private String ownerName;
+    private String ownerEmail;
+    private String ownerPhone;
+    private List<Retailer.RetailerDocument> documents = new ArrayList<>();
     private ApprovalStatus approvalStatus;
     private String approvedBy;
     private Instant approvedAt;
@@ -115,6 +122,38 @@ public class RetailerResponse {
         this.profilePictureUrl = profilePictureUrl;
     }
 
+    public String getOwnerName() {
+        return this.ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+    }
+
+    public String getOwnerEmail() {
+        return this.ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
+    }
+
+    public String getOwnerPhone() {
+        return this.ownerPhone;
+    }
+
+    public void setOwnerPhone(String ownerPhone) {
+        this.ownerPhone = ownerPhone;
+    }
+
+    public List<Retailer.RetailerDocument> getDocuments() {
+        return this.documents;
+    }
+
+    public void setDocuments(List<Retailer.RetailerDocument> documents) {
+        this.documents = documents != null ? documents : new ArrayList<>();
+    }
+
     public ApprovalStatus getApprovalStatus() {
         return this.approvalStatus;
     }
@@ -185,6 +224,10 @@ public class RetailerResponse {
         private String address;
         private String description;
         private String profilePictureUrl;
+        private String ownerName;
+        private String ownerEmail;
+        private String ownerPhone;
+        private List<Retailer.RetailerDocument> documents = new ArrayList<>();
         private ApprovalStatus approvalStatus;
         private String approvedBy;
         private Instant approvedAt;
@@ -240,6 +283,26 @@ public class RetailerResponse {
             return this;
         }
 
+        public Builder ownerName(String ownerName) {
+            this.ownerName = ownerName;
+            return this;
+        }
+
+        public Builder ownerEmail(String ownerEmail) {
+            this.ownerEmail = ownerEmail;
+            return this;
+        }
+
+        public Builder ownerPhone(String ownerPhone) {
+            this.ownerPhone = ownerPhone;
+            return this;
+        }
+
+        public Builder documents(List<Retailer.RetailerDocument> documents) {
+            this.documents = documents != null ? documents : new ArrayList<>();
+            return this;
+        }
+
         public Builder approvalStatus(ApprovalStatus approvalStatus) {
             this.approvalStatus = approvalStatus;
             return this;
@@ -278,6 +341,10 @@ public class RetailerResponse {
         public RetailerResponse build() {
             RetailerResponse resp = new RetailerResponse(this.id, this.userId, this.businessName, this.registrationNumber, this.contactEmail, this.contactPhone, this.address, this.description, this.approvalStatus, this.approvedBy, this.approvedAt, this.rejectionReason, this.suspensionReason, this.createdAt, this.updatedAt);
             resp.setProfilePictureUrl(this.profilePictureUrl);
+            resp.setOwnerName(this.ownerName);
+            resp.setOwnerEmail(this.ownerEmail);
+            resp.setOwnerPhone(this.ownerPhone);
+            resp.setDocuments(this.documents);
             return resp;
         }
     }

@@ -1,8 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { productApi } from '../../api';
 import { Product, WarrantyUnit } from '../../types';
-import { Package, Plus, Edit2, Ban, Search, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
+import {
+  Package,
+  Plus,
+  Edit2,
+  Ban,
+  Search,
+  CheckCircle2,
+  Info,
+  AlertTriangle,
+  X,
+  ArrowUpRight,
+  ShieldCheck,
+  Tag,
+  Layers,
+  Calendar,
+  Copy,
+  Check,
+  FileText,
+} from 'lucide-react';
 import { TableSkeleton } from '../../components/Skeleton';
+import { NavyBannerDecor } from '../../components/GeometricDecor';
 
 const PRODUCT_CATEGORIES = [
   'Televisions',
@@ -25,6 +44,8 @@ export const ProductManagement: React.FC = () => {
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  const [copiedModel, setCopiedModel] = useState(false);
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [statusConfirm, setStatusConfirm] = useState<{
     type: 'ACTIVATE' | 'DEACTIVATE';
@@ -141,7 +162,7 @@ export const ProductManagement: React.FC = () => {
 
   // Lock body scroll when any modal is open
   useEffect(() => {
-    if (showModal || statusConfirm || showDiscardConfirm) {
+    if (showModal || statusConfirm || showDiscardConfirm || detailProduct) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -149,7 +170,7 @@ export const ProductManagement: React.FC = () => {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [showModal, statusConfirm, showDiscardConfirm]);
+  }, [showModal, statusConfirm, showDiscardConfirm, detailProduct]);
 
   // Handle Escape key to close modals safely
   useEffect(() => {
@@ -161,12 +182,37 @@ export const ProductManagement: React.FC = () => {
           setShowDiscardConfirm(false);
         } else if (showModal) {
           handleCloseAttempt();
+        } else if (detailProduct) {
+          setDetailProduct(null);
         }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showModal, showDiscardConfirm, statusConfirm, actionLoading, formData, initialFormData]);
+  }, [showModal, showDiscardConfirm, statusConfirm, detailProduct, actionLoading, formData, initialFormData]);
+
+  const handleCopyModel = async (model: string) => {
+    try {
+      await navigator.clipboard.writeText(model);
+      setCopiedModel(true);
+      setTimeout(() => setCopiedModel(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
+  const formatDate = (iso?: string) => {
+    if (!iso) return '—';
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
+  };
 
   useEffect(() => {
     if (statusFeedback) {
@@ -201,6 +247,7 @@ export const ProductManagement: React.FC = () => {
         });
       }
       setShowModal(false);
+      setDetailProduct(null);
       fetchProducts();
     } catch (err: any) {
       setFormError(err.response?.data?.message || 'Error saving product. Please check your inputs.');
@@ -234,6 +281,7 @@ export const ProductManagement: React.FC = () => {
         });
       }
       setStatusConfirm(null);
+      setDetailProduct(null);
       await fetchProducts();
     } catch (err: any) {
       setStatusFeedback({
@@ -259,12 +307,17 @@ export const ProductManagement: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Product Catalog & Warranty Policies</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Configure your store's products, warranty periods, and legal terms</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+            Product Catalog &amp; Warranty Policies
+          </h1>
+          <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-0.5">
+            Configure your store's products, warranty periods, and legal terms
+          </p>
         </div>
         <button
+          type="button"
           onClick={openAddModal}
-          className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition flex items-center gap-2 text-sm shadow-xs self-start cursor-pointer"
+          className="px-5 py-2.5 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] font-bold rounded-full transition flex items-center gap-2 text-xs shadow-xs self-start cursor-pointer"
         >
           <Plus className="w-4 h-4" /> Add New Product
         </button>
@@ -272,13 +325,13 @@ export const ProductManagement: React.FC = () => {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400 dark:text-slate-500" />
+        <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#7E8AA4]" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search products by name, brand, model..."
-          className="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full pl-10 pr-4 py-2.5 border border-[#D6C39E] dark:border-[#2E467A] rounded-full text-sm"
         />
       </div>
 
@@ -286,7 +339,7 @@ export const ProductManagement: React.FC = () => {
       {statusFeedback && (
         <div
           role="alert"
-          className={`p-3.5 rounded-xl border flex items-center justify-between text-xs font-medium animate-in fade-in duration-200 ${
+          className={`p-3.5 rounded-2xl border flex items-center justify-between text-xs font-medium animate-in fade-in duration-200 ${
             statusFeedback.type === 'success'
               ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/60'
               : 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800/60'
@@ -303,7 +356,7 @@ export const ProductManagement: React.FC = () => {
           <button
             type="button"
             onClick={() => setStatusFeedback(null)}
-            className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-md transition text-slate-500 dark:text-slate-400 cursor-pointer"
+            className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition text-slate-500 dark:text-slate-400 cursor-pointer"
             aria-label="Dismiss notification"
           >
             <X className="w-3.5 h-3.5" />
@@ -311,160 +364,404 @@ export const ProductManagement: React.FC = () => {
         </div>
       )}
 
-      {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      {/* Essential-Details Product Table */}
+      <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs overflow-hidden">
         {loading ? (
-          <TableSkeleton rows={6} columns={7} label="Loading product catalog" />
+          <TableSkeleton rows={6} columns={5} label="Loading product catalog" />
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400">
-            <Package className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-            No products found in your catalog. Click "Add New Product" to begin.
+          <div className="p-12 text-center space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#556585] dark:text-[#FFB020] flex items-center justify-center mx-auto border border-[#DFCFAE] dark:border-[#2C4375]">
+              <Package className="w-6 h-6" />
+            </div>
+            <p className="font-display text-sm font-bold text-[#142344] dark:text-[#FAF3E3]">
+              No products found
+            </p>
+            <p className="text-xs text-[#556585] dark:text-[#98A7C4]">
+              Click "Add New Product" to begin building your catalog.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[650px] lg:min-w-full text-left border-collapse text-slate-600 dark:text-slate-300">
-              <thead className="bg-slate-50 dark:bg-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 select-none">
-                <tr className="bg-slate-50 dark:bg-slate-800">
-                  <th scope="col" className="px-5 py-3.5 w-[24%] bg-slate-50 dark:bg-slate-800">Product & Model</th>
-                  <th scope="col" className="px-5 py-3.5 w-[11%] bg-slate-50 dark:bg-slate-800 whitespace-nowrap">Category</th>
-                  <th scope="col" className="px-5 py-3.5 w-[9%] bg-slate-50 dark:bg-slate-800 whitespace-nowrap">Price</th>
-                  <th scope="col" className="px-5 py-3.5 w-[13%] bg-slate-50 dark:bg-slate-800 whitespace-nowrap">Inventory</th>
-                  <th scope="col" className="px-5 py-3.5 w-[30%] bg-slate-50 dark:bg-slate-800">Warranty Policy</th>
-                  <th scope="col" className="px-5 py-3.5 w-[8%] bg-slate-50 dark:bg-slate-800 whitespace-nowrap">Status</th>
-                  <th scope="col" className="px-5 py-3.5 w-[5%] bg-slate-50 dark:bg-slate-800 text-right whitespace-nowrap">Actions</th>
+            <table className="w-full min-w-[600px] lg:min-w-full text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
+              <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966] select-none">
+                <tr>
+                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Product</th>
+                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Price</th>
+                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Inventory</th>
+                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Status</th>
+                  <th scope="col" className="px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
+                  <th scope="col" className="w-12 pr-5 py-3.5" aria-label="Open product details" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-                {filtered.map((p) => (
-                  <tr
-                    key={p.id}
-                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors duration-150"
-                  >
-                    {/* Product & Model */}
-                    <td className="px-5 py-4 align-middle">
-                      <div className="font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug">
-                        {p.brand ? `${p.brand} ` : ''}{p.name}
-                      </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500 font-sans">Model:</span>
-                        <span className="font-medium text-slate-700 dark:text-slate-300">{p.model}</span>
-                      </div>
-                    </td>
+              <tbody className="divide-y divide-[#EADBC0] dark:divide-[#243966] text-xs">
+                {filtered.map((p) => {
+                  const isDetailOpen = detailProduct?.id === p.id;
+                  return (
+                    <tr
+                      key={p.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        setCopiedModel(false);
+                        setDetailProduct(p);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setCopiedModel(false);
+                          setDetailProduct(p);
+                        }
+                      }}
+                      aria-label={`View full details for ${p.brand ? `${p.brand} ` : ''}${p.name}`}
+                      className={`group cursor-pointer transition-colors focus:outline-none focus-visible:bg-[#F3E5C6] dark:focus-visible:bg-[#1B2D56] ${
+                        isDetailOpen
+                          ? 'bg-[#F3E5C6] dark:bg-[#1B2D56]'
+                          : 'hover:bg-[#F3E5C6]/65 dark:hover:bg-[#16274B]/55'
+                      }`}
+                    >
+                      {/* Product */}
+                      <td className="px-6 py-4 align-middle">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] border border-[#DFCFAE] dark:border-[#2C4375] flex items-center justify-center text-[#142344] dark:text-[#FFB020] shrink-0">
+                            <Package className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors leading-snug truncate">
+                              {p.brand ? `${p.brand} ` : ''}{p.name}
+                            </div>
+                            <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-0.5 truncate">
+                              {p.category}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-                    {/* Category */}
-                    <td className="px-5 py-4 align-middle whitespace-nowrap">
-                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                        {p.category}
-                      </span>
-                    </td>
-
-                    {/* Price */}
-                    <td className="px-5 py-4 align-middle whitespace-nowrap">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                        ${(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </td>
-
-                    {/* Inventory */}
-                    <td className="px-5 py-4 align-middle whitespace-nowrap">
-                      {(p.stockQuantity ?? 0) > 5 ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          {p.stockQuantity} in stock
+                      {/* Price */}
+                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                        <span className="font-display text-sm font-bold text-[#142344] dark:text-[#FAF3E3] tabular-nums">
+                          ${(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
-                      ) : (p.stockQuantity ?? 0) > 0 ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                          {p.stockQuantity} left (Low)
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                          Out of stock
-                        </span>
-                      )}
-                    </td>
+                      </td>
 
-                    {/* Warranty Policy */}
-                    <td className="px-5 py-4 align-middle">
-                      {p.hasWarranty !== false ? (
-                        <div className="space-y-1.5">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            {p.warrantyDuration} {p.warrantyUnit?.toLowerCase()}
+                      {/* Inventory */}
+                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                        {(p.stockQuantity ?? 0) > 5 ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            {p.stockQuantity} in stock
                           </span>
-                          {p.warrantyTerms && (
-                            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-words whitespace-normal">
-                              {p.warrantyTerms}
-                            </p>
+                        ) : (p.stockQuantity ?? 0) > 0 ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-[#FEF4DA] dark:bg-amber-950/60 text-[#8F5800] dark:text-[#FFB020] border border-[#FAD37A] dark:border-amber-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            {p.stockQuantity} left (Low)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-rose-100/90 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300/70 dark:border-rose-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            Out of stock
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Status */}
+                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                        {p.active ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                            Deactivated
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td
+                        className="px-6 py-4 align-middle text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(p)}
+                            className="w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-[#142344] text-[#142344] hover:text-[#FAF3E3] border border-[#D6C39E] dark:bg-[#1B2C52] dark:hover:bg-[#FFB020] dark:text-[#FAF3E3] dark:hover:text-[#0B152B] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                            title="Edit Product"
+                            aria-label="Edit product"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          {p.active ? (
+                            <button
+                              type="button"
+                              onClick={() => promptDeactivate(p)}
+                              className="w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-rose-600 text-[#142344] hover:text-white border border-[#D6C39E] hover:border-rose-600 dark:bg-[#1B2C52] dark:hover:bg-rose-600 dark:text-[#FAF3E3] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                              title="Deactivate Product"
+                              aria-label="Deactivate product"
+                            >
+                              <Ban className="w-3.5 h-3.5" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => promptActivate(p)}
+                              className="w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-emerald-600 text-[#142344] hover:text-white border border-[#D6C39E] hover:border-emerald-600 dark:bg-[#1B2C52] dark:hover:bg-emerald-600 dark:text-[#FAF3E3] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                              title="Reactivate Product"
+                              aria-label="Reactivate product"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            </button>
                           )}
                         </div>
-                      ) : (
-                        <div className="space-y-1.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0">
-                            No Warranty
-                          </span>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed break-words whitespace-normal">
-                            Bill & receipt only (no warranty issued)
-                          </p>
-                        </div>
-                      )}
-                    </td>
+                      </td>
 
-                    {/* Status */}
-                    <td className="px-5 py-4 align-middle whitespace-nowrap">
-                      {p.active ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                          Deactivated
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-5 py-4 align-middle text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => openEditModal(p)}
-                          className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200/90 hover:border-blue-300 dark:bg-slate-800 dark:hover:bg-blue-950/60 dark:text-slate-200 dark:hover:text-blue-400 dark:border-slate-700 dark:hover:border-blue-700/80 transition-all duration-150 shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
-                          title="Edit Product"
-                          aria-label="Edit product"
+                      {/* Trailing Row Open Indicator */}
+                      <td className="w-12 pr-5 py-4 align-middle text-right">
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-all ${
+                            isDetailOpen
+                              ? 'bg-[#FFB020] text-[#142344]'
+                              : 'text-[#7E8AA4] dark:text-[#6679A3] group-hover:bg-[#FFB020] group-hover:text-[#142344]'
+                          }`}
                         >
-                          <Edit2 className="w-4.5 h-4.5" />
-                        </button>
-                        {p.active ? (
-                          <button
-                            onClick={() => promptDeactivate(p)}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/90 hover:border-rose-300 dark:bg-slate-800 dark:hover:bg-rose-950/60 dark:text-slate-200 dark:hover:text-rose-400 dark:border-slate-700 dark:hover:border-rose-700/80 transition-all duration-150 shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
-                            title="Deactivate Product"
-                            aria-label="Deactivate product"
-                          >
-                            <Ban className="w-4.5 h-4.5" />
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => promptActivate(p)}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 border border-slate-200/90 hover:border-emerald-300 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:text-slate-200 dark:hover:text-emerald-400 dark:border-slate-700 dark:hover:border-emerald-700/80 transition-all duration-150 shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
-                            title="Reactivate Product"
-                            aria-label="Reactivate product"
-                          >
-                            <CheckCircle2 className="w-4.5 h-4.5" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
+
+      {/* Centered Product Details Dialog */}
+      {detailProduct && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-[#080F1E]/70 backdrop-blur-xs"
+          onClick={() => setDetailProduct(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${detailProduct.name} details`}
+            className="relative w-full max-w-xl max-h-[88dvh] bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(20,35,68,0.45)] border border-[#E0CFAF] dark:border-[#2A4172] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Deep Navy Branded Header */}
+            <div className="relative bg-[#142344] dark:bg-[#091122] px-6 py-6 border-b border-[#243966] text-[#FAF3E3] shrink-0 overflow-hidden">
+              <NavyBannerDecor />
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-14 h-14 rounded-2xl bg-[#1D315C] ring-2 ring-[#FFB020]/55 flex items-center justify-center text-[#FFB020] shrink-0 shadow-lg">
+                    <Package className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0 space-y-1.5">
+                    <h2 className="font-display text-lg sm:text-xl font-extrabold text-white tracking-tight leading-tight truncate">
+                      {detailProduct.brand ? `${detailProduct.brand} ` : ''}{detailProduct.name}
+                    </h2>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {detailProduct.active ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-400/35 px-2.5 py-0.5 text-[11px] font-bold">
+                          Active
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border bg-white/15 text-[#D2DCEB] border-white/25 px-2.5 py-0.5 text-[11px] font-bold">
+                          Deactivated
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyModel(detailProduct.model)}
+                        className="inline-flex items-center gap-1 text-[11px] font-mono text-[#C7D4EC] hover:text-[#FFB020] transition cursor-pointer bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15"
+                        title="Copy model number"
+                      >
+                        <span>Model: {detailProduct.model}</span>
+                        {copiedModel ? (
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDetailProduct(null)}
+                  className="p-2 rounded-full text-[#C7D4EC] hover:text-[#142344] hover:bg-[#FFB020] bg-white/10 border border-white/15 transition cursor-pointer shrink-0"
+                  aria-label="Close product details"
+                  title="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+              {/* Specifications & Pricing */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+                  <span>Catalog Specifications</span>
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Unit price</div>
+                    <div className="font-display text-base font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1 tabular-nums">
+                      ${(detailProduct.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] flex items-center gap-1">
+                      <Layers className="w-3 h-3 text-[#D48A00] dark:text-[#FFB020]" /> Stock
+                    </div>
+                    <div className="font-display text-base font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1 tabular-nums">
+                      {detailProduct.stockQuantity ?? 0} units
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] flex items-center gap-1">
+                      <Tag className="w-3 h-3 text-[#D48A00] dark:text-[#FFB020]" /> Category
+                    </div>
+                    <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] mt-1.5 truncate">
+                      {detailProduct.category || '—'}
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966]">
+                    <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">Brand</div>
+                    <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] mt-1.5 truncate">
+                      {detailProduct.brand || '—'}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Warranty Policy */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+                  <span>Warranty Policy</span>
+                </h3>
+                <div className="p-4 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#142344]/65 border border-[#E0CFAF] dark:border-[#243966] space-y-3">
+                  {detailProduct.hasWarranty !== false ? (
+                    <>
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          {detailProduct.warrantyDuration} {detailProduct.warrantyUnit?.toLowerCase()} coverage
+                        </span>
+                        <span className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                          Digital QR certificate issued at POS
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-[#E0CFAF] dark:border-[#243966]">
+                        <div className="text-[11px] font-medium text-[#556585] dark:text-[#98A7C4] flex items-center gap-1.5 mb-1">
+                          <FileText className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" />
+                          <span>Terms &amp; conditions</span>
+                        </div>
+                        <p className="text-xs text-[#394A6D] dark:text-[#C4CEDF] leading-relaxed">
+                          {detailProduct.warrantyTerms || 'No warranty terms specified.'}
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-xs text-[#394A6D] dark:text-[#C4CEDF] leading-relaxed">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375] mr-2">
+                        No Warranty
+                      </span>
+                      Bill and receipt only — no warranty card or QR verification passport is generated at checkout.
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* Metadata */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFB020]" />
+                  <span>Record Details</span>
+                </h3>
+                <div className="rounded-2xl border border-[#E0CFAF] dark:border-[#243966] bg-[#F3E5C6]/70 dark:bg-[#142344]/65 p-4 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#556585] dark:text-[#98A7C4] inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#D48A00] dark:text-[#FFB020]" /> Added on
+                    </span>
+                    <span className="font-semibold text-[#142344] dark:text-[#FAF3E3]">
+                      {formatDate(detailProduct.createdAt)}
+                    </span>
+                  </div>
+                  {detailProduct.updatedAt && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#556585] dark:text-[#98A7C4]">Last updated</span>
+                      <span className="font-semibold text-[#142344] dark:text-[#FAF3E3]">
+                        {formatDate(detailProduct.updatedAt)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E0CFAF] dark:border-[#243966]">
+                    <span className="text-[#556585] dark:text-[#98A7C4]">Product ID</span>
+                    <span className="font-mono text-[11px] text-[#394A6D] dark:text-[#B8C4DC]">
+                      {detailProduct.id}
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            {/* Sticky Footer */}
+            <div className="px-6 py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDetailProduct(null)}
+                className="px-4 py-2 border border-[#D6C39E] dark:border-[#2C4375] bg-[#FAF3E3] dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#E7D5AE] dark:hover:bg-[#1B2C52] transition cursor-pointer"
+              >
+                Close
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = detailProduct;
+                    setDetailProduct(null);
+                    openEditModal(target);
+                  }}
+                  className="px-4 py-2 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>Edit Product</span>
+                </button>
+                {detailProduct.active ? (
+                  <button
+                    type="button"
+                    onClick={() => promptDeactivate(detailProduct)}
+                    className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    <Ban className="w-3.5 h-3.5" />
+                    <span>Deactivate</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => promptActivate(detailProduct)}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Reactivate</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add / Edit Modal */}
       {showModal && (
