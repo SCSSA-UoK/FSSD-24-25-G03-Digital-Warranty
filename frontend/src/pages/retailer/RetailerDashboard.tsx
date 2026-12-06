@@ -6,6 +6,7 @@ import { Package, ShoppingCart, ShieldCheck, ShieldAlert, ArrowRight, CreditCard
 import { useAuth } from '../../context/AuthContext';
 import { NavyBannerDecor } from '../../components/GeometricDecor';
 import { DashboardSkeleton } from '../../components/Skeleton';
+import { DashboardSummaryCard } from '../../components/DashboardSummaryCard';
 
 export const RetailerDashboard: React.FC = () => {
   const { user: _user } = useAuth();
@@ -33,34 +34,43 @@ export const RetailerDashboard: React.FC = () => {
   const statCards = [
     {
       title: 'Products in Catalog',
+      description: 'Available products in your catalog',
       value: stats?.totalProducts || 0,
-      sub: `${stats?.activeProducts || 0} active for sale`,
+      footerText: `${stats?.activeProducts || 0} active for sale`,
       icon: Package,
-      color: 'bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020]',
+      illustration: 'products' as const,
+      accent: 'navy' as const,
       to: '/retailer/products',
     },
     {
       title: 'Purchases Registered',
+      description: 'Total customer purchases',
       value: stats?.totalPurchases || 0,
-      sub: 'Total customer sales recorded',
+      footerText: 'Total customer sales recorded',
       icon: ShoppingCart,
-      color: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300',
+      illustration: 'purchases' as const,
+      accent: 'steel' as const,
       to: '/retailer/purchases',
     },
     {
       title: 'Warranties Issued',
+      description: 'Digital warranties created',
       value: stats?.totalWarranties || 0,
-      sub: 'Digital warranty records',
+      footerText: 'Digital warranty records',
       icon: ShieldCheck,
-      color: 'bg-[#FFF1D2] dark:bg-[#2A2618] text-[#B87300] dark:text-[#FFB020]',
+      illustration: 'warranty' as const,
+      accent: 'amber' as const,
       to: '/retailer/purchases',
     },
     {
       title: 'Warranty Claims',
+      description: 'Customer claims submitted',
       value: stats?.totalClaims || 0,
-      sub: `${stats?.pendingClaims || 0} requiring your review`,
+      footerBadge: stats?.pendingClaims || 0,
+      footerText: 'requiring your review',
       icon: ShieldAlert,
-      color: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400',
+      illustration: 'claims' as const,
+      accent: 'ochre' as const,
       to: '/retailer/claims',
     },
   ];
@@ -94,26 +104,21 @@ export const RetailerDashboard: React.FC = () => {
       </div>
 
       {/* Grid of Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5">
-        {statCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link
-              key={card.title}
-              to={card.to}
-              className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs hover:border-[#142344]/40 dark:hover:border-[#FFB020]/60 hover:-translate-y-0.5 transition-all flex items-start justify-between min-w-0"
-            >
-              <div className="min-w-0 pr-2">
-                <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4] uppercase tracking-wider block truncate">{card.title}</span>
-                <div className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1">{card.value}</div>
-                <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-1 truncate">{card.sub}</div>
-              </div>
-              <div className={`p-3 rounded-2xl shrink-0 ${card.color}`}>
-                <Icon className="w-5 h-5 xl:w-6 xl:h-6" />
-              </div>
-            </Link>
-          );
-        })}
+      <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 xl:gap-5">
+        {statCards.map((card) => (
+          <DashboardSummaryCard
+            key={card.title}
+            title={card.title}
+            description={card.description}
+            value={card.value}
+            footerText={card.footerText}
+            footerBadge={card.footerBadge}
+            icon={card.icon}
+            illustration={card.illustration}
+            accent={card.accent}
+            to={card.to}
+          />
+        ))}
       </div>
 
       {/* Quick Action Banner */}

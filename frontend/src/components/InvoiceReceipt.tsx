@@ -184,11 +184,11 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
 
       {/* Line Items Table */}
       <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="grid grid-cols-12 gap-2 px-3 sm:px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/90 font-bold text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
-          <span className="col-span-6 sm:col-span-7">Items & Unit Details</span>
+        <div className="grid grid-cols-12 gap-2 px-3 sm:px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/90 font-bold text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+          <span className="col-span-7 sm:col-span-6">Items & Unit Details</span>
           <span className="col-span-2 sm:col-span-1 text-center">Qty</span>
-          <span className="col-span-2 text-right">Price</span>
-          <span className="col-span-2 text-right">Total</span>
+          <span className="hidden sm:block sm:col-span-2 text-right">Price</span>
+          <span className="col-span-3 sm:col-span-3 text-right">Total</span>
         </div>
 
         <div className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900/50">
@@ -202,15 +202,18 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                 key={group.key}
                 className="grid grid-cols-12 gap-2 px-3 sm:px-4 py-3 items-start text-xs sm:text-sm hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition"
               >
-                <div className="col-span-6 sm:col-span-7 pr-2">
+                <div className="col-span-7 sm:col-span-6 pr-1 sm:pr-2 min-w-0">
                   <div className="font-bold text-slate-900 dark:text-slate-100 break-words leading-snug">
                     {group.productName}
                   </div>
+                  <div className="sm:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                    Rs {group.unitPrice.toFixed(2)} each
+                  </div>
 
                   {group.hasWarranty ? (
-                    <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/60">
+                    <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/60 max-w-full">
                       <ShieldCheck className="w-3 h-3 shrink-0" />
-                      <span>
+                      <span className="break-words">
                         Warranty: {group.warrantyDuration} {group.warrantyUnit?.toLowerCase()} (Valid until{' '}
                         {group.warrantyExpiryDate})
                       </span>
@@ -233,7 +236,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                               Unit #{s.unitNum}:
                             </span>
                           )}
-                          <span className="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700">
+                          <span className="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 break-all">
                             S/N: {s.serial}
                           </span>
                         </div>
@@ -242,13 +245,13 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                   )}
                 </div>
 
-                <div className="col-span-2 sm:col-span-1 text-center font-semibold text-slate-700 dark:text-slate-300">
+                <div className="col-span-2 sm:col-span-1 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                   {group.totalQuantity}
                 </div>
-                <div className="col-span-2 text-right font-medium text-slate-600 dark:text-slate-400">
+                <div className="hidden sm:block sm:col-span-2 text-right font-medium text-slate-600 dark:text-slate-400 tabular-nums break-words">
                   Rs {group.unitPrice.toFixed(2)}
                 </div>
-                <div className="col-span-2 text-right font-bold text-slate-900 dark:text-slate-100">
+                <div className="col-span-3 sm:col-span-3 text-right font-bold text-slate-900 dark:text-slate-100 text-[11px] sm:text-sm tabular-nums break-words">
                   Rs {group.totalLineAmount.toFixed(2)}
                 </div>
               </div>

@@ -6,6 +6,7 @@ import { Retailer, RetailerAnalytics } from '../../types';
 import { ThemeSettingsCard } from '../../components/ThemeToggle';
 import { ProfileAvatarUploader } from '../../components/ProfileAvatarUploader';
 import { PasswordSecurityCard } from '../../components/PasswordSecurityCard';
+import { PlatformReviewCard } from '../../components/PlatformReviewCard';
 import { ProfilePageSkeleton } from '../../components/Skeleton';
 import {
   Building2,
@@ -731,6 +732,9 @@ export const RetailerProfile: React.FC = () => {
         {/* Password & Security Card */}
         <PasswordSecurityCard />
       </div>
+
+      {/* Platform Review & Rating */}
+      <PlatformReviewCard />
 
       {/* Appearance & Theme */}
       <ThemeSettingsCard />

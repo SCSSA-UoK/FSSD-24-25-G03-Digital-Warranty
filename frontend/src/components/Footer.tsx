@@ -159,13 +159,10 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9FB0CC]">
-          <div className="flex items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} WarranTrack Platform.</span>
-            <span className="w-1 h-1 rounded-full bg-[#FFB020]" />
-            <span>All rights reserved.</span>
-          </div>
-          <div>Linen, Navy &amp; Amber Editorial Warranty Ledger</div>
+        <div className="pt-6 flex items-center justify-center sm:justify-start gap-2 text-xs text-[#9FB0CC]">
+          <span>&copy; {new Date().getFullYear()} WarranTrack Platform.</span>
+          <span className="w-1 h-1 rounded-full bg-[#FFB020]" />
+          <span>All rights reserved.</span>
         </div>
       </div>
     </footer>
