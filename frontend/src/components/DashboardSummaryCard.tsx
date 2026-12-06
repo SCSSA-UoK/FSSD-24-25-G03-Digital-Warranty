@@ -302,11 +302,11 @@ export const DashboardSummaryCard: React.FC<DashboardSummaryCardProps> = ({
       />
 
       {/* Top & Middle Body */}
-      <div className="relative z-10 p-3 sm:p-4 xl:p-5 pb-2 sm:pb-3 flex-1 flex flex-col justify-between">
+      <div className="relative z-10 p-3 sm:p-4 pb-2 sm:pb-3 lg:px-4 lg:pt-3.5 lg:pb-2 xl:px-5 xl:pt-3.5 xl:pb-2 flex-1 flex flex-col justify-between">
         {/* Band 1: Header (Icon tile + Title & Description) */}
         <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
-          <div className="w-9 h-9 min-[380px]:w-11 min-[380px]:h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#142344] dark:bg-[#1B2C52] dark:border dark:border-[#2C4375] text-[#FAF3E3] dark:text-[#FFB020] flex items-center justify-center shrink-0 shadow-xs">
-            <Icon className="w-4 h-4 min-[380px]:w-5 min-[380px]:h-5 sm:w-6 sm:h-6" />
+          <div className="w-9 h-9 min-[380px]:w-11 min-[380px]:h-11 sm:w-12 sm:h-12 lg:w-11 lg:h-11 rounded-xl sm:rounded-2xl bg-[#142344] dark:bg-[#1B2C52] dark:border dark:border-[#2C4375] text-[#FAF3E3] dark:text-[#FFB020] flex items-center justify-center shrink-0 shadow-xs">
+            <Icon className="w-4 h-4 min-[380px]:w-5 min-[380px]:h-5 sm:w-6 sm:h-6 lg:w-5 lg:h-5" />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="font-display text-[13px] min-[380px]:text-sm sm:text-[15px] font-extrabold text-[#142344] dark:text-[#FAF3E3] leading-tight line-clamp-2">
@@ -319,18 +319,18 @@ export const DashboardSummaryCard: React.FC<DashboardSummaryCardProps> = ({
         </div>
 
         {/* Band 2: Hero Metric + Lower-Right Thematic SVG Illustration */}
-        <div className="relative mt-3 sm:mt-4 flex items-end justify-between min-h-[58px] min-[380px]:min-h-[68px] sm:min-h-[78px]">
-          <div className="relative z-10 font-display text-3xl min-[380px]:text-4xl sm:text-[42px] font-black text-[#142344] dark:text-[#FAF3E3] leading-none tracking-tight tabular-nums">
+        <div className="relative mt-3 sm:mt-4 lg:mt-2.5 flex items-end justify-between min-h-[58px] min-[380px]:min-h-[68px] sm:min-h-[78px] lg:min-h-[64px]">
+          <div className="relative z-10 font-display text-3xl min-[380px]:text-4xl sm:text-[42px] lg:text-[38px] font-black text-[#142344] dark:text-[#FAF3E3] leading-none tracking-tight tabular-nums">
             {value}
           </div>
-          <div className="pointer-events-none select-none absolute -right-1 -bottom-2 w-[66px] h-[66px] min-[380px]:w-[80px] min-[380px]:h-[80px] sm:w-[92px] sm:h-[92px] transition-transform duration-300 group-hover:scale-105">
+          <div className="pointer-events-none select-none absolute -right-1 -bottom-2 w-[66px] h-[66px] min-[380px]:w-[80px] min-[380px]:h-[80px] sm:w-[92px] sm:h-[92px] lg:w-[80px] lg:h-[80px] transition-transform duration-300 group-hover:scale-105">
             <SummaryCardIllustrationGraphic variant={illustration} />
           </div>
         </div>
       </div>
 
       {/* Band 3: Footer Strip */}
-      <div className="relative z-10 px-3 py-2 sm:px-4 sm:py-2.5 border-t border-[#E0CFAF]/80 dark:border-[#243966] bg-[#F3E5C6]/45 dark:bg-[#0B152B]/50 flex items-center justify-between gap-1.5">
+      <div className="relative z-10 px-3 py-2 sm:px-4 sm:py-2.5 lg:py-2 border-t border-[#E0CFAF]/80 dark:border-[#243966] bg-[#F3E5C6]/45 dark:bg-[#0B152B]/50 flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <Info className="w-3.5 h-3.5 text-[#556585] dark:text-[#8B9DBB] shrink-0" />
           {footerBadge !== undefined && (
@@ -348,7 +348,7 @@ export const DashboardSummaryCard: React.FC<DashboardSummaryCardProps> = ({
         {isNavigable && (
           <span
             aria-hidden="true"
-            className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] group-hover:bg-[#FFB020] group-hover:text-[#142344] dark:group-hover:bg-[#FFB020] dark:group-hover:text-[#0B152B] flex items-center justify-center shrink-0 transition-colors"
+            className="w-6 h-6 sm:w-7 sm:h-7 lg:w-6 lg:h-6 rounded-full bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] group-hover:bg-[#FFB020] group-hover:text-[#142344] dark:group-hover:bg-[#FFB020] dark:group-hover:text-[#0B152B] flex items-center justify-center shrink-0 transition-colors"
           >
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </span>

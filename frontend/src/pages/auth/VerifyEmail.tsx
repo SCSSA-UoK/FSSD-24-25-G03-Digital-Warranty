@@ -54,37 +54,37 @@ export const VerifyEmail: React.FC = () => {
   };
 
   return (
-    <div className="relative py-4 sm:py-8">
+    <>
       <AuthGeometricBackdrop />
 
-      <div className="relative z-10 w-full max-w-md mx-auto bg-[#FAF3E3] dark:bg-[#101D38] p-6 sm:p-9 rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.22)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] text-center transition-colors animate-reveal">
-        <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] w-13 h-13 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#243966]">
-          <Mail className="w-6 h-6" />
+      <div className="relative z-10 w-full max-w-[440px] mx-auto bg-[#FAF3E3] dark:bg-[#101D38] p-5 sm:px-7 sm:py-6 rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.22)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] text-center transition-colors animate-reveal">
+        <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] w-11 h-11 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#243966]">
+          <Mail className="w-5 h-5" />
           <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#142344]" />
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+        <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
           Verify Your Email
         </h2>
-        <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-1.5 mb-6">
+        <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-1 mb-4">
           Enter the 6-digit verification code sent to <br />
           <span className="font-bold text-[#142344] dark:text-[#FAF3E3]">{email || 'your email'}</span>
         </p>
 
         {message && (
-          <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 rounded-2xl text-sm flex items-center gap-2 text-left">
+          <div className="mb-3 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 rounded-2xl text-xs sm:text-sm flex items-center gap-2 text-left">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{message}</span>
           </div>
         )}
 
         {error && (
-          <div className="mb-4 p-3.5 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/60 text-red-700 dark:text-rose-300 rounded-2xl text-sm flex items-start gap-2 text-left">
+          <div className="mb-3 p-3 bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/60 text-red-700 dark:text-rose-300 rounded-2xl text-xs sm:text-sm flex items-start gap-2 text-left">
             <AlertCircle className="w-4 h-4 shrink-0 text-red-600 dark:text-rose-400 mt-0.5" />
             <span className="break-words">{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleVerify} className="space-y-4">
+        <form onSubmit={handleVerify} className="space-y-3.5">
           <div>
             <input
               type="text"
@@ -92,10 +92,10 @@ export const VerifyEmail: React.FC = () => {
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              className="w-full text-center text-2xl sm:text-3xl font-mono font-bold tracking-[0.25em] sm:tracking-widest px-3 sm:px-4 py-3 rounded-xl border border-[#D6C39E] dark:border-[#283E6B]"
+              className="w-full text-center text-2xl sm:text-3xl font-mono font-bold tracking-[0.25em] sm:tracking-widest px-3 sm:px-4 py-2.5 rounded-xl border border-[#D6C39E] dark:border-[#283E6B]"
               placeholder="000000"
             />
-            <span className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-1.5 block">
+            <span className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-1 block">
               Codes are time-limited (5 minutes) and single-use.
             </span>
           </div>
@@ -103,7 +103,7 @@ export const VerifyEmail: React.FC = () => {
           <button
             type="submit"
             disabled={loading || otp.length !== 6}
-            className="w-full py-3.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
+            className="w-full py-2.5 sm:py-3 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#142344]"></div>
@@ -113,7 +113,7 @@ export const VerifyEmail: React.FC = () => {
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-[#E5D6B8] dark:border-[#243966] flex items-center justify-center gap-1.5 text-xs text-[#556585] dark:text-[#98A7C4]">
+        <div className="mt-4 pt-4 border-t border-[#E5D6B8] dark:border-[#243966] flex items-center justify-center gap-1.5 text-xs text-[#556585] dark:text-[#98A7C4]">
           <span>Didn&apos;t receive the code?</span>
           <button
             onClick={handleResend}
@@ -124,6 +124,6 @@ export const VerifyEmail: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </>
   );
 };

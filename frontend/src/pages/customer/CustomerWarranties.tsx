@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { warrantyApi } from '../../api';
 import { Warranty } from '../../types';
 import { QRCodeSVG } from 'qrcode.react';
-import { ShieldCheck, QrCode, Search, Send, ExternalLink, Printer, Award, Calendar, Store, CheckCircle2, RefreshCw, ArrowRight } from 'lucide-react';
+import { ShieldCheck, QrCode, Search, Send, Printer, Calendar, Store, CheckCircle2, RefreshCw, ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CardGridSkeleton } from '../../components/Skeleton';
 
@@ -111,7 +111,7 @@ export const CustomerWarranties: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 xl:gap-6 print:hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-5 print:hidden">
           {filtered.map((w) => {
             const prog = getWarrantyProgress(w.startDate, w.expiryDate);
             return (
@@ -120,93 +120,99 @@ export const CustomerWarranties: React.FC = () => {
                 className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition overflow-hidden flex flex-col justify-between"
               >
                 {/* Card Header */}
-                <div className="p-5 border-b border-[#E5D6B8] dark:border-[#243966] flex items-start justify-between bg-[#EFE2C8]/60 dark:bg-[#1B2C52]/70">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="px-4 py-3.5 border-b border-[#E5D6B8] dark:border-[#243966] flex items-start justify-between gap-3 bg-[#EFE2C8]/60 dark:bg-[#1B2C52]/70">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block truncate">
                       {w.retailerBusinessName}
                     </span>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5">{w.productName}</h3>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {w.productBrand} {w.productModel ? `(${w.productModel})` : ''}
+                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5 leading-snug truncate">
+                      {w.productName}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {w.productBrand} {w.productModel ? `(${w.productModel})` : ''}
+                      </span>
+                      {w.serialNumber && (
+                        <span className="inline-flex items-center font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                          S/N: {w.serialNumber}
+                        </span>
+                      )}
                     </div>
-                    {w.serialNumber && (
-                      <div className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                        S/N: {w.serialNumber}
-                      </div>
-                    )}
                   </div>
                   {prog.isExpired ? (
-                    <span className="bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                    <span className="shrink-0 bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-[11px] px-2.5 py-0.5 rounded-full font-bold">
                       EXPIRED
                     </span>
                   ) : prog.isExpiringSoon ? (
-                    <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs px-2.5 py-0.5 rounded-full font-bold animate-pulse">
+                    <span className="shrink-0 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[11px] px-2.5 py-0.5 rounded-full font-bold animate-pulse">
                       EXPIRING SOON
                     </span>
                   ) : (
-                    <span className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                    <span className="shrink-0 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[11px] px-2.5 py-0.5 rounded-full font-bold">
                       ACTIVE
                     </span>
                   )}
                 </div>
 
                 {/* Card Body */}
-                <div className="p-5 space-y-4 text-xs text-slate-600 dark:text-slate-300">
-                  {/* Visual Expiry Countdown Progress Bar */}
-                  <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold">
-                      <span className={prog.isExpired ? 'text-rose-600 dark:text-rose-400' : prog.isExpiringSoon ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}>
-                        {prog.isExpired ? 'Coverage Ended' : `${prog.daysRemaining} days remaining`}
-                      </span>
-                      <span className="text-slate-400 dark:text-slate-500">{prog.percentRemaining}% coverage</span>
+                <div className="p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                  {/* Unified Coverage Timeline & Dates */}
+                  <div className="bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700/60 space-y-2">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <span className={prog.isExpired ? 'text-rose-600 dark:text-rose-400' : prog.isExpiringSoon ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}>
+                          {prog.isExpired ? 'Coverage Ended' : `${prog.daysRemaining} days remaining`}
+                        </span>
+                        <span className="text-slate-400 dark:text-slate-500">{prog.percentRemaining}% coverage</span>
+                      </div>
+                      <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            prog.isExpired ? 'bg-rose-500' : prog.isExpiringSoon ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`}
+                          style={{ width: `${prog.percentRemaining}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          prog.isExpired ? 'bg-rose-500' : prog.isExpiringSoon ? 'bg-amber-500' : 'bg-emerald-500'
-                        }`}
-                        style={{ width: `${prog.percentRemaining}%` }}
-                      />
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
-                    <div>
-                      <span className="text-slate-400 dark:text-slate-500 block font-semibold">Start Date</span>
-                      <span className="font-medium text-slate-800 dark:text-slate-200">{w.startDate}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 dark:text-slate-500 block font-semibold">Expiry Date (Inclusive)</span>
-                      <span className={`font-semibold ${w.eligibleForClaim ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                        {w.expiryDate}
-                      </span>
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60">
+                      <div>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block font-semibold">Start Date</span>
+                        <span className="font-medium text-slate-800 dark:text-slate-200">{w.startDate}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 block font-semibold">Expiry Date (Inclusive)</span>
+                        <span className={`font-semibold ${w.eligibleForClaim ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                          {w.expiryDate}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   <div>
-                    <span className="text-slate-400 dark:text-slate-500 font-semibold block mb-0.5">Coverage Policy Snapshot</span>
-                    <p className="line-clamp-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700 text-[11px]">
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-semibold block mb-0.5">Coverage Policy Snapshot</span>
+                    <p className="line-clamp-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-2.5 py-2 rounded-lg border border-slate-100 dark:border-slate-700 text-[11px]">
                       {w.termsSnapshot}
                     </p>
                   </div>
 
                   {/* Digital Warranty Passport QR Snapshot */}
-                  <div className="flex items-center justify-between gap-3 p-2.5 bg-slate-50/80 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                  <div className="flex items-center justify-between gap-3 px-3 py-2 bg-slate-50/80 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700/60">
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
                         <QrCode className="w-3.5 h-3.5 shrink-0" /> Digital Passport QR
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Scan or click to enlarge verification code</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Scan or click to enlarge verification code</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setQrModalWarranty(w)}
-                      className="p-1.5 bg-white rounded-lg border border-slate-200 dark:border-slate-700 shadow-2xs hover:border-indigo-500 hover:ring-2 hover:ring-indigo-500/20 transition shrink-0 cursor-pointer flex items-center justify-center group"
+                      className="p-1 bg-white rounded-lg border border-slate-200 dark:border-slate-700 shadow-2xs hover:border-indigo-500 hover:ring-2 hover:ring-indigo-500/20 transition shrink-0 cursor-pointer flex items-center justify-center group"
                       title="Click to enlarge QR Code"
                     >
                       <QRCodeSVG
                         value={`${window.location.origin}/verify/${w.qrToken}`}
-                        size={48}
+                        size={40}
                         className="block group-hover:scale-105 transition-transform"
                       />
                     </button>
@@ -214,7 +220,7 @@ export const CustomerWarranties: React.FC = () => {
                 </div>
 
                 {/* Card Footer */}
-                <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
                   <button
                     onClick={() => setCertModalWarranty(w)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer"
@@ -316,8 +322,7 @@ export const CustomerWarranties: React.FC = () => {
 
             {/* Certificate Document */}
             <div className="p-4 sm:p-8 bg-gradient-to-b from-amber-50/40 via-white to-amber-50/20 dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-800/80 border-4 sm:border-8 border-double border-amber-600/30 dark:border-amber-500/40 rounded-xl space-y-4 sm:space-y-6 text-center print:bg-white print:border-amber-600/30">
-              <div className="flex items-center justify-center gap-2 text-amber-700 dark:text-amber-400 print:text-amber-700">
-                <Award className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+              <div className="flex items-center justify-center">
                 <span className="text-base sm:text-xl font-display font-extrabold uppercase tracking-widest text-slate-900 dark:text-slate-100 print:text-slate-900">
                   WarranTrack Digital Certificate
                 </span>

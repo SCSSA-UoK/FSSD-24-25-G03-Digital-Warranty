@@ -95,27 +95,27 @@ export const DashboardSkeleton: React.FC<{ kpiCount?: number }> = ({ kpiCount = 
           }`}
         >
           {/* Top & Middle Body */}
-          <div className="p-3 sm:p-4 xl:p-5 pb-2 sm:pb-3 space-y-4">
+          <div className="p-3 sm:p-4 pb-2 sm:pb-3 lg:px-4 lg:pt-3.5 lg:pb-2 xl:px-5 xl:pt-3.5 xl:pb-2 space-y-4 lg:space-y-2.5">
             <div className="flex items-start gap-2.5 sm:gap-3">
-              <Skeleton className="w-9 h-9 min-[380px]:w-11 min-[380px]:h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl shrink-0" />
+              <Skeleton className="w-9 h-9 min-[380px]:w-11 min-[380px]:h-11 sm:w-12 sm:h-12 lg:w-11 lg:h-11 rounded-xl sm:rounded-2xl shrink-0" />
               <div className="space-y-1.5 flex-1 min-w-0 pt-0.5">
                 <Skeleton className="w-4/5 h-3.5 rounded" />
                 <Skeleton className="w-3/5 h-2.5 rounded" />
               </div>
             </div>
-            <div className="flex items-end justify-between min-h-[58px] min-[380px]:min-h-[68px] sm:min-h-[78px]">
+            <div className="flex items-end justify-between min-h-[58px] min-[380px]:min-h-[68px] sm:min-h-[78px] lg:min-h-[64px]">
               <Skeleton className="w-16 h-9 sm:h-10 rounded-lg" />
               <Skeleton className="w-16 h-14 sm:w-20 sm:h-16 rounded-2xl" />
             </div>
           </div>
 
           {/* Bottom Footer Strip */}
-          <div className="px-3 py-2 sm:px-4 sm:py-2.5 border-t border-[#E0CFAF]/80 dark:border-[#243966] bg-[#F3E5C6]/45 dark:bg-[#0B152B]/50 flex items-center justify-between gap-2">
+          <div className="px-3 py-2 sm:px-4 sm:py-2.5 lg:py-2 border-t border-[#E0CFAF]/80 dark:border-[#243966] bg-[#F3E5C6]/45 dark:bg-[#0B152B]/50 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
               <Skeleton className="w-3.5 h-3.5 rounded-full shrink-0" />
               <Skeleton className="w-24 sm:w-28 h-2.5 rounded" />
             </div>
-            <Skeleton className="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0" />
+            <Skeleton className="w-6 h-6 sm:w-7 sm:h-7 lg:w-6 lg:h-6 rounded-full shrink-0" />
           </div>
         </div>
       ))}
@@ -325,36 +325,36 @@ export const CardGridSkeleton: React.FC<{
       role="status"
       aria-busy="true"
       aria-label={label}
-      className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+      className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-5"
     >
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
           className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] overflow-hidden"
         >
-          <div className="bg-[#142344] dark:bg-[#0C162B] p-4 flex items-start justify-between gap-3">
-            <div className="space-y-2 flex-1">
-              <Skeleton onNavy className="w-20 h-4 rounded-full" />
-              <Skeleton onNavy className="w-3/4 h-5 rounded" />
+          <div className="bg-[#142344] dark:bg-[#0C162B] px-4 py-3.5 flex items-start justify-between gap-3">
+            <div className="space-y-1.5 flex-1">
+              <Skeleton onNavy className="w-20 h-3.5 rounded-full" />
+              <Skeleton onNavy className="w-3/4 h-4.5 rounded" />
               <Skeleton onNavy className="w-1/2 h-3 rounded" />
             </div>
-            <Skeleton onNavy className="w-10 h-10 rounded-xl shrink-0" />
+            <Skeleton onNavy className="w-14 h-5 rounded-full shrink-0" />
           </div>
-          <div className="p-4 space-y-3.5">
+          <div className="p-4 space-y-2.5">
             <div className="space-y-1.5">
               <div className="flex justify-between">
                 <Skeleton className="w-24 h-3 rounded" />
                 <Skeleton className="w-16 h-3 rounded" />
               </div>
-              <Skeleton className="w-full h-2 rounded-full" />
+              <Skeleton className="w-full h-1.5 rounded-full" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <Skeleton className="h-11 rounded-xl" />
-              <Skeleton className="h-11 rounded-xl" />
+              <Skeleton className="h-9 rounded-xl" />
+              <Skeleton className="h-9 rounded-xl" />
             </div>
-            <div className="flex items-center gap-2 pt-1">
-              <Skeleton className="h-9 flex-1 rounded-xl" />
-              <Skeleton className="h-9 w-24 rounded-xl" />
+            <div className="flex items-center gap-2 pt-0.5">
+              <Skeleton className="h-8 flex-1 rounded-xl" />
+              <Skeleton className="h-8 w-24 rounded-xl" />
             </div>
           </div>
         </div>
@@ -409,26 +409,32 @@ export const PublicVerifySkeleton: React.FC = () => (
     role="status"
     aria-busy="true"
     aria-label="Validating warranty certificate"
-    className="min-h-screen bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots py-8 sm:py-14 px-3 sm:px-4"
+    className="min-h-[100dvh] bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots flex items-center justify-center p-3 sm:p-4"
   >
-    <div className="max-w-lg mx-auto bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-xl overflow-hidden">
-      <div className="bg-[#142344] dark:bg-[#080F1E] p-7 flex flex-col items-center gap-3 border-b border-[#243966]">
-        <Skeleton onNavy className="w-14 h-14 rounded-2xl" />
+    <div className="w-full max-w-xl mx-auto bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-xl overflow-hidden">
+      <div className="bg-[#142344] dark:bg-[#080F1E] px-5 py-5 sm:px-7 sm:py-6 flex flex-col items-center gap-2 border-b border-[#243966]">
+        <Skeleton onNavy className="w-28 h-5 rounded-full" />
         <Skeleton onNavy className="w-48 h-6 rounded-lg" />
-        <Skeleton onNavy className="w-32 h-5 rounded-full" />
+        <Skeleton onNavy className="w-44 h-3 rounded" />
       </div>
-      <div className="p-6 space-y-4">
-        <div className="space-y-2">
-          <Skeleton className="w-24 h-3 rounded" />
-          <Skeleton className="w-3/4 h-5 rounded" />
-          <Skeleton className="w-1/2 h-3.5 rounded" />
+      <div className="p-5 sm:px-7 sm:py-6 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-4 border-b border-[#E5D6B8] dark:border-[#243966]">
+          <div className="space-y-1.5">
+            <Skeleton className="w-16 h-3 rounded" />
+            <Skeleton className="w-3/4 h-4.5 rounded" />
+            <Skeleton className="w-1/2 h-3 rounded" />
+          </div>
+          <div className="space-y-1.5">
+            <Skeleton className="w-24 h-3 rounded" />
+            <Skeleton className="w-2/3 h-4.5 rounded" />
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 pt-2">
-          <Skeleton className="h-16 rounded-2xl" />
-          <Skeleton className="h-16 rounded-2xl" />
+        <div className="grid grid-cols-2 gap-3.5">
+          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="h-16 rounded-xl" />
         </div>
-        <Skeleton className="h-20 rounded-2xl" />
-        <Skeleton className="h-11 rounded-full" />
+        <Skeleton className="h-20 rounded-xl" />
+        <Skeleton className="h-3 w-3/4 mx-auto rounded" />
       </div>
     </div>
     <span className="sr-only">Validating warranty verification token...</span>
