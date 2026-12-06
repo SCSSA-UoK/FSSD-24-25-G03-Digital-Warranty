@@ -29,6 +29,13 @@ public class NotificationService {
     }
 
     public void sendNotification(String userId, NotificationType type, String message, String relatedEntityId, String entityType) {
+        dispatchNotification(userId, type, message, relatedEntityId, entityType);
+    }
+
+    /**
+     * Persists an in-app notification for a user and reports whether dispatch succeeded.
+     */
+    public boolean dispatchNotification(String userId, NotificationType type, String message, String relatedEntityId, String entityType) {
         try {
             Notification notification = Notification.builder()
                     .userId(userId)
@@ -41,8 +48,10 @@ public class NotificationService {
                     .build();
             notificationRepository.save(notification);
             log.info("Notification sent to {}: {}", userId, message);
+            return true;
         } catch (Exception e) {
             log.error("Failed to send notification: {}", e.getMessage());
+            return false;
         }
     }
 

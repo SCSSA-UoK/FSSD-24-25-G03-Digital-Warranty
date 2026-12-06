@@ -1,11 +1,13 @@
 package com.warrantrack.repository;
 
 import com.warrantrack.model.Warranty;
+import com.warrantrack.model.enums.WarrantyStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,4 +31,8 @@ public interface WarrantyRepository extends MongoRepository<Warranty, String> {
     long countByCustomerIdAndRetailerId(String customerId, String retailerId);
 
     List<Warranty> findByExpiryDateBetweenAndCustomerIdIsNotNull(java.time.LocalDate startDate, java.time.LocalDate endDate);
+
+    List<Warranty> findByStatusAndExpiryDateAndCustomerIdIsNotNull(WarrantyStatus status, LocalDate expiryDate);
+
+    List<Warranty> findByStatusAndExpiryDateBefore(WarrantyStatus status, LocalDate date);
 }
