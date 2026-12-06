@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api';
 import { PlatformAnalytics } from '../../types';
 import { 
-  Store, 
+  Building2, 
   Users, 
   ShieldCheck, 
   FileText, 
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DashboardSkeleton } from '../../components/Skeleton';
+import { DashboardSummaryCard } from '../../components/DashboardSummaryCard';
 
 export const AdminDashboard: React.FC = () => {
   const [stats, setStats] = useState<PlatformAnalytics | null>(null);
@@ -45,34 +46,43 @@ export const AdminDashboard: React.FC = () => {
   const statCards = [
     {
       title: 'Total Retailers',
+      description: 'Partner stores on platform',
       value: stats?.totalRetailers || 0,
-      sub: `${stats?.pendingRetailers || 0} pending review`,
-      icon: Store,
-      color: 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400',
+      footerBadge: stats?.pendingRetailers || 0,
+      footerText: 'pending review',
+      icon: Building2,
+      illustration: 'retailers' as const,
+      accent: 'navy' as const,
       to: '/admin/retailers',
     },
     {
       title: 'Registered Customers',
+      description: 'Verified global accounts',
       value: stats?.totalCustomers || 0,
-      sub: 'Verified global accounts',
+      footerText: 'Global customer accounts',
       icon: Users,
-      color: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400',
+      illustration: 'customers' as const,
+      accent: 'steel' as const,
       to: '/admin/customers',
     },
     {
       title: 'Digital Warranties',
+      description: 'Active QR certificates',
       value: stats?.totalWarranties || 0,
-      sub: 'QR verifiable records',
+      footerText: 'QR verifiable records',
       icon: ShieldCheck,
-      color: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400',
-      to: '#',
+      illustration: 'warranty' as const,
+      accent: 'amber' as const,
     },
     {
       title: 'Total Claims',
+      description: 'Platform-wide service claims',
       value: stats?.totalClaims || 0,
-      sub: `${stats?.claimsByStatus?.SUBMITTED || 0} awaiting review`,
+      footerBadge: stats?.claimsByStatus?.SUBMITTED || 0,
+      footerText: 'awaiting review',
       icon: FileText,
-      color: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400',
+      illustration: 'claims' as const,
+      accent: 'ochre' as const,
       to: '/admin/claims',
     },
   ];
@@ -220,7 +230,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
             <div>
               <div className="font-bold text-[#142344] dark:text-[#FAF3E3]">
-                {stats?.pendingRetailers} Retailer Registration Application{stats?.pendingRetailers! > 1 ? 's' : ''} Pending
+                {stats?.pendingRetailers} Retailer Registration Application{(stats?.pendingRetailers ?? 0) > 1 ? 's' : ''} Pending
               </div>
               <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC]">
                 New retail businesses are waiting for verification and approval.
@@ -237,26 +247,21 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Grid of 4 Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5">
-        {statCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link
-              key={card.title}
-              to={card.to}
-              className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs hover:border-[#142344]/40 dark:hover:border-[#FFB020]/60 hover:-translate-y-0.5 transition-all flex items-start justify-between min-w-0"
-            >
-              <div className="min-w-0 pr-2">
-                <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4] uppercase tracking-wider block truncate">{card.title}</span>
-                <div className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1">{card.value}</div>
-                <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-1 truncate">{card.sub}</div>
-              </div>
-              <div className={`p-3 rounded-2xl shrink-0 ${card.color}`}>
-                <Icon className="w-5 h-5 xl:w-6 xl:h-6" />
-              </div>
-            </Link>
-          );
-        })}
+      <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 xl:gap-5">
+        {statCards.map((card) => (
+          <DashboardSummaryCard
+            key={card.title}
+            title={card.title}
+            description={card.description}
+            value={card.value}
+            footerText={card.footerText}
+            footerBadge={card.footerBadge}
+            icon={card.icon}
+            illustration={card.illustration}
+            accent={card.accent}
+            to={card.to}
+          />
+        ))}
       </div>
 
       {/* Analytics Charts Section (Donut Chart & Line Chart) - 1:1 Equal Ratio */}
@@ -554,7 +559,7 @@ export const AdminDashboard: React.FC = () => {
       {/* Claims Breakdown Table */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-6 space-y-4">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Platform Claims by Status</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {stats?.claimsByStatus &&
             Object.entries(stats.claimsByStatus).map(([status, count]) => (
               <div key={status} className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800 min-w-0">

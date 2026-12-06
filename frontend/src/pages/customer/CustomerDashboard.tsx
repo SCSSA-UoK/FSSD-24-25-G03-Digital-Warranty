@@ -6,6 +6,7 @@ import { ShieldCheck, FileText, Link2, ArrowRight, Store } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NavyBannerDecor } from '../../components/GeometricDecor';
 import { DashboardSkeleton } from '../../components/Skeleton';
+import { DashboardSummaryCard } from '../../components/DashboardSummaryCard';
 
 export const CustomerDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -121,39 +122,38 @@ export const CustomerDashboard: React.FC = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 xl:gap-5">
-        <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs flex items-center justify-between min-w-0">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4] uppercase tracking-wider block truncate">Active Warranties</span>
-            <div className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1">{activeWarrantiesCount}</div>
-            <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-1 font-semibold truncate">Eligible for service claims</div>
-          </div>
-          <div className="p-3 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 rounded-2xl shrink-0">
-            <ShieldCheck className="w-5 h-5 xl:w-6 xl:h-6" />
-          </div>
-        </div>
-
-        <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs flex items-center justify-between min-w-0">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4] uppercase tracking-wider block truncate">Total Warranties</span>
-            <div className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1">{warranties.length}</div>
-            <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-1 truncate">Multi-retailer records</div>
-          </div>
-          <div className="p-3 bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] rounded-2xl shrink-0">
-            <Store className="w-5 h-5 xl:w-6 xl:h-6" />
-          </div>
-        </div>
-
-        <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs flex items-center justify-between min-w-0">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4] uppercase tracking-wider block truncate">Warranty Claims</span>
-            <div className="font-display text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] mt-1">{claims.length}</div>
-            <div className="text-xs text-[#556585] dark:text-[#98A7C4] mt-1 truncate">Tracked in real-time</div>
-          </div>
-          <div className="p-3 bg-[#FFF1D2] dark:bg-[#2A2618] text-[#B87300] dark:text-[#FFB020] rounded-2xl shrink-0">
-            <FileText className="w-5 h-5 xl:w-6 xl:h-6" />
-          </div>
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 xl:gap-5">
+        <DashboardSummaryCard
+          title="Active Warranties"
+          description="Valid coverage in wallet"
+          value={activeWarrantiesCount}
+          footerText="Eligible for service claims"
+          icon={ShieldCheck}
+          illustration="warranty"
+          accent="amber"
+          to="/customer/warranties"
+        />
+        <DashboardSummaryCard
+          title="Total Warranties"
+          description="Multi-retailer records"
+          value={warranties.length}
+          footerText="Saved digital certificates"
+          icon={Store}
+          illustration="products"
+          accent="navy"
+          to="/customer/warranties"
+        />
+        <DashboardSummaryCard
+          title="Warranty Claims"
+          description="After-sales service status"
+          value={claims.length}
+          footerText="Tracked in real-time"
+          icon={FileText}
+          illustration="claims"
+          accent="steel"
+          to="/customer/claims"
+          className="col-span-2 w-[calc(50%-0.375rem)] mx-auto sm:col-span-1 sm:w-full sm:mx-0"
+        />
       </div>
 
       {/* Recent Digital Warranties */}
