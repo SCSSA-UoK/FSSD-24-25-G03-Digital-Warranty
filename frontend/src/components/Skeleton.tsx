@@ -81,21 +81,42 @@ export const DashboardSkeleton: React.FC<{ kpiCount?: number }> = ({ kpiCount = 
 
     {/* KPI Stat Cards */}
     <div
-      className={`grid grid-cols-1 sm:grid-cols-2 ${
-        kpiCount >= 4 ? 'xl:grid-cols-4' : 'lg:grid-cols-3'
-      } gap-4`}
+      className={`grid grid-cols-2 ${
+        kpiCount >= 4 ? 'xl:grid-cols-4' : 'sm:grid-cols-3'
+      } gap-3 sm:gap-4 xl:gap-5`}
     >
       {Array.from({ length: kpiCount }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl border border-[#E0CFAF] dark:border-[#263C6E] p-5 space-y-3"
+          className={`bg-[#FAF3E3] dark:bg-[#101D38] rounded-[20px] sm:rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] overflow-hidden flex flex-col justify-between min-w-0 ${
+            kpiCount === 3 && idx === 2
+              ? 'col-span-2 w-[calc(50%-0.375rem)] mx-auto sm:col-span-1 sm:w-full sm:mx-0'
+              : ''
+          }`}
         >
-          <div className="flex items-center justify-between">
-            <Skeleton className="w-24 h-3.5 rounded" />
-            <Skeleton className="w-9 h-9 rounded-xl" />
+          {/* Top & Middle Body */}
+          <div className="p-3 sm:p-4 xl:p-5 pb-2 sm:pb-3 space-y-4">
+            <div className="flex items-start gap-2.5 sm:gap-3">
+              <Skeleton className="w-9 h-9 min-[380px]:w-11 min-[380px]:h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl shrink-0" />
+              <div className="space-y-1.5 flex-1 min-w-0 pt-0.5">
+                <Skeleton className="w-4/5 h-3.5 rounded" />
+                <Skeleton className="w-3/5 h-2.5 rounded" />
+              </div>
+            </div>
+            <div className="flex items-end justify-between min-h-[58px] min-[380px]:min-h-[68px] sm:min-h-[78px]">
+              <Skeleton className="w-16 h-9 sm:h-10 rounded-lg" />
+              <Skeleton className="w-16 h-14 sm:w-20 sm:h-16 rounded-2xl" />
+            </div>
           </div>
-          <Skeleton className="w-16 h-7 rounded-md" />
-          <Skeleton className="w-32 h-3 rounded" />
+
+          {/* Bottom Footer Strip */}
+          <div className="px-3 py-2 sm:px-4 sm:py-2.5 border-t border-[#E0CFAF]/80 dark:border-[#243966] bg-[#F3E5C6]/45 dark:bg-[#0B152B]/50 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-1 min-w-0">
+              <Skeleton className="w-3.5 h-3.5 rounded-full shrink-0" />
+              <Skeleton className="w-24 sm:w-28 h-2.5 rounded" />
+            </div>
+            <Skeleton className="w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0" />
+          </div>
         </div>
       ))}
     </div>
@@ -210,28 +231,51 @@ export const TableSkeleton: React.FC<{
   label?: string;
 }> = ({ rows = 6, columns = 6, label = 'Loading records' }) => (
   <div role="status" aria-busy="true" aria-label={label} className="w-full overflow-hidden">
-    {/* Header bar */}
-    <div className="px-5 py-3.5 bg-[#EFE2C8]/70 dark:bg-[#16274B]/70 border-b border-[#E0CFAF] dark:border-[#243966] grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-      {Array.from({ length: columns }).map((_, c) => (
-        <Skeleton key={c} className="h-3 w-3/4 rounded" />
-      ))}
-    </div>
-    {/* Rows */}
-    <div className="divide-y divide-[#EADBC0] dark:divide-[#203460]">
-      {Array.from({ length: rows }).map((_, r) => (
-        <div
-          key={r}
-          className="px-5 py-4 grid gap-4 items-center"
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-        >
-          {Array.from({ length: columns }).map((_, c) => (
-            <div key={c} className="space-y-1.5">
-              <Skeleton className={`h-3.5 rounded ${c === 0 ? 'w-5/6' : c === columns - 1 ? 'w-16 ml-auto' : 'w-3/4'}`} />
-              {c === 0 && <Skeleton className="h-2.5 w-1/2 rounded" />}
+    {/* Mobile 2-column stacked skeleton */}
+    <div className="sm:hidden">
+      <div className="px-3.5 py-3.5 bg-[#EFE2C8]/70 dark:bg-[#16274B]/70 border-b border-[#E0CFAF] dark:border-[#243966] grid grid-cols-[1fr_auto] gap-3">
+        <Skeleton className="h-3 w-24 rounded" />
+        <Skeleton className="h-3 w-14 rounded" />
+      </div>
+      <div className="divide-y divide-[#EADBC0] dark:divide-[#203460]">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div key={r} className="px-3.5 py-3.5 grid grid-cols-[1fr_auto] gap-3 items-center">
+            <div className="space-y-1.5 min-w-0">
+              <Skeleton className="h-3.5 w-3/4 rounded" />
+              <Skeleton className="h-2.5 w-1/2 rounded" />
             </div>
-          ))}
-        </div>
-      ))}
+            <Skeleton className="h-6 w-16 rounded-full shrink-0" />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Tablet / Desktop multi-column skeleton */}
+    <div className="hidden sm:block">
+      <div
+        className="px-4 sm:px-5 py-3.5 bg-[#EFE2C8]/70 dark:bg-[#16274B]/70 border-b border-[#E0CFAF] dark:border-[#243966] grid gap-3 sm:gap-4"
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: columns }).map((_, c) => (
+          <Skeleton key={c} className="h-3 w-3/4 rounded" />
+        ))}
+      </div>
+      <div className="divide-y divide-[#EADBC0] dark:divide-[#203460]">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div
+            key={r}
+            className="px-4 sm:px-5 py-4 grid gap-3 sm:gap-4 items-center"
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: columns }).map((_, c) => (
+              <div key={c} className="space-y-1.5 min-w-0">
+                <Skeleton className={`h-3.5 rounded ${c === 0 ? 'w-5/6' : c === columns - 1 ? 'w-3/4 max-w-16 ml-auto' : 'w-3/4'}`} />
+                {c === 0 && <Skeleton className="h-2.5 w-1/2 rounded" />}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
     <span className="sr-only">{label}...</span>
   </div>

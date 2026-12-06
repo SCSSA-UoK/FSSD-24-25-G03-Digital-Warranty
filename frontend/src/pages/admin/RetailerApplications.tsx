@@ -213,7 +213,7 @@ export const RetailerApplications: React.FC = () => {
               setSelectedRetailer(r);
               setActionType('APPROVED');
             }}
-            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
+            className="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
           >
             Approve
           </button>
@@ -223,7 +223,7 @@ export const RetailerApplications: React.FC = () => {
               setSelectedRetailer(r);
               setActionType('REJECTED');
             }}
-            className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
+            className="px-2.5 sm:px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
           >
             Reject
           </button>
@@ -236,7 +236,7 @@ export const RetailerApplications: React.FC = () => {
             setSelectedRetailer(r);
             setActionType('SUSPENDED');
           }}
-          className="px-3.5 py-1.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
+          className="px-2.5 sm:px-3 py-1.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
         >
           Suspend
         </button>
@@ -248,7 +248,7 @@ export const RetailerApplications: React.FC = () => {
             setSelectedRetailer(r);
             setActionType('APPROVED');
           }}
-          className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
+          className="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-bold transition cursor-pointer shadow-2xs"
         >
           Reactivate
         </button>
@@ -330,15 +330,15 @@ export const RetailerApplications: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-[#36486B] dark:text-[#C4CEDF]">
+          <div className="w-full overflow-hidden">
+            <table className="w-full table-fixed text-left text-sm text-[#36486B] dark:text-[#C4CEDF]">
               <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966]">
                 <tr>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Retailer</th>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Contact</th>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Status</th>
-                  <th className="px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
-                  <th className="w-12 pr-5 py-3.5" aria-label="Open details" />
+                  <th className="w-auto px-3 sm:px-4 lg:px-5 py-3.5">Retailer</th>
+                  <th className="hidden md:table-cell md:w-[26%] lg:w-[25%] px-3 lg:px-5 py-3.5">Contact</th>
+                  <th className="hidden sm:table-cell sm:w-[23%] md:w-[17%] lg:w-[16%] px-3 lg:px-4 py-3.5">Status</th>
+                  <th className="hidden sm:table-cell sm:w-[28%] md:w-[21%] lg:w-[20%] px-3 lg:px-4 py-3.5 text-right">Actions</th>
+                  <th className="w-10 sm:w-12 pr-3 sm:pr-5 py-3.5" aria-label="Open details" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EADBC0] dark:divide-[#243966]">
@@ -365,9 +365,9 @@ export const RetailerApplications: React.FC = () => {
                           : 'hover:bg-[#F3E5C6]/65 dark:hover:bg-[#16274B]/55'
                       }`}
                     >
-                      <td className="px-6 py-4 align-middle">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-display font-bold text-xs shrink-0 overflow-hidden shadow-2xs">
+                      <td className="px-3 sm:px-4 lg:px-5 py-3.5 sm:py-4 align-middle">
+                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#142344] dark:bg-[#1B2C52] border border-[#243966] flex items-center justify-center text-[#FFB020] font-display font-bold text-xs shrink-0 overflow-hidden shadow-2xs">
                             {showAvatar ? (
                               <img
                                 src={getAccessibleImageUrl(r.profilePictureUrl)}
@@ -381,26 +381,45 @@ export const RetailerApplications: React.FC = () => {
                               <span>{getInitials(r.businessName)}</span>
                             )}
                           </div>
-                          <span className="font-display font-bold text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors truncate">
-                            {r.businessName}
-                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-display font-bold text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors truncate">
+                              {r.businessName}
+                            </div>
+                            <div className="md:hidden text-[11px] font-medium text-[#556585] dark:text-[#98A7C4] truncate mt-0.5">
+                              {r.contactEmail}
+                            </div>
+                            <div className="sm:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+                              {getStatusBadge(r.approvalStatus)}
+                            </div>
+                            {r.approvalStatus !== 'REJECTED' && (
+                              <div
+                                className="sm:hidden mt-2 flex flex-wrap items-center gap-1.5"
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => e.stopPropagation()}
+                              >
+                                {renderStatusActions(r)}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 align-middle text-xs font-medium text-[#394A6D] dark:text-[#C4CEDF] whitespace-nowrap">
-                        {r.contactEmail}
+                      <td className="hidden md:table-cell px-3 lg:px-5 py-4 align-middle text-xs font-medium text-[#394A6D] dark:text-[#C4CEDF]">
+                        <span className="block truncate" title={r.contactEmail}>
+                          {r.contactEmail}
+                        </span>
                       </td>
 
-                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                      <td className="hidden sm:table-cell px-3 lg:px-4 py-4 align-middle">
                         {getStatusBadge(r.approvalStatus)}
                       </td>
 
                       <td
-                        className="px-6 py-4 align-middle whitespace-nowrap text-right"
+                        className="hidden sm:table-cell px-3 lg:px-4 py-4 align-middle text-right"
                         onClick={(e) => e.stopPropagation()}
                         onKeyDown={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {r.approvalStatus === 'REJECTED' ? (
                             <span className="text-xs text-[#7E8AA4] dark:text-[#6679A3]">—</span>
                           ) : (
@@ -409,7 +428,7 @@ export const RetailerApplications: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="w-12 pr-5 py-4 align-middle text-right">
+                      <td className="w-10 sm:w-12 pr-3 sm:pr-5 py-4 align-middle text-right">
                         <span
                           aria-hidden="true"
                           className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-all ${

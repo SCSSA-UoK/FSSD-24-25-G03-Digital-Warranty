@@ -39,7 +39,7 @@ export const PlatformClaims: React.FC = () => {
       COMPLETED: 'bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60',
     };
     return (
-      <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${styles[status]}`}>
+      <span className={`inline-flex items-center justify-center text-center leading-tight text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full font-semibold break-words max-w-full ${styles[status]}`}>
         {status.replace(/_/g, ' ')}
       </span>
     );
@@ -114,7 +114,7 @@ export const PlatformClaims: React.FC = () => {
       </div>
 
       {/* Status Filter Pill Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-2">
         {statusPills.map((pill) => (
           <button
             key={pill.value}
@@ -140,33 +140,42 @@ export const PlatformClaims: React.FC = () => {
             No claims found matching filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-              <thead className="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
+          <div className="w-full overflow-hidden">
+            <table className="w-full table-fixed text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <thead className="bg-slate-50 dark:bg-slate-800/80 text-[11px] sm:text-xs uppercase text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-3.5">Product & Retailer</th>
-                  <th className="px-6 py-3.5">Customer</th>
-                  <th className="px-6 py-3.5">Issue Summary</th>
-                  <th className="px-6 py-3.5">Current Status</th>
-                  <th className="px-6 py-3.5">Submitted Date</th>
+                  <th className="w-auto px-3 sm:px-4 xl:px-5 py-3.5">Product & Retailer</th>
+                  <th className="hidden md:table-cell md:w-[25%] lg:w-[21%] px-3 sm:px-4 xl:px-5 py-3.5">Customer</th>
+                  <th className="hidden lg:table-cell lg:w-[25%] px-3 xl:px-5 py-3.5">Issue Summary</th>
+                  <th className="w-[110px] sm:w-[140px] lg:w-[16%] px-2.5 sm:px-4 xl:px-5 py-3.5">Current Status</th>
+                  <th className="hidden sm:table-cell sm:w-[106px] lg:w-[13%] px-3 sm:px-4 xl:px-5 py-3.5">Submitted Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {claims.map((c) => (
                   <tr key={c.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
-                    <td className="px-6 py-4">
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">{c.productName}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{c.retailerBusinessName}</div>
+                    <td className="px-3 sm:px-4 xl:px-5 py-3.5 sm:py-4 align-top sm:align-middle">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100 break-words">{c.productName}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{c.retailerBusinessName}</div>
+                      <div className="md:hidden text-[11px] text-slate-600 dark:text-slate-400 truncate mt-1">
+                        {c.customerName}{c.customerEmail ? ` · ${c.customerEmail}` : ''}
+                      </div>
+                      <p className="lg:hidden line-clamp-2 text-[11px] text-slate-500 dark:text-slate-400 mt-1 break-words">
+                        {c.issueDescription}
+                      </p>
+                      <div className="sm:hidden text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                        {new Date(c.createdAt).toLocaleDateString()}
+                      </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="font-medium text-slate-800 dark:text-slate-200">{c.customerName}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{c.customerEmail}</div>
+                    <td className="hidden md:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle">
+                      <div className="font-medium text-slate-800 dark:text-slate-200 truncate">{c.customerName}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate" title={c.customerEmail}>{c.customerEmail}</div>
                     </td>
-                    <td className="px-6 py-4 max-w-xs truncate text-xs text-slate-600 dark:text-slate-300">
-                      {c.issueDescription}
+                    <td className="hidden lg:table-cell px-3 xl:px-5 py-4 align-middle text-xs text-slate-600 dark:text-slate-300">
+                      <p className="line-clamp-2 break-words">{c.issueDescription}</p>
                     </td>
-                    <td className="px-6 py-4">{getStatusBadge(c.currentStatus)}</td>
-                    <td className="px-6 py-4 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-2.5 sm:px-4 xl:px-5 py-3.5 sm:py-4 align-top sm:align-middle">{getStatusBadge(c.currentStatus)}</td>
+                    <td className="hidden sm:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle text-xs text-slate-500 dark:text-slate-400">
                       {new Date(c.createdAt).toLocaleDateString()}
                     </td>
                   </tr>

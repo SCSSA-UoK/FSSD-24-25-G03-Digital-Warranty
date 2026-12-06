@@ -381,16 +381,16 @@ export const ProductManagement: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] lg:min-w-full text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
+          <div className="w-full overflow-hidden">
+            <table className="w-full table-fixed text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
               <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966] select-none">
                 <tr>
-                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Product</th>
-                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Price</th>
-                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Inventory</th>
-                  <th scope="col" className="px-6 py-3.5 whitespace-nowrap">Status</th>
-                  <th scope="col" className="px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
-                  <th scope="col" className="w-12 pr-5 py-3.5" aria-label="Open product details" />
+                  <th scope="col" className="w-auto px-3 sm:px-4 xl:px-6 py-3.5">Product</th>
+                  <th scope="col" className="hidden sm:table-cell sm:w-[22%] md:w-[17%] lg:w-[16%] px-3 sm:px-4 xl:px-5 py-3.5">Price</th>
+                  <th scope="col" className="hidden md:table-cell md:w-[21%] lg:w-[18%] px-3 sm:px-4 xl:px-5 py-3.5">Inventory</th>
+                  <th scope="col" className="hidden lg:table-cell lg:w-[14%] px-3 xl:px-5 py-3.5">Status</th>
+                  <th scope="col" className="w-[84px] sm:w-[96px] xl:w-[108px] px-2 sm:px-3 xl:px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="hidden sm:table-cell w-10 xl:w-12 pr-3 xl:pr-5 py-3.5" aria-label="Open product details" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EADBC0] dark:divide-[#243966] text-xs">
@@ -420,59 +420,93 @@ export const ProductManagement: React.FC = () => {
                       }`}
                     >
                       {/* Product */}
-                      <td className="px-6 py-4 align-middle">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] border border-[#DFCFAE] dark:border-[#2C4375] flex items-center justify-center text-[#142344] dark:text-[#FFB020] shrink-0">
+                      <td className="px-3 sm:px-4 xl:px-6 py-3.5 sm:py-4 align-middle">
+                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] border border-[#DFCFAE] dark:border-[#2C4375] flex items-center justify-center text-[#142344] dark:text-[#FFB020] shrink-0">
                             <Package className="w-4 h-4" />
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors leading-snug truncate">
                               {p.brand ? `${p.brand} ` : ''}{p.name}
                             </div>
                             <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] mt-0.5 truncate">
                               {p.category}
                             </div>
+                            <div className="sm:hidden font-display text-xs font-bold text-[#142344] dark:text-[#FAF3E3] tabular-nums mt-1">
+                              Rs {(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </div>
+                            <div className="lg:hidden flex flex-wrap items-center gap-1.5 mt-1.5">
+                              <span className="md:hidden inline-flex items-center">
+                                {(p.stockQuantity ?? 0) > 5 ? (
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    {p.stockQuantity} in stock
+                                  </span>
+                                ) : (p.stockQuantity ?? 0) > 0 ? (
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF4DA] dark:bg-amber-950/60 text-[#8F5800] dark:text-[#FFB020] border border-[#FAD37A] dark:border-amber-800/60">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                    {p.stockQuantity} left (Low)
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100/90 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300/70 dark:border-rose-800/60">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                    Out of stock
+                                  </span>
+                                )}
+                              </span>
+                              {p.active ? (
+                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                  Active
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                                  Deactivated
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </td>
 
                       {/* Price */}
-                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                      <td className="hidden sm:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle break-words">
                         <span className="font-display text-sm font-bold text-[#142344] dark:text-[#FAF3E3] tabular-nums">
                           Rs {(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </td>
 
                       {/* Inventory */}
-                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                      <td className="hidden md:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle">
                         {(p.stockQuantity ?? 0) > 5 ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            {p.stockQuantity} in stock
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                            <span>{p.stockQuantity} in stock</span>
                           </span>
                         ) : (p.stockQuantity ?? 0) > 0 ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-[#FEF4DA] dark:bg-amber-950/60 text-[#8F5800] dark:text-[#FFB020] border border-[#FAD37A] dark:border-amber-800/60">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            {p.stockQuantity} left (Low)
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF4DA] dark:bg-amber-950/60 text-[#8F5800] dark:text-[#FFB020] border border-[#FAD37A] dark:border-amber-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                            <span>{p.stockQuantity} left (Low)</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-rose-100/90 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300/70 dark:border-rose-800/60">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                            Out of stock
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100/90 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300/70 dark:border-rose-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                            <span>Out of stock</span>
                           </span>
                         )}
                       </td>
 
                       {/* Status */}
-                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                      <td className="hidden lg:table-cell px-3 xl:px-5 py-4 align-middle">
                         {p.active ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                             Deactivated
                           </span>
                         )}
@@ -480,15 +514,15 @@ export const ProductManagement: React.FC = () => {
 
                       {/* Actions */}
                       <td
-                        className="px-6 py-4 align-middle text-right whitespace-nowrap"
+                        className="px-2 sm:px-3 xl:px-5 py-4 align-middle text-right"
                         onClick={(e) => e.stopPropagation()}
                         onKeyDown={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-[#142344] text-[#142344] hover:text-[#FAF3E3] border border-[#D6C39E] dark:bg-[#1B2C52] dark:hover:bg-[#FFB020] dark:text-[#FAF3E3] dark:hover:text-[#0B152B] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-[#142344] text-[#142344] hover:text-[#FAF3E3] border border-[#D6C39E] dark:bg-[#1B2C52] dark:hover:bg-[#FFB020] dark:text-[#FAF3E3] dark:hover:text-[#0B152B] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
                             title="Edit Product"
                             aria-label="Edit product"
                           >
@@ -498,7 +532,7 @@ export const ProductManagement: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => promptDeactivate(p)}
-                              className="w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-rose-600 text-[#142344] hover:text-white border border-[#D6C39E] hover:border-rose-600 dark:bg-[#1B2C52] dark:hover:bg-rose-600 dark:text-[#FAF3E3] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-rose-600 text-[#142344] hover:text-white border border-[#D6C39E] hover:border-rose-600 dark:bg-[#1B2C52] dark:hover:bg-rose-600 dark:text-[#FAF3E3] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
                               title="Deactivate Product"
                               aria-label="Deactivate product"
                             >
@@ -508,7 +542,7 @@ export const ProductManagement: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => promptActivate(p)}
-                              className="w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-emerald-600 text-[#142344] hover:text-white border border-[#D6C39E] hover:border-emerald-600 dark:bg-[#1B2C52] dark:hover:bg-emerald-600 dark:text-[#FAF3E3] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
+                              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-[#EFE2C8] hover:bg-emerald-600 text-[#142344] hover:text-white border border-[#D6C39E] hover:border-emerald-600 dark:bg-[#1B2C52] dark:hover:bg-emerald-600 dark:text-[#FAF3E3] dark:border-[#2C4375] transition-all shadow-2xs active:scale-95 cursor-pointer"
                               title="Reactivate Product"
                               aria-label="Reactivate product"
                             >
@@ -519,7 +553,7 @@ export const ProductManagement: React.FC = () => {
                       </td>
 
                       {/* Trailing Row Open Indicator */}
-                      <td className="w-12 pr-5 py-4 align-middle text-right">
+                      <td className="hidden sm:table-cell w-10 xl:w-12 pr-3 xl:pr-5 py-4 align-middle text-right">
                         <span
                           aria-hidden="true"
                           className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-all ${

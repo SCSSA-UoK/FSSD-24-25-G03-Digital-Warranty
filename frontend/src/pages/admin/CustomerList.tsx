@@ -12,12 +12,13 @@ import {
   PauseCircle,
   AlertTriangle,
   RotateCcw,
-  Ban,
   FileCheck2,
   Shield,
   Clock,
   Info,
-  Trash2
+  Trash2,
+  Mail,
+  Phone
 } from 'lucide-react';
 
 export const CustomerList: React.FC = () => {
@@ -128,6 +129,111 @@ export const CustomerList: React.FC = () => {
   const inactiveCount = customers.filter((c) => c.accountStatus === 'INACTIVE' || c.accountStatus === 'DEACTIVATED').length;
   const suspendedCount = customers.filter((c) => c.accountStatus === 'SUSPENDED').length;
 
+  const renderStatusIndicator = (c: User, compact = false) => {
+    const isSuspended = c.accountStatus === 'SUSPENDED';
+    const isInactive = c.accountStatus === 'INACTIVE' || c.accountStatus === 'DEACTIVATED';
+    const isActive = c.accountStatus === 'ACTIVE' || !c.accountStatus;
+
+    return (
+      <>
+        {isActive && (
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              Active
+            </span>
+          </div>
+        )}
+        {isInactive && (
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+              <PauseCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              Inactive
+            </span>
+            {!compact && c.statusReason && (
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 break-words" title={c.statusReason}>
+                Reason: {c.statusReason}
+              </div>
+            )}
+          </div>
+        )}
+        {isSuspended && (
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+              <ShieldAlert className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+              Suspended
+            </span>
+            {!compact && c.statusReason && (
+              <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium break-words" title={c.statusReason}>
+                {c.statusReason}
+              </div>
+            )}
+          </div>
+        )}
+      </>
+    );
+  };
+
+  const renderCustomerActions = (c: User, mobile = false) => {
+    const isSuspended = c.accountStatus === 'SUSPENDED';
+    const isInactive = c.accountStatus === 'INACTIVE' || c.accountStatus === 'DEACTIVATED';
+    const isActive = c.accountStatus === 'ACTIVE' || !c.accountStatus;
+
+    const btnLayout = mobile
+      ? 'inline-flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-lg text-xs font-semibold'
+      : 'inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium';
+
+    return (
+      <>
+        {isActive && (
+          <button
+            onClick={() => openActionModal(c, 'SUSPEND')}
+            className={`${btnLayout} text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer`}
+            title="Suspend customer account immediately"
+          >
+            Suspend
+          </button>
+        )}
+
+        {isInactive && (
+          <>
+            <button
+              onClick={() => openActionModal(c, 'ACTIVATE')}
+              className={`${btnLayout} text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer`}
+              title="Reactivate customer account access"
+            >
+              <RotateCcw className="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" /> Reactivate
+            </button>
+            <button
+              onClick={() => openActionModal(c, 'SUSPEND')}
+              className={`${btnLayout} text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer`}
+            >
+              Suspend
+            </button>
+          </>
+        )}
+
+        {isSuspended && (
+          <button
+            onClick={() => openActionModal(c, 'ACTIVATE')}
+            className={`${btnLayout} text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer`}
+            title="Lift suspension and restore active status"
+          >
+            <RotateCcw className="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" /> Lift Suspension
+          </button>
+        )}
+
+        <button
+          onClick={() => openActionModal(c, 'DELETE')}
+          className={`${btnLayout} ${mobile && isInactive ? 'col-span-2 ' : ''}text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition cursor-pointer`}
+          title="Permanently remove customer account"
+        >
+          <Trash2 className="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" /> Remove
+        </button>
+      </>
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -196,12 +302,12 @@ export const CustomerList: React.FC = () => {
 
       {/* Filters & Search Toolbar */}
       <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-        <div className="flex flex-wrap gap-2 w-full md:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full md:w-auto">
           {(['ALL', 'ACTIVE', 'INACTIVE', 'SUSPENDED'] as const).map((status) => (
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${statusFilter === status
+              className={`px-3 py-2 sm:py-1.5 text-center rounded-lg text-xs font-medium transition cursor-pointer ${statusFilter === status
                 ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
@@ -219,12 +325,12 @@ export const CustomerList: React.FC = () => {
               placeholder="Search name, email, phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-slate-900 dark:focus:ring-indigo-500 focus:outline-none"
+              className="w-full pl-9 pr-3 py-2 sm:py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-slate-900 dark:focus:ring-indigo-500 focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg transition cursor-pointer"
+            className="px-3.5 py-2 sm:py-1.5 shrink-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg transition cursor-pointer"
           >
             Search
           </button>
@@ -241,38 +347,140 @@ export const CustomerList: React.FC = () => {
             No customer accounts found matching criteria.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-              <thead className="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase text-slate-400 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
+          <div className="w-full overflow-hidden">
+            <table className="w-full table-fixed text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <thead className="bg-slate-50 dark:bg-slate-800/80 text-[11px] sm:text-xs uppercase text-slate-400 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-3.5">Customer</th>
-                  <th className="px-6 py-3.5">Email & Phone</th>
-                  <th className="px-6 py-3.5">Preserved Records</th>
-                  <th className="px-6 py-3.5">Status Indicator</th>
-                  <th className="px-6 py-3.5 text-right">Access Controls</th>
+                  <th className="w-auto xl:w-[21%] px-3.5 sm:px-4 xl:px-5 py-3.5">
+                    <span className="sm:hidden">Customers</span>
+                    <span className="hidden sm:inline">Customer</span>
+                  </th>
+                  <th className="hidden md:table-cell md:w-[27%] xl:w-[23%] px-3 sm:px-4 xl:px-5 py-3.5">Email & Phone</th>
+                  <th className="hidden xl:table-cell xl:w-[21%] px-3 xl:px-5 py-3.5">Preserved Records</th>
+                  <th className="hidden sm:table-cell sm:w-[18%] md:w-[16%] xl:w-[14%] px-3 sm:px-4 xl:px-5 py-3.5">Status Indicator</th>
+                  <th className="hidden sm:table-cell sm:w-[28%] md:w-[24%] xl:w-[21%] px-3 sm:px-4 xl:px-5 py-3.5 text-right">Access Controls</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {customers.map((c) => {
                   const isSuspended = c.accountStatus === 'SUSPENDED';
                   const isInactive = c.accountStatus === 'INACTIVE' || c.accountStatus === 'DEACTIVATED';
-                  const isActive = c.accountStatus === 'ACTIVE' || !c.accountStatus;
 
                   return (
                     <tr key={c.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
-                      {/* Customer Name & Joined */}
-                      <td className="px-6 py-4">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">{c.name}</div>
-                        <div className="text-xs text-slate-400 dark:text-slate-500 flex items-center gap-1 mt-0.5">
-                          <Clock className="w-3 h-3" />
-                          Joined {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}
+                      {/* Customer Name, Joined & Mobile Metadata */}
+                      <td className="px-3.5 sm:px-4 xl:px-5 py-3.5 sm:py-4 align-top sm:align-middle">
+                        {/* Mobile View (< sm) */}
+                        <div className="sm:hidden space-y-2.5">
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div className="min-w-0 flex-1">
+                              <div className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug break-words">
+                                {c.name}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                                <Clock className="w-3 h-3 shrink-0" />
+                                <span>Joined {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</span>
+                              </div>
+                            </div>
+                            <div className="shrink-0">{renderStatusIndicator(c, true)}</div>
+                          </div>
+
+                          {c.statusReason && (isInactive || isSuspended) && (
+                            <div
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] break-words border ${
+                                isSuspended
+                                  ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 font-medium'
+                                  : 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300'
+                              }`}
+                            >
+                              {isInactive ? `Reason: ${c.statusReason}` : c.statusReason}
+                            </div>
+                          )}
+
+                          <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-2.5 space-y-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-1.5 min-w-0 flex-1">
+                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                <span className="text-xs font-medium text-slate-800 dark:text-slate-200 break-all leading-snug">
+                                  {c.email}
+                                </span>
+                              </div>
+                              <div className="shrink-0">
+                                {c.emailVerified ? (
+                                  <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Verified
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800">
+                                    <XCircle className="w-3 h-3 text-amber-600 dark:text-amber-400" /> Unverified
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                              <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>{c.phone || '—'}</span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <span className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60">
+                              <FileCheck2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                              {c.warrantiesCount ?? 0} Warranties
+                            </span>
+                            <span className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60">
+                              <Shield className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                              {c.claimsCount ?? 0} Claims
+                            </span>
+                          </div>
+
+                          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2">
+                            {renderCustomerActions(c, true)}
+                          </div>
+                        </div>
+
+                        {/* Tablet & Desktop View (sm+) */}
+                        <div className="hidden sm:block">
+                          <div className="font-semibold text-slate-900 dark:text-slate-100 break-words">{c.name}</div>
+                          <div className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1 mt-0.5">
+                            <Clock className="w-3 h-3 shrink-0" />
+                            <span>Joined {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</span>
+                          </div>
+
+                          <div className="md:hidden text-xs text-slate-700 dark:text-slate-300 break-all mt-1.5">
+                            {c.email}
+                          </div>
+                          <div className="md:hidden flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">{c.phone || '—'}</span>
+                            {c.emailVerified ? (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Verified
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800">
+                                <XCircle className="w-3 h-3 text-amber-600 dark:text-amber-400" /> Unverified
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="xl:hidden flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
+                              <FileCheck2 className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
+                              {c.warrantiesCount ?? 0} Warranties
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md font-semibold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                              <Shield className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                              {c.claimsCount ?? 0} Claims
+                            </span>
+                          </div>
                         </div>
                       </td>
 
                       {/* Contact & Verification */}
-                      <td className="px-6 py-4">
-                        <div className="text-slate-800 dark:text-slate-200">{c.email}</div>
-                        <div className="flex items-center gap-2 mt-1">
+                      <td className="hidden md:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle">
+                        <div className="text-slate-800 dark:text-slate-200 truncate" title={c.email}>{c.email}</div>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           <span className="text-xs font-mono text-slate-400 dark:text-slate-500">{c.phone || '—'}</span>
                           {c.emailVerified ? (
                             <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
@@ -287,14 +495,14 @@ export const CustomerList: React.FC = () => {
                       </td>
 
                       {/* Preserved Data Counters */}
-                      <td className="px-6 py-4">
+                      <td className="hidden xl:table-cell px-3 xl:px-5 py-4 align-middle">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
-                            <FileCheck2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                            <FileCheck2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                             {c.warrantiesCount ?? 0} Warranties
                           </span>
                           <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md font-semibold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
-                            <Shield className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                            <Shield className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                             {c.claimsCount ?? 0} Claims
                           </span>
                         </div>
@@ -302,93 +510,14 @@ export const CustomerList: React.FC = () => {
                       </td>
 
                       {/* Status Indicator */}
-                      <td className="px-6 py-4">
-                        {isActive && (
-                          <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                              Active
-                            </span>
-                          </div>
-                        )}
-                        {isInactive && (
-                          <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                              <PauseCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                              Inactive
-                            </span>
-                            {c.statusReason && (
-                              <div className="text-[11px] text-slate-500 dark:text-slate-400 max-w-[180px] truncate" title={c.statusReason}>
-                                Reason: {c.statusReason}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                        {isSuspended && (
-                          <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
-                              <ShieldAlert className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                              Suspended
-                            </span>
-                            {c.statusReason && (
-                              <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium max-w-[180px] truncate" title={c.statusReason}>
-                                {c.statusReason}
-                              </div>
-                            )}
-                          </div>
-                        )}
+                      <td className="hidden sm:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle">
+                        {renderStatusIndicator(c)}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {isActive && (
-                            <>
-                              <button
-                                onClick={() => openActionModal(c, 'SUSPEND')}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer"
-                                title="Suspend customer account immediately"
-                              >
-                                Suspend
-                              </button>
-                            </>
-                          )}
-
-                          {isInactive && (
-                            <>
-                              <button
-                                onClick={() => openActionModal(c, 'ACTIVATE')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer"
-                                title="Reactivate customer account access"
-                              >
-                                <RotateCcw className="w-3 h-3" /> Reactivate
-                              </button>
-                              <button
-                                onClick={() => openActionModal(c, 'SUSPEND')}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer"
-                              >
-                                Suspend
-                              </button>
-                            </>
-                          )}
-
-                          {isSuspended && (
-                            <button
-                              onClick={() => openActionModal(c, 'ACTIVATE')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer"
-                              title="Lift suspension and restore active status"
-                            >
-                              <RotateCcw className="w-3 h-3" /> Lift Suspension
-                            </button>
-                          )}
-
-                          <button
-                            onClick={() => openActionModal(c, 'DELETE')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition cursor-pointer"
-                            title="Permanently remove customer account"
-                          >
-                            <Trash2 className="w-3 h-3" /> Remove
-                          </button>
+                      <td className="hidden sm:table-cell px-3 sm:px-4 xl:px-5 py-4 text-right align-middle">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {renderCustomerActions(c)}
                         </div>
                       </td>
                     </tr>
@@ -477,12 +606,12 @@ export const CustomerList: React.FC = () => {
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-2">
               <button
                 type="button"
                 onClick={closeActionModal}
                 disabled={actionLoading}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer"
+                className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 sm:py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 sm:border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -490,7 +619,7 @@ export const CustomerList: React.FC = () => {
                 type="button"
                 onClick={handleStatusUpdate}
                 disabled={actionLoading}
-                className={`px-4 py-2 text-xs font-semibold text-white rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer ${actionType === 'DELETE'
+                className={`w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 text-xs font-semibold text-white rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer ${actionType === 'DELETE'
                   ? 'bg-rose-600 hover:bg-rose-700'
                   : actionType === 'SUSPEND'
                     ? 'bg-amber-600 hover:bg-amber-700'

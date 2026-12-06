@@ -195,7 +195,7 @@ export const AuditLogs: React.FC = () => {
   }, [logs]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="space-y-6 max-w-7xl mx-auto px-0 sm:px-2 lg:px-4 py-2 sm:py-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -384,16 +384,19 @@ export const AuditLogs: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="w-full overflow-hidden">
+            <table className="w-full table-fixed text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                  <th className="py-3.5 px-4">Timestamp</th>
-                  <th className="py-3.5 px-4">Actor</th>
-                  <th className="py-3.5 px-4">Action</th>
-                  <th className="py-3.5 px-4">Entity</th>
-                  <th className="py-3.5 px-4">Activity Details</th>
-                  <th className="py-3.5 px-4 text-right">Inspect</th>
+                  <th className="w-auto md:w-[18%] lg:w-[16%] xl:w-[15%] py-3.5 px-3 sm:px-4">
+                    <span className="md:hidden">Event</span>
+                    <span className="hidden md:inline">Timestamp</span>
+                  </th>
+                  <th className="hidden md:table-cell md:w-[24%] lg:w-[22%] xl:w-[19%] py-3.5 px-3">Actor</th>
+                  <th className="hidden md:table-cell md:w-[28%] lg:w-[24%] xl:w-[19%] py-3.5 px-3">Action</th>
+                  <th className="hidden lg:table-cell lg:w-[16%] xl:w-[13%] py-3.5 px-3">Entity</th>
+                  <th className="hidden xl:table-cell xl:w-[24%] py-3.5 px-3">Activity Details</th>
+                  <th className="w-[68px] sm:w-[82px] xl:w-[10%] py-3.5 px-2.5 sm:px-3 text-right">Inspect</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
@@ -406,19 +409,45 @@ export const AuditLogs: React.FC = () => {
                       key={log.id}
                       className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                     >
-                      {/* Timestamp */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          <span>{ts.relative}</span>
+                      {/* Timestamp (Desktop) / Compact Event Summary (Mobile) */}
+                      <td className="py-3 px-3 sm:px-4 align-top md:align-middle">
+                        <div className="hidden md:block">
+                          <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span className="truncate">{ts.relative}</span>
+                          </div>
+                          <div className="text-[10px] text-slate-400 dark:text-slate-500 font-mono break-words mt-0.5">
+                            {ts.formatted}
+                          </div>
                         </div>
-                        <div className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                          {ts.formatted}
+
+                        <div className="md:hidden space-y-1">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border break-all whitespace-normal leading-tight ${badgeStyle}`}
+                          >
+                            {log.action}
+                          </span>
+                          <div className="font-semibold text-slate-900 dark:text-slate-100 truncate" title={log.actorEmail}>
+                            {log.actorEmail || 'System / Anonymous'}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                            <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                              {getEntityIcon(log.entityType)}
+                              <span>{log.entityType || 'General'}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                              <span>{ts.relative}</span>
+                            </span>
+                          </div>
+                          <p className="line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300 break-words leading-snug">
+                            {log.details || 'No additional details captured'}
+                          </p>
                         </div>
                       </td>
 
                       {/* Actor */}
-                      <td className="py-3.5 px-4 max-w-[200px]">
+                      <td className="hidden md:table-cell py-3 px-3 align-middle">
                         <div className="font-semibold text-slate-900 dark:text-slate-100 truncate" title={log.actorEmail}>
                           {log.actorEmail || 'System / Anonymous'}
                         </div>
@@ -428,42 +457,45 @@ export const AuditLogs: React.FC = () => {
                       </td>
 
                       {/* Action */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="hidden md:table-cell py-3 px-3 align-middle">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeStyle}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border break-all whitespace-normal leading-tight ${badgeStyle}`}
                         >
                           {log.action}
                         </span>
+                        <p className="hidden md:block xl:hidden text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1" title={log.details}>
+                          {log.details || 'No additional details captured'}
+                        </p>
                       </td>
 
                       {/* Entity */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
-                          {getEntityIcon(log.entityType)}
-                          <span>{log.entityType || 'General'}</span>
+                      <td className="hidden lg:table-cell py-3 px-3 align-middle">
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200 min-w-0">
+                          <span className="shrink-0">{getEntityIcon(log.entityType)}</span>
+                          <span className="truncate">{log.entityType || 'General'}</span>
                         </div>
                         {log.entityId && (
-                          <div className="text-[10px] font-mono text-slate-400 truncate max-w-[120px]" title={log.entityId}>
+                          <div className="text-[10px] font-mono text-slate-400 truncate" title={log.entityId}>
                             {log.entityId}
                           </div>
                         )}
                       </td>
 
                       {/* Details */}
-                      <td className="py-3.5 px-4 max-w-xs xl:max-w-md">
-                        <p className="line-clamp-2 text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
+                      <td className="hidden xl:table-cell py-3 px-3 align-middle">
+                        <p className="line-clamp-2 text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed break-words">
                           {log.details || 'No additional details captured'}
                         </p>
                       </td>
 
                       {/* Inspect Action */}
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3 px-2.5 sm:px-3 text-right align-top md:align-middle">
                         <button
                           type="button"
                           onClick={() => setInspectLog(log)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition cursor-pointer"
                         >
-                          <Eye className="w-3 h-3" /> View
+                          <Eye className="w-3 h-3 shrink-0" /> View
                         </button>
                       </td>
                     </tr>

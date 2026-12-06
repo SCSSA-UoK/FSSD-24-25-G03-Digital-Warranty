@@ -281,7 +281,7 @@ export const PurchaseList: React.FC = () => {
 
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: 'ALL' as const, label: `All (${totalCount})` },
             { id: 'WARRANTY' as const, label: `Warranties (${warrantyCount})` },
@@ -360,16 +360,16 @@ export const PurchaseList: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
+          <div className="w-full overflow-hidden">
+            <table className="w-full table-fixed text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
               <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966] select-none">
                 <tr>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Product</th>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Customer</th>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Sale Date</th>
-                  <th className="px-6 py-3.5 whitespace-nowrap">Warranty</th>
-                  <th className="px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
-                  <th className="w-12 pr-5 py-3.5" aria-label="Open purchase details" />
+                  <th className="w-auto px-3 sm:px-4 xl:px-5 py-3.5">Product</th>
+                  <th className="hidden md:table-cell md:w-[24%] lg:w-[22%] px-3 sm:px-4 xl:px-5 py-3.5">Customer</th>
+                  <th className="hidden lg:table-cell lg:w-[13%] px-3 xl:px-4 py-3.5">Sale Date</th>
+                  <th className="hidden sm:table-cell sm:w-[24%] md:w-[20%] lg:w-[18%] px-2.5 sm:px-3 xl:px-4 py-3.5">Warranty</th>
+                  <th className="w-[92px] sm:w-[104px] xl:w-[114px] px-2 sm:px-3 xl:px-5 py-3.5 text-right">Actions</th>
+                  <th className="hidden sm:table-cell w-10 xl:w-12 pr-3 xl:pr-5 py-3.5" aria-label="Open purchase details" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EADBC0] dark:divide-[#243966] text-xs">
@@ -397,71 +397,92 @@ export const PurchaseList: React.FC = () => {
                       }`}
                     >
                       {/* Product & Reference */}
-                      <td className="px-6 py-4 align-middle">
-                        <div className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors leading-snug">
+                      <td className="px-3 sm:px-4 xl:px-5 py-3.5 sm:py-4 align-middle">
+                        <div className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3] group-hover:text-[#142344] dark:group-hover:text-[#FFB020] transition-colors leading-snug truncate">
                           {p.productName}
                         </div>
-                        <div className="text-[11px] font-mono text-[#556585] dark:text-[#98A7C4] mt-0.5">
+                        <div className="text-[11px] font-mono text-[#556585] dark:text-[#98A7C4] mt-0.5 truncate">
                           {p.purchaseReference}
+                        </div>
+                        <div className="md:hidden text-[11px] text-[#556585] dark:text-[#98A7C4] truncate mt-1">
+                          {p.customerEmail || 'Walk-in Buyer'}
+                        </div>
+                        <div className="lg:hidden flex flex-wrap items-center gap-1.5 mt-1.5">
+                          <span className="text-[11px] font-semibold text-[#142344] dark:text-[#FAF3E3]">
+                            {p.purchaseDate}
+                          </span>
+                          <span className="sm:hidden inline-flex items-center">
+                            {hasWarranty ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                                <ShieldCheck className="w-3 h-3" /> Digital Warranty
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
+                                <ShieldAlert className="w-3 h-3" /> Bill Only
+                              </span>
+                            )}
+                          </span>
                         </div>
                       </td>
 
                       {/* Customer */}
-                      <td className="px-6 py-4 align-middle">
+                      <td className="hidden md:table-cell px-3 sm:px-4 xl:px-5 py-4 align-middle">
                         {p.customerEmail ? (
                           <span
-                            className="text-xs font-medium text-[#394A6D] dark:text-[#C4CEDF] block truncate max-w-[180px]"
+                            className="text-xs font-medium text-[#394A6D] dark:text-[#C4CEDF] block truncate"
                             title={p.customerEmail}
                           >
                             {p.customerEmail}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#556585] dark:text-[#98A7C4] bg-[#EFE2C8] dark:bg-[#1B2C52] px-2.5 py-0.5 rounded-full">
-                            <User className="w-3 h-3" /> Walk-in Buyer
+                            <User className="w-3 h-3 shrink-0" /> Walk-in Buyer
                           </span>
                         )}
                       </td>
 
                       {/* Sale Date */}
-                      <td className="px-6 py-4 align-middle whitespace-nowrap text-xs font-semibold text-[#142344] dark:text-[#FAF3E3]">
+                      <td className="hidden lg:table-cell px-3 xl:px-4 py-4 align-middle text-xs font-semibold text-[#142344] dark:text-[#FAF3E3]">
                         {p.purchaseDate}
                       </td>
 
                       {/* Warranty Status */}
-                      <td className="px-6 py-4 align-middle whitespace-nowrap">
+                      <td className="hidden sm:table-cell px-2.5 sm:px-3 xl:px-4 py-4 align-middle">
                         {hasWarranty ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
-                            <ShieldCheck className="w-3 h-3" /> Digital Warranty
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60">
+                            <ShieldCheck className="w-3 h-3 shrink-0" />
+                            <span>Digital Warranty</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
-                            <ShieldAlert className="w-3 h-3" /> Bill Only
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#36486B] dark:text-[#C4CEDF] border border-[#D6C39E] dark:border-[#2C4375]">
+                            <ShieldAlert className="w-3 h-3 shrink-0" />
+                            <span>Bill Only</span>
                           </span>
                         )}
                       </td>
 
                       {/* Actions */}
                       <td
-                        className="px-6 py-4 align-middle text-right whitespace-nowrap"
+                        className="px-2 sm:px-3 xl:px-5 py-4 align-middle text-right"
                         onClick={(e) => e.stopPropagation()}
                         onKeyDown={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-1.5">
                           {p.warranty?.qrToken ? (
                             <Link
                               to={`/verify/${p.warranty.qrToken}`}
-                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] transition shadow-2xs"
+                              className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#0B152B] transition shadow-2xs"
                               title="Open public warranty verification page"
                             >
-                              <QrCode className="w-3.5 h-3.5" /> Verify
+                              <QrCode className="w-3.5 h-3.5 shrink-0" /> Verify
                             </Link>
                           ) : p.billId ? (
                             <Link
                               to="/retailer/bills"
-                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#D6C39E] dark:border-[#2C4375] bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] hover:bg-[#E7D5AE] dark:hover:bg-[#243966] transition"
+                              className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full border border-[#D6C39E] dark:border-[#2C4375] bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] hover:bg-[#E7D5AE] dark:hover:bg-[#243966] transition"
                               title="View POS invoice receipt"
                             >
-                              <Receipt className="w-3.5 h-3.5" /> Receipt
+                              <Receipt className="w-3.5 h-3.5 shrink-0" /> Receipt
                             </Link>
                           ) : (
                             <span className="text-xs text-[#7E8AA4] dark:text-[#6679A3]">—</span>
@@ -470,7 +491,7 @@ export const PurchaseList: React.FC = () => {
                       </td>
 
                       {/* Trailing Row Open Indicator */}
-                      <td className="w-12 pr-5 py-4 align-middle text-right">
+                      <td className="hidden sm:table-cell w-10 xl:w-12 pr-3 xl:pr-5 py-4 align-middle text-right">
                         <span
                           aria-hidden="true"
                           className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-all ${
