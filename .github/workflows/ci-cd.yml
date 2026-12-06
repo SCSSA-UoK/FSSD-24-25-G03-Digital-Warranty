@@ -142,14 +142,26 @@ jobs:
 
       - name: Pull images and restart containers on EC2
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: ${{ secrets.EC2_SSH_PORT || 22 }}
+          envs: BACKEND_ENV
           script: |
             set -e
             cd "${{ vars.EC2_APP_DIR || '/home/ubuntu/warrantrack' }}"
+
+            if [ -n "$BACKEND_ENV" ]; then
+              mkdir -p backend
+              printf '%s\n' "$BACKEND_ENV" > backend/.env
+              chmod 600 backend/.env
+            elif [ ! -f backend/.env ]; then
+              echo "ERROR: backend/.env is missing and BACKEND_ENV secret is not set."
+              exit 1
+            fi
 
             AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
             export ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com"
