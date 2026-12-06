@@ -61,9 +61,9 @@ export const PublicVerify: React.FC = () => {
 
   if (error || !warranty) {
     return (
-      <div className="min-h-screen bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots py-12 px-4 transition-colors relative overflow-hidden">
+      <div className="min-h-[100dvh] bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots flex items-center justify-center p-3 sm:p-4 transition-colors relative overflow-hidden">
         <AuthGeometricBackdrop />
-        <div className="relative z-10 max-w-md mx-auto p-8 bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-rose-300 dark:border-rose-800/60 shadow-xl text-center space-y-4">
+        <div className="relative z-10 max-w-md w-full mx-auto p-6 sm:p-8 bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-rose-300 dark:border-rose-800/60 shadow-xl text-center space-y-4">
           <button
             type="button"
             onClick={handleClose}
@@ -101,12 +101,12 @@ export const PublicVerify: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots py-8 sm:py-14 px-3 sm:px-4 transition-colors relative overflow-hidden">
+    <div className="min-h-[100dvh] bg-[#F3E5C6] dark:bg-[#080F1E] bg-linen-dots flex items-center justify-center p-3 sm:p-4 transition-colors relative overflow-hidden">
       <AuthGeometricBackdrop />
 
-      <div className="relative z-10 max-w-lg mx-auto bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.28)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] overflow-hidden animate-reveal">
+      <div className="relative z-10 w-full max-w-xl mx-auto bg-[#FAF3E3] dark:bg-[#101D38] rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.28)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] overflow-hidden animate-reveal">
         {/* Header Banner */}
-        <div className="relative bg-[#142344] dark:bg-[#080F1E] p-6 sm:p-7 text-[#FAF3E3] text-center flex flex-col items-center gap-2.5 overflow-hidden border-b border-[#243966]">
+        <div className="relative bg-[#142344] dark:bg-[#080F1E] px-5 py-5 sm:px-7 sm:py-6 text-[#FAF3E3] text-center flex flex-col items-center gap-2 overflow-hidden border-b border-[#243966]">
           <div
             className="pointer-events-none absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-[#FFB020]/15"
             aria-hidden="true"
@@ -115,7 +115,7 @@ export const PublicVerify: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
-            className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FAF3E3] transition cursor-pointer flex items-center justify-center"
+            className="absolute top-3.5 right-3.5 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FAF3E3] transition cursor-pointer flex items-center justify-center"
             title="Close verification"
             aria-label="Close verification"
           >
@@ -123,84 +123,86 @@ export const PublicVerify: React.FC = () => {
           </button>
 
           <div
-            className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${
+            className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
               warranty.currentlyValid
                 ? 'bg-[#FFB020] text-[#142344]'
                 : 'bg-rose-500 text-white'
             }`}
           >
             {warranty.currentlyValid ? (
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-3.5 h-3.5" />
             ) : (
-              <Clock className="w-4 h-4" />
+              <Clock className="w-3.5 h-3.5" />
             )}
             <span>{warranty.currentlyValid ? 'Verified Active' : 'Expired'}</span>
           </div>
 
-          <div className="flex items-center gap-2 mt-1">
-            <ShieldCheck className="w-6 h-6 text-[#FFB020]" />
+          <div className="flex items-center gap-2 mt-0.5">
+            <ShieldCheck className="w-6 h-6 text-[#FFB020] shrink-0" />
             <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
               {warranty.currentlyValid ? 'Valid Warranty Verified' : 'Warranty Expired'}
             </h2>
           </div>
-          <p className="text-xs text-[#C4CEDF]">
+          <p className="text-[11px] text-[#C4CEDF]">
             Official digital record from WarranTrack Platform
           </p>
         </div>
 
         {/* Non-sensitive Public Details */}
-        <div className="p-4 sm:p-7 space-y-5">
-          <div className="flex items-start gap-3.5 pb-4 border-b border-[#E5D6B8] dark:border-[#243966]">
-            <div className="p-2.5 bg-[#EFE2C8] dark:bg-[#1B2C52] rounded-xl text-[#142344] dark:text-[#FFB020] shrink-0">
-              <Package className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider">
-                Product
+        <div className="p-5 sm:px-7 sm:py-6 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-4 border-b border-[#E5D6B8] dark:border-[#243966]">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="p-2.5 bg-[#EFE2C8] dark:bg-[#1B2C52] rounded-xl text-[#142344] dark:text-[#FFB020] shrink-0">
+                <Package className="w-5 h-5" />
               </div>
-              <div className="font-display font-extrabold text-base text-[#142344] dark:text-[#FAF3E3] break-words">
-                {warranty.productBrand} {warranty.productName}
-              </div>
-              <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC] break-words">
-                Model: {warranty.productModel}
-              </div>
-              {warranty.serialNumber && (
-                <div className="mt-1.5 inline-flex items-center text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F3E5C6] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2B4378] break-all">
-                  S/N: {warranty.serialNumber}
+              <div className="min-w-0">
+                <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider">
+                  Product
                 </div>
-              )}
+                <div className="font-display font-extrabold text-sm sm:text-[15px] text-[#142344] dark:text-[#FAF3E3] leading-snug break-words">
+                  {warranty.productBrand} {warranty.productName}
+                </div>
+                <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC] break-words">
+                  Model: {warranty.productModel}
+                </div>
+                {warranty.serialNumber && (
+                  <div className="mt-1 inline-flex items-center text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#F3E5C6] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2B4378] break-all">
+                    S/N: {warranty.serialNumber}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="p-2.5 bg-[#EFE2C8] dark:bg-[#1B2C52] rounded-xl text-[#142344] dark:text-[#FFB020] shrink-0">
+                <Store className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider">
+                  Authorized Retailer
+                </div>
+                <div className="font-bold text-sm sm:text-[15px] text-[#142344] dark:text-[#FAF3E3] leading-snug break-words">
+                  {warranty.retailerBusinessName}
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-start gap-3.5 pb-4 border-b border-[#E5D6B8] dark:border-[#243966]">
-            <div className="p-2.5 bg-[#EFE2C8] dark:bg-[#1B2C52] rounded-xl text-[#142344] dark:text-[#FFB020] shrink-0">
-              <Store className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider">
-                Authorized Retailer
+          <div className="grid grid-cols-2 gap-3.5">
+            <div className="px-3.5 py-3 rounded-xl bg-[#F3E5C6] dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966]">
+              <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#142344] dark:text-[#FFB020] shrink-0" /> Start Date
               </div>
-              <div className="font-bold text-[#142344] dark:text-[#FAF3E3] break-words">
-                {warranty.retailerBusinessName}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#E5D6B8] dark:border-[#243966]">
-            <div className="p-3.5 rounded-2xl bg-[#F3E5C6] dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966]">
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#142344] dark:text-[#FFB020]" /> Start Date
-              </div>
-              <div className="font-bold text-[#142344] dark:text-[#FAF3E3] mt-1">
+              <div className="font-bold text-xs sm:text-sm text-[#142344] dark:text-[#FAF3E3] mt-1">
                 {warranty.startDate}
               </div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[#F3E5C6] dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966]">
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#142344] dark:text-[#FFB020]" /> Expiry Date (Inclusive)
+            <div className="px-3.5 py-3 rounded-xl bg-[#F3E5C6] dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966]">
+              <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#142344] dark:text-[#FFB020] shrink-0" /> Expiry Date (Inclusive)
               </div>
               <div
-                className={`font-bold mt-1 ${
+                className={`font-bold text-xs sm:text-sm mt-1 ${
                   warranty.currentlyValid
                     ? 'text-emerald-700 dark:text-emerald-400'
                     : 'text-rose-600 dark:text-rose-400'
@@ -213,16 +215,16 @@ export const PublicVerify: React.FC = () => {
 
           {warranty.termsSummary && (
             <div>
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider mb-1.5">
+              <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider mb-1">
                 Coverage Terms
               </div>
-              <p className="text-xs text-[#36486B] dark:text-[#C4CEDF] bg-[#F3E5C6] dark:bg-[#0D182E] p-3.5 rounded-2xl border border-[#E0CFAF] dark:border-[#243966] leading-relaxed">
+              <p className="text-xs text-[#36486B] dark:text-[#C4CEDF] bg-[#F3E5C6] dark:bg-[#0D182E] px-3.5 py-3 rounded-xl border border-[#E0CFAF] dark:border-[#243966] leading-relaxed line-clamp-4">
                 {warranty.termsSummary}
               </p>
             </div>
           )}
 
-          <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] text-center pt-1">
+          <div className="text-[11px] text-[#556585] dark:text-[#98A7C4] text-center pt-2.5 border-t border-[#E5D6B8]/70 dark:border-[#243966]">
             Privacy Protection: Customer contact details and internal IDs are withheld in accordance with privacy requirements.
           </div>
         </div>

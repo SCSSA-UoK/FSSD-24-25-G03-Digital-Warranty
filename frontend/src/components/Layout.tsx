@@ -21,6 +21,12 @@ export const Layout: React.FC = () => {
   );
 
   const isLandingRoute = location.pathname === '/';
+  const isAuthRoute =
+    location.pathname === '/login' ||
+    location.pathname === '/register' ||
+    location.pathname === '/register/retailer' ||
+    location.pathname === '/forgot-password' ||
+    location.pathname === '/verify-email';
 
   return (
     <div className="min-h-[100dvh] overflow-x-clip flex flex-col bg-[#F3E5C6] dark:bg-[#080F1E] text-[#142344] dark:text-[#FAF3E3] transition-colors duration-200">
@@ -85,6 +91,10 @@ export const Layout: React.FC = () => {
         </div>
       ) : isLandingRoute ? (
         <main className="flex-1 w-full min-w-0">
+          <Outlet />
+        </main>
+      ) : isAuthRoute ? (
+        <main className="min-h-[calc(100dvh-65px)] sm:min-h-[calc(100dvh-71px)] bg-linen-dots relative overflow-hidden flex items-center justify-center px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 min-w-0">
           <Outlet />
         </main>
       ) : (

@@ -211,31 +211,31 @@ export const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <div className="relative py-4 sm:py-8">
+    <>
       <AuthGeometricBackdrop />
 
-      <div className="relative z-10 w-full max-w-md mx-auto bg-[#FAF3E3] dark:bg-[#101D38] p-6 sm:p-9 rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.22)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] text-center transition-colors animate-reveal">
+      <div className="relative z-10 w-full max-w-[460px] mx-auto bg-[#FAF3E3] dark:bg-[#101D38] p-5 sm:px-7 sm:py-5 rounded-[2rem] border border-[#E0CFAF] dark:border-[#283F70] shadow-[0_24px_60px_-24px_rgba(20,35,68,0.22)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] text-center transition-colors animate-reveal">
         {/* Icon */}
-        <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] w-13 h-13 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#243966]">
+        <div className="relative bg-[#142344] dark:bg-[#1B2C52] text-[#FFB020] w-11 h-11 rounded-2xl flex items-center justify-center mx-auto mb-2.5 border border-[#243966]">
           {step === 'SUCCESS' ? (
-            <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
           ) : step === 'SET_PASSWORD' ? (
-            <Lock className="w-6 h-6" />
+            <Lock className="w-5 h-5" />
           ) : (
-            <KeyRound className="w-6 h-6" />
+            <KeyRound className="w-5 h-5" />
           )}
           <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#142344]" />
         </div>
 
         {/* Header */}
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
+        <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
           {step === 'REQUEST' && 'Reset Password'}
           {step === 'VERIFY_OTP' && 'Verify Reset Code'}
           {step === 'SET_PASSWORD' && 'Create New Password'}
           {step === 'SUCCESS' && 'Password Reset Complete'}
         </h2>
 
-        <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-1.5 mb-5">
+        <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-1 mb-3.5">
           {step === 'REQUEST' &&
             'Enter your primary registered account email address to receive a secure 6-digit verification code.'}
           {step === 'VERIFY_OTP' && (
@@ -252,7 +252,7 @@ export const ForgotPassword: React.FC = () => {
 
         {/* Step Progress Pills */}
         {step !== 'SUCCESS' && (
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-6">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4">
             <div
               className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition ${
                 step === 'REQUEST'
@@ -292,7 +292,7 @@ export const ForgotPassword: React.FC = () => {
 
         {/* Success Message Banner */}
         {message && (
-          <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-2xl text-xs sm:text-sm flex items-start gap-2.5 text-left animate-in fade-in duration-150">
+          <div className="mb-3 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-2xl text-xs sm:text-sm flex items-start gap-2.5 text-left animate-in fade-in duration-150">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
             <span className="break-words leading-relaxed">{message}</span>
           </div>
@@ -300,7 +300,7 @@ export const ForgotPassword: React.FC = () => {
 
         {/* Error Message Banner */}
         {error && (
-          <div className="mb-4 p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 rounded-2xl text-xs sm:text-sm flex items-start gap-2.5 text-left animate-in fade-in duration-150">
+          <div className="mb-3 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 rounded-2xl text-xs sm:text-sm flex items-start gap-2.5 text-left animate-in fade-in duration-150">
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
             <span className="break-words leading-relaxed">{error}</span>
           </div>
@@ -308,8 +308,8 @@ export const ForgotPassword: React.FC = () => {
 
         {/* STEP 1: Request OTP */}
         {step === 'REQUEST' && (
-          <form onSubmit={handleRequestOtp} className="space-y-4 text-left">
-            <div className="p-3.5 bg-[#F3E5C6] dark:bg-[#1B2C52] border border-[#FFB020]/50 rounded-2xl text-xs text-[#142344] dark:text-[#FAF3E3] flex items-start gap-2.5">
+          <form onSubmit={handleRequestOtp} className="space-y-3 text-left">
+            <div className="p-3 bg-[#F3E5C6] dark:bg-[#1B2C52] border border-[#FFB020]/50 rounded-2xl text-xs text-[#142344] dark:text-[#FAF3E3] flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-[#B87300] dark:text-[#FFB020] shrink-0 mt-0.5" />
               <div className="leading-relaxed">
                 <strong>Primary Email Required:</strong> Password reset verification codes are sent{' '}
@@ -319,7 +319,7 @@ export const ForgotPassword: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1">
                 Primary Registered Email Address
               </label>
               <div className="relative">
@@ -328,18 +328,18 @@ export const ForgotPassword: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
                   placeholder="primary@example.com"
                   autoFocus
                 />
-                <Mail className="w-4 h-4 absolute left-3 top-3 text-[#556585] dark:text-[#98A7C4]" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#556585] dark:text-[#98A7C4]" />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading || !email.trim()}
-              className="w-full py-3.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <div className="flex items-center gap-2">
@@ -357,8 +357,8 @@ export const ForgotPassword: React.FC = () => {
 
         {/* STEP 2: Verify 6-digit OTP */}
         {step === 'VERIFY_OTP' && (
-          <form onSubmit={handleVerifyOtp} className="space-y-4 text-left">
-            <div className="p-3.5 bg-[#EFE2C8] dark:bg-[#1B2C52] border border-[#D6C39E] dark:border-[#243966] rounded-2xl text-xs flex items-center justify-between gap-2">
+          <form onSubmit={handleVerifyOtp} className="space-y-3 text-left">
+            <div className="p-3 bg-[#EFE2C8] dark:bg-[#1B2C52] border border-[#D6C39E] dark:border-[#243966] rounded-2xl text-xs flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-[#556585] dark:text-[#98A7C4] block text-[11px]">Primary Email:</span>
                 <span className="font-bold text-[#142344] dark:text-[#FAF3E3] truncate block">
@@ -379,7 +379,7 @@ export const ForgotPassword: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1">
                 6-Digit Verification Code
               </label>
               <input
@@ -388,7 +388,7 @@ export const ForgotPassword: React.FC = () => {
                 maxLength={6}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full px-3 sm:px-4 py-3 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-xl sm:text-2xl font-mono font-bold tracking-[0.2em] sm:tracking-[0.35em] text-center"
+                className="w-full px-3 sm:px-4 py-2.5 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-xl sm:text-2xl font-mono font-bold tracking-[0.2em] sm:tracking-[0.35em] text-center"
                 placeholder="••••••"
                 autoFocus
               />
@@ -424,7 +424,7 @@ export const ForgotPassword: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex gap-2.5 pt-2">
+            <div className="flex gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -432,14 +432,14 @@ export const ForgotPassword: React.FC = () => {
                   setError(null);
                   setMessage(null);
                 }}
-                className="px-4 py-3 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center gap-1 cursor-pointer"
+                className="px-4 py-2.5 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back
               </button>
               <button
                 type="submit"
                 disabled={loading || otp.trim().length !== 6 || expiresIn <= 0}
-                className="flex-1 py-3 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">
@@ -458,14 +458,14 @@ export const ForgotPassword: React.FC = () => {
 
         {/* STEP 3: Set New Password */}
         {step === 'SET_PASSWORD' && (
-          <form onSubmit={handleResetPassword} className="space-y-4 text-left">
-            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+          <form onSubmit={handleResetPassword} className="space-y-3 text-left">
+            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>OTP verified for primary account <strong>{email}</strong>. Please enter your new password.</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1">
                 New Password (Min 6 chars)
               </label>
               <div className="relative">
@@ -475,14 +475,14 @@ export const ForgotPassword: React.FC = () => {
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
+                  className="w-full pl-4 pr-10 py-2 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
                   placeholder="••••••••"
                   autoFocus
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-2.5 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
                   title={showNewPassword ? 'Hide password' : 'Show password'}
                   tabIndex={-1}
                 >
@@ -492,7 +492,7 @@ export const ForgotPassword: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1">
                 Confirm New Password
               </label>
               <div className="relative">
@@ -502,13 +502,13 @@ export const ForgotPassword: React.FC = () => {
                   minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
+                  className="w-full pl-4 pr-10 py-2 rounded-xl border border-[#D6C39E] dark:border-[#283E6B] text-sm"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-2.5 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#556585] hover:text-[#142344] dark:text-[#98A7C4] dark:hover:text-[#FFB020] focus:outline-none transition p-0.5 cursor-pointer"
                   title={showConfirmPassword ? 'Hide password' : 'Show password'}
                   tabIndex={-1}
                 >
@@ -517,7 +517,7 @@ export const ForgotPassword: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex gap-2.5 pt-2">
+            <div className="flex gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -525,14 +525,14 @@ export const ForgotPassword: React.FC = () => {
                   setError(null);
                   setMessage(null);
                 }}
-                className="px-4 py-3 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center gap-1 cursor-pointer"
+                className="px-4 py-2.5 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back
               </button>
               <button
                 type="submit"
                 disabled={loading || !newPassword || newPassword.length < 6 || !confirmPassword}
-                className="flex-1 py-3 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">
@@ -551,13 +551,13 @@ export const ForgotPassword: React.FC = () => {
 
         {/* STEP 4: Success */}
         {step === 'SUCCESS' && (
-          <div className="space-y-4 pt-2">
+          <div className="space-y-3.5 pt-1">
             <p className="text-xs text-[#556585] dark:text-[#98A7C4]">
               You will be redirected to the sign-in page shortly.
             </p>
             <Link
               to="/login"
-              className="w-full py-3 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition flex items-center justify-center gap-2 shadow-xs cursor-pointer text-sm"
+              className="w-full py-2.5 px-5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full transition flex items-center justify-center gap-2 shadow-xs cursor-pointer text-sm"
             >
               Sign In With New Password
             </Link>
@@ -565,7 +565,7 @@ export const ForgotPassword: React.FC = () => {
         )}
 
         {/* Footer Link */}
-        <div className="mt-6 pt-5 border-t border-[#E5D6B8] dark:border-[#243966] text-xs text-[#556585] dark:text-[#98A7C4]">
+        <div className="mt-4 pt-3.5 border-t border-[#E5D6B8] dark:border-[#243966] text-xs text-[#556585] dark:text-[#98A7C4]">
           <Link
             to="/login"
             className="text-[#142344] dark:text-[#FFB020] font-bold hover:underline inline-flex items-center gap-1"
@@ -574,6 +574,6 @@ export const ForgotPassword: React.FC = () => {
           </Link>
         </div>
       </div>
-    </div>
+    </>
   );
 };
