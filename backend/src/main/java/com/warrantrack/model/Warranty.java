@@ -5,13 +5,17 @@ import com.warrantrack.model.enums.WarrantyUnit;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Document(collection = "warranties")
+@CompoundIndex(name = "warranty_status_expiry_idx", def = "{'status': 1, 'expiryDate': 1}")
 public class Warranty {
 
     @Id
@@ -44,6 +48,8 @@ public class Warranty {
 
     @Indexed(unique = true, sparse = true)
     private String qrToken;
+
+    private Set<String> sentReminders = new HashSet<>();
 
     @CreatedDate
     private Instant createdAt;
@@ -201,6 +207,28 @@ public class Warranty {
         this.updatedAt = updatedAt;
     }
 
+    public Set<String> getSentReminders() {
+        if (this.sentReminders == null) {
+            this.sentReminders = new HashSet<>();
+        }
+        return this.sentReminders;
+    }
+
+    public void setSentReminders(Set<String> sentReminders) {
+        this.sentReminders = sentReminders != null ? new HashSet<>(sentReminders) : new HashSet<>();
+    }
+
+    public boolean hasReminderBeenSent(String milestoneKey) {
+        return milestoneKey != null && this.sentReminders != null && this.sentReminders.contains(milestoneKey);
+    }
+
+    public void markReminderSent(String milestoneKey) {
+        if (milestoneKey == null) {
+            return;
+        }
+        getSentReminders().add(milestoneKey);
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -220,6 +248,7 @@ public class Warranty {
         private int warrantyDurationSnapshot;
         private WarrantyUnit warrantyUnitSnapshot;
         private String qrToken;
+        private Set<String> sentReminders = new HashSet<>();
         private Instant createdAt;
         private Instant updatedAt;
 
@@ -295,6 +324,11 @@ public class Warranty {
             return this;
         }
 
+        public Builder sentReminders(Set<String> sentReminders) {
+            this.sentReminders = sentReminders != null ? new HashSet<>(sentReminders) : new HashSet<>();
+            return this;
+        }
+
         public Builder createdAt(Instant createdAt) {
             this.createdAt = createdAt;
             return this;
@@ -308,6 +342,7 @@ public class Warranty {
         public Warranty build() {
             Warranty warranty = new Warranty(this.id, this.purchaseId, this.retailerId, this.customerId, this.productId, this.productName, this.startDate, this.expiryDate, this.status, this.termsSnapshot, this.warrantyDurationSnapshot, this.warrantyUnitSnapshot, this.qrToken, this.createdAt, this.updatedAt);
             warranty.setSerialNumber(this.serialNumber);
+            warranty.setSentReminders(this.sentReminders);
             return warranty;
         }
     }

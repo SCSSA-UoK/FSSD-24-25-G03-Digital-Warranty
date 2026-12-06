@@ -22,9 +22,11 @@ export const getNotificationTargetRoute = (
     return '/customer/claims';
   }
 
-  // Warranty or Purchase registration
+  // Warranty or Purchase registration & expiry alerts
   if (
     type === 'PURCHASE_LINKED' ||
+    type === 'WARRANTY_EXPIRING_SOON' ||
+    type === 'WARRANTY_EXPIRED' ||
     entityType === 'Purchase' ||
     entityType === 'Warranty'
   ) {
@@ -83,6 +85,20 @@ export const getNotificationMeta = (type?: string): NotificationMeta => {
         badgeBg: 'bg-[#EBF0F7] dark:bg-[#1B2C52]',
         badgeText: 'text-[#142344] dark:text-[#FAF3E3]',
         badgeBorder: 'border-[#C8D4E8] dark:border-[#2B4378]',
+      };
+    case 'WARRANTY_EXPIRING_SOON':
+      return {
+        category: 'Expiry Reminder',
+        badgeBg: 'bg-[#FFF1D2] dark:bg-[#2A2618]',
+        badgeText: 'text-[#8F5800] dark:text-[#FFB020]',
+        badgeBorder: 'border-[#FAD37A] dark:border-[#5E3A00]',
+      };
+    case 'WARRANTY_EXPIRED':
+      return {
+        category: 'Warranty Expired',
+        badgeBg: 'bg-rose-50 dark:bg-rose-950/60',
+        badgeText: 'text-rose-700 dark:text-rose-300',
+        badgeBorder: 'border-rose-200 dark:border-rose-800/60',
       };
     case 'RETAILER_APPROVED':
     case 'RETAILER_SUSPENDED':
