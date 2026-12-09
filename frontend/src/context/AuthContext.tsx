@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types';
 import { authApi } from '../api';
+import { clearApiCache } from '../api/cache';
 
 interface AuthContextType {
   user: User | null;
@@ -41,6 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [token]);
 
   const setAuthSession = (authData: any): User => {
+    clearApiCache();
     setToken(authData.token);
     localStorage.setItem('token', authData.token);
     const userInfo: User = {
@@ -108,6 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    clearApiCache();
     setUser(null);
     setToken(null);
     localStorage.removeItem('token');
