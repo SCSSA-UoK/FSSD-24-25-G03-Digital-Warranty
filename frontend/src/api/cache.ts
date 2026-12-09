@@ -1,7 +1,7 @@
 import type { InternalAxiosRequestConfig } from 'axios';
 
 const CACHE_PREFIX = 'warrantrack_api_cache:';
-const DEFAULT_TTL_MS = 60_000;
+const DEFAULT_TTL_MS = 300_000;
 const MAX_ENTRIES = 50;
 
 const NO_CACHE_PATHS = ['/auth/me', '/notifications/unread-count'];
