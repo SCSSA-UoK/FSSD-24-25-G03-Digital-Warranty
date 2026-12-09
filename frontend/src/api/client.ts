@@ -1,11 +1,60 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
+import {
+  buildCacheKey,
+  clearApiCache,
+  clearInFlightRequest,
+  getCachedResponse,
+  getInFlightRequest,
+  setCachedResponse,
+  setInFlightRequest,
+  shouldCacheRequest,
+} from './cache';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const defaultAdapter = axios.getAdapter(axios.defaults.adapter);
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
+  },
+  adapter: async (config) => {
+    if (!shouldCacheRequest(config)) {
+      return defaultAdapter(config);
+    }
+
+    const cacheKey = buildCacheKey(config);
+    const cached = getCachedResponse(cacheKey);
+    if (cached !== null) {
+      return {
+        data: cached,
+        status: 200,
+        statusText: 'OK',
+        headers: { 'x-cache': 'HIT' },
+        config,
+        request: {},
+      } as AxiosResponse;
+    }
+
+    const existing = getInFlightRequest<AxiosResponse>(cacheKey);
+    if (existing) {
+      const sharedResponse = await existing;
+      return { ...sharedResponse, config };
+    }
+
+    const requestPromise = defaultAdapter(config)
+      .then((response) => {
+        if (response.status >= 200 && response.status < 300) {
+          setCachedResponse(cacheKey, response.data);
+        }
+        return response;
+      })
+      .finally(() => {
+        clearInFlightRequest(cacheKey);
+      });
+
+    setInFlightRequest(cacheKey, requestPromise);
+    return requestPromise;
   },
 });
 
@@ -21,9 +70,16 @@ apiClient.interceptors.request.use(
 );
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const method = (response.config.method || 'get').toLowerCase();
+    if (method !== 'get' && method !== 'head' && method !== 'options') {
+      clearApiCache();
+    }
+    return response;
+  },
   (error) => {
     if (error.response?.status === 401) {
+      clearApiCache();
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
@@ -33,4 +89,6 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export { clearApiCache };
 
