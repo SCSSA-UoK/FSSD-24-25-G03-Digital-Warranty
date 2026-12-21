@@ -1,6 +1,7 @@
 package com.warrantrack.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -11,16 +12,20 @@ public class AuditLog {
     @Id
     private String id;
 
+    @Indexed
     private String actorId;
 
     private String actorEmail;
 
+    @Indexed
     private String action;
 
+    @Indexed
     private String entityType;
 
     private String entityId;
 
+    @Indexed
     private Instant timestamp;
 
     private String details;

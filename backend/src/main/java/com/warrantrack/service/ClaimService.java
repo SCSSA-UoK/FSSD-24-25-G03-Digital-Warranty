@@ -23,7 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ClaimService {
@@ -128,7 +134,7 @@ public class ClaimService {
 
     public PagedResponse<ClaimResponse> getCustomerClaims(String customerId, Pageable pageable) {
         Page<Claim> page = claimRepository.findByCustomerId(customerId, pageable);
-        List<ClaimResponse> list = page.getContent().stream().map(this::mapToResponse).toList();
+        List<ClaimResponse> list = mapToResponses(page.getContent());
 
         return PagedResponse.<ClaimResponse>builder()
                 .content(list)
@@ -142,12 +148,11 @@ public class ClaimService {
 
     public PagedResponse<ClaimResponse> getRetailerClaims(String userId, ClaimStatus status, Pageable pageable) {
         Retailer retailer = retailerService.getRetailerByUserId(userId);
-        Page<Claim> page = claimRepository.findByRetailerId(retailer.getId(), pageable);
+        Page<Claim> page = (status != null)
+                ? claimRepository.findByRetailerIdAndCurrentStatus(retailer.getId(), status, pageable)
+                : claimRepository.findByRetailerId(retailer.getId(), pageable);
 
-        List<ClaimResponse> list = page.getContent().stream()
-                .filter(c -> status == null || c.getCurrentStatus() == status)
-                .map(this::mapToResponse)
-                .toList();
+        List<ClaimResponse> list = mapToResponses(page.getContent());
 
         return PagedResponse.<ClaimResponse>builder()
                 .content(list)
@@ -164,7 +169,7 @@ public class ClaimService {
                 ? claimRepository.findByCurrentStatus(status, pageable)
                 : claimRepository.findAll(pageable);
 
-        List<ClaimResponse> list = page.getContent().stream().map(this::mapToResponse).toList();
+        List<ClaimResponse> list = mapToResponses(page.getContent());
 
         return PagedResponse.<ClaimResponse>builder()
                 .content(list)
@@ -390,7 +395,10 @@ public class ClaimService {
         Claim claim = getClaimAndValidateRetailer(claimId, retailer.getId());
 
         ClaimStatus prev = claim.getCurrentStatus();
-        if (claim.getCurrentStatus() == ClaimStatus.APPROVED) {
+        if (prev != ClaimStatus.APPROVED && prev != ClaimStatus.IN_PROGRESS) {
+            throw new BadRequestException("Service progress can only be updated for claims in APPROVED or IN_PROGRESS status.");
+        }
+        if (prev == ClaimStatus.APPROVED) {
             validateTransition(prev, ClaimStatus.IN_PROGRESS);
             claim.setCurrentStatus(ClaimStatus.IN_PROGRESS);
             recordHistory(claim.getId(), prev, ClaimStatus.IN_PROGRESS, retailer.getContactEmail(), "Service started: " + request.getNote());
@@ -486,12 +494,63 @@ public class ClaimService {
         );
     }
 
+    private List<ClaimResponse> mapToResponses(List<Claim> claims) {
+        if (claims == null || claims.isEmpty()) {
+            return List.of();
+        }
+        Set<String> warrantyIds = claims.stream().map(Claim::getWarrantyId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<String> purchaseIds = claims.stream().map(Claim::getPurchaseId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<String> retailerIds = claims.stream().map(Claim::getRetailerId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<String> customerIds = claims.stream().map(Claim::getCustomerId).filter(Objects::nonNull).collect(Collectors.toSet());
+        List<String> claimIds = claims.stream().map(Claim::getId).filter(Objects::nonNull).toList();
+
+        Map<String, Warranty> warrantyMap = new HashMap<>();
+        if (!warrantyIds.isEmpty()) {
+            warrantyRepository.findAllById(warrantyIds).forEach(w -> warrantyMap.put(w.getId(), w));
+        }
+        Map<String, Purchase> purchaseMap = new HashMap<>();
+        if (!purchaseIds.isEmpty()) {
+            purchaseRepository.findAllById(purchaseIds).forEach(p -> purchaseMap.put(p.getId(), p));
+        }
+        Map<String, Retailer> retailerMap = new HashMap<>();
+        if (!retailerIds.isEmpty()) {
+            retailerRepository.findAllById(retailerIds).forEach(r -> retailerMap.put(r.getId(), r));
+        }
+        Map<String, User> customerMap = new HashMap<>();
+        if (!customerIds.isEmpty()) {
+            userRepository.findAllById(customerIds).forEach(u -> customerMap.put(u.getId(), u));
+        }
+        Map<String, List<ClaimStatusHistoryResponse>> historyMap = new HashMap<>();
+        if (!claimIds.isEmpty()) {
+            for (ClaimStatusHistory h : historyRepository.findByClaimIdInOrderByChangedAtAsc(claimIds)) {
+                historyMap.computeIfAbsent(h.getClaimId(), k -> new ArrayList<>())
+                        .add(ClaimStatusHistoryResponse.builder()
+                                .id(h.getId())
+                                .claimId(h.getClaimId())
+                                .previousStatus(h.getPreviousStatus())
+                                .newStatus(h.getNewStatus())
+                                .changedBy(h.getChangedBy())
+                                .changedAt(h.getChangedAt())
+                                .note(h.getNote())
+                                .build());
+            }
+        }
+
+        return claims.stream()
+                .map(c -> buildClaimResponse(
+                        c,
+                        warrantyMap.get(c.getWarrantyId()),
+                        c.getPurchaseId() != null ? purchaseMap.get(c.getPurchaseId()) : null,
+                        retailerMap.get(c.getRetailerId()),
+                        customerMap.get(c.getCustomerId()),
+                        historyMap.getOrDefault(c.getId(), List.of())
+                ))
+                .toList();
+    }
+
     public ClaimResponse mapToResponse(Claim c) {
         Warranty warranty = warrantyRepository.findById(c.getWarrantyId()).orElse(null);
         Purchase purchase = c.getPurchaseId() != null ? purchaseRepository.findById(c.getPurchaseId()).orElse(null) : null;
-        String serialNumber = (warranty != null && warranty.getSerialNumber() != null && !warranty.getSerialNumber().isBlank())
-                ? warranty.getSerialNumber()
-                : (purchase != null ? purchase.getSerialNumber() : null);
         Retailer retailer = retailerRepository.findById(c.getRetailerId()).orElse(null);
         User customer = userRepository.findById(c.getCustomerId()).orElse(null);
 
@@ -507,6 +566,20 @@ public class ClaimService {
                         .note(h.getNote())
                         .build())
                 .toList();
+
+        return buildClaimResponse(c, warranty, purchase, retailer, customer, historyResponses);
+    }
+
+    private ClaimResponse buildClaimResponse(
+            Claim c,
+            Warranty warranty,
+            Purchase purchase,
+            Retailer retailer,
+            User customer,
+            List<ClaimStatusHistoryResponse> historyResponses) {
+        String serialNumber = (warranty != null && warranty.getSerialNumber() != null && !warranty.getSerialNumber().isBlank())
+                ? warranty.getSerialNumber()
+                : (purchase != null ? purchase.getSerialNumber() : null);
 
         return ClaimResponse.builder()
                 .id(c.getId())

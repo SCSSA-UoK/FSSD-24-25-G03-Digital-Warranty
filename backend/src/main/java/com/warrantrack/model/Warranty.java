@@ -24,8 +24,10 @@ public class Warranty {
     @Indexed(unique = true, sparse = true)
     private String purchaseId;
 
+    @Indexed
     private String retailerId;
 
+    @Indexed
     private String customerId;
 
     private String productId;

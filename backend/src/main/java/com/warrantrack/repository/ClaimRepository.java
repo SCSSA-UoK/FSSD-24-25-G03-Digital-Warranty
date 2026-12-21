@@ -16,6 +16,8 @@ public interface ClaimRepository extends MongoRepository<Claim, String> {
 
     Page<Claim> findByRetailerId(String retailerId, Pageable pageable);
 
+    Page<Claim> findByRetailerIdAndCurrentStatus(String retailerId, ClaimStatus currentStatus, Pageable pageable);
+
     Page<Claim> findByCurrentStatus(ClaimStatus currentStatus, Pageable pageable);
 
     long countByRetailerId(String retailerId);

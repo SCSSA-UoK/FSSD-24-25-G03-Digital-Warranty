@@ -29,6 +29,7 @@ public class User {
 
     private String passwordHash;
 
+    @Indexed
     private Role role;
 
     private boolean emailVerified = false;
@@ -45,6 +46,7 @@ public class User {
     private Instant lastOtpSentAt;
 
     // Password reset fields
+    @Indexed(sparse = true)
     private String resetToken;
     private Instant resetTokenExpiresAt;
     private String passwordResetOtpHash;
@@ -342,7 +344,8 @@ public class User {
         private String phone;
         private String profilePictureUrl;
         private String passwordHash;
-        private Role role;
+        @Indexed
+    private Role role;
         private boolean emailVerified = false;
         private AccountStatus accountStatus = AccountStatus.ACTIVE;
     private String statusReason;

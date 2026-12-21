@@ -1,6 +1,7 @@
 package com.warrantrack.service;
 
 import com.warrantrack.dto.retailer.CustomerLookupResponse;
+import com.warrantrack.dto.retailer.RetailerProfileUpdateRequest;
 import com.warrantrack.dto.retailer.RetailerResponse;
 import com.warrantrack.exception.BadRequestException;
 import com.warrantrack.exception.ResourceNotFoundException;
@@ -66,7 +67,7 @@ public class RetailerService {
         return mapToResponse(retailer);
     }
 
-    public RetailerResponse updateProfile(String userId, RetailerResponse updateRequest) {
+    public RetailerResponse updateProfile(String userId, RetailerProfileUpdateRequest updateRequest) {
         Retailer retailer = getRetailerByUserId(userId);
 
         if (updateRequest.getBusinessName() != null && !updateRequest.getBusinessName().isBlank()) {

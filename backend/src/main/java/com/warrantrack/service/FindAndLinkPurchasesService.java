@@ -19,7 +19,13 @@ import com.warrantrack.util.EmailNormalizer;
 import com.warrantrack.util.OtpUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +49,9 @@ public class FindAndLinkPurchasesService {
     private final AuditService auditService;
     private final PurchaseService purchaseService;
     private final PasswordEncoder passwordEncoder;
+
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     @Value("${app.otp.expiry-minutes:5}")
     private int otpExpiryMinutes;
@@ -157,14 +166,26 @@ public class FindAndLinkPurchasesService {
             throw new BadRequestException("Verification code has expired. Please request a new code.");
         }
 
-        if (verification.getOtpAttempts() >= otpMaxAttempts) {
-            throw new BadRequestException("Maximum verification attempts (" + otpMaxAttempts + ") reached. Please request a new verification code.");
+        if (mongoTemplate != null) {
+            Query attemptQuery = Query.query(Criteria.where("_id").is(verification.getId()).and("otpAttempts").lt(otpMaxAttempts));
+            Update attemptUpdate = new Update().inc("otpAttempts", 1);
+            AlternativeEmailVerification updated = mongoTemplate.findAndModify(
+                    attemptQuery, attemptUpdate, FindAndModifyOptions.options().returnNew(true), AlternativeEmailVerification.class);
+            if (updated == null) {
+                throw new BadRequestException("Maximum verification attempts (" + otpMaxAttempts + ") reached. Please request a new verification code.");
+            }
+            verification.setOtpAttempts(updated.getOtpAttempts());
+        } else {
+            if (verification.getOtpAttempts() >= otpMaxAttempts) {
+                throw new BadRequestException("Maximum verification attempts (" + otpMaxAttempts + ") reached. Please request a new verification code.");
+            }
+            verification.setOtpAttempts(verification.getOtpAttempts() + 1);
         }
 
-        verification.setOtpAttempts(verification.getOtpAttempts() + 1);
-
         if (!passwordEncoder.matches(request.getOtp().trim(), verification.getOtpHash())) {
-            verificationRepository.save(verification);
+            if (mongoTemplate == null) {
+                verificationRepository.save(verification);
+            }
             int remaining = otpMaxAttempts - verification.getOtpAttempts();
             if (remaining > 0) {
                 throw new BadRequestException("Invalid verification code. You have " + remaining + " attempt(s) remaining.");

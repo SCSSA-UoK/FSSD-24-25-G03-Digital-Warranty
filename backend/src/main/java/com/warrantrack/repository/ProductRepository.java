@@ -11,6 +11,8 @@ public interface ProductRepository extends MongoRepository<Product, String> {
 
     Page<Product> findByRetailerIdAndActiveTrue(String retailerId, Pageable pageable);
 
+    long countByRetailerIdAndActiveTrue(String retailerId);
+
     Page<Product> findByRetailerId(String retailerId, Pageable pageable);
 
     long countByRetailerId(String retailerId);

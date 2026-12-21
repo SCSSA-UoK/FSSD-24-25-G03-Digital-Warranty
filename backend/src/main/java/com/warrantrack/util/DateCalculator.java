@@ -24,6 +24,9 @@ public final class DateCalculator {
      * Checks if a warranty is currently within its valid period (inclusive of expiry date).
      */
     public static boolean isWarrantyValid(LocalDate startDate, LocalDate expiryDate) {
+        if (startDate == null || expiryDate == null) {
+            return false;
+        }
         LocalDate today = LocalDate.now();
         return !today.isBefore(startDate) && !today.isAfter(expiryDate);
     }

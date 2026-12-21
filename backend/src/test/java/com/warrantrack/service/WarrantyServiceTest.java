@@ -140,9 +140,9 @@ class WarrantyServiceTest {
         PageRequest pageable = PageRequest.of(0, 10);
         when(warrantyRepository.findByCustomerId("cust-1", pageable))
                 .thenReturn(new PageImpl<>(List.of(activeWarranty), pageable, 1));
-        when(productRepository.findById("prod-1")).thenReturn(Optional.of(product));
-        when(retailerRepository.findById("ret-1")).thenReturn(Optional.of(retailer));
-        when(purchaseRepository.findById("pur-1")).thenReturn(Optional.of(purchase));
+        when(productRepository.findAllById(org.mockito.ArgumentMatchers.anyIterable())).thenReturn(List.of(product));
+        when(retailerRepository.findAllById(org.mockito.ArgumentMatchers.anyIterable())).thenReturn(List.of(retailer));
+        when(purchaseRepository.findAllById(org.mockito.ArgumentMatchers.anyIterable())).thenReturn(List.of(purchase));
 
         PagedResponse<WarrantyResponse> page = warrantyService.getCustomerWarranties("cust-1", pageable);
 

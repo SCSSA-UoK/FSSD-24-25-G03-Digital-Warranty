@@ -47,4 +47,13 @@ class DateCalculatorTest {
         assertFalse(DateCalculator.isWarrantyValid(today.plusDays(1), today.plusDays(10)));
         assertFalse(DateCalculator.isWarrantyValid(today.minusDays(10), today.minusDays(1)));
     }
+
+    @Test
+    @DisplayName("isWarrantyValid returns false safely when dates are null")
+    void isWarrantyValid_NullDates() {
+        LocalDate today = LocalDate.now();
+        assertFalse(DateCalculator.isWarrantyValid(null, today));
+        assertFalse(DateCalculator.isWarrantyValid(today, null));
+        assertFalse(DateCalculator.isWarrantyValid(null, null));
+    }
 }

@@ -67,14 +67,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isAllowedUnverifiedRequest(HttpServletRequest request) {
-        if ("GET".equalsIgnoreCase(request.getMethod())) {
-            return true;
-        }
-
         String path = request.getRequestURI();
         return "/api/auth/me".equals(path)
                 || "/api/auth/verify-email".equals(path)
-                || "/api/auth/resend-otp".equals(path);
+                || "/api/auth/resend-otp".equals(path)
+                || path.startsWith("/api/public/");
     }
 
     private String getJwtFromRequest(HttpServletRequest request) {

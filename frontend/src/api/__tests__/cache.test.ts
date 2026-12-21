@@ -61,6 +61,8 @@ describe('on-device API cache', () => {
     ).toBe(false);
     expect(shouldCacheRequest(makeConfig({ url: '/auth/me' }))).toBe(false);
     expect(shouldCacheRequest(makeConfig({ url: '/notifications/unread-count' }))).toBe(false);
+    expect(shouldCacheRequest(makeConfig({ url: '/notifications?page=0&size=50' }))).toBe(false);
+    expect(shouldCacheRequest(makeConfig({ url: '/claims/customer' }))).toBe(false);
   });
 
   it('stores and retrieves cached responses until TTL expires', () => {
@@ -74,13 +76,16 @@ describe('on-device API cache', () => {
     expect(getCachedResponse(key)).toBeNull();
   });
 
-  it('persists to localStorage and scopes keys by logged-in user', () => {
+  it('keeps cache in memory only (not localStorage) and scopes keys by logged-in user', () => {
     const mockStorage = createMockStorage();
     vi.stubGlobal('window', { localStorage: mockStorage });
 
     mockStorage.setItem('user', JSON.stringify({ id: 'user-1' }));
     const user1Key = buildCacheKey(makeConfig());
     setCachedResponse(user1Key, { items: [1, 2] }, 60_000);
+
+    // Ensure sensitive API data is not written to localStorage
+    expect(mockStorage.length).toBe(1);
 
     mockStorage.setItem('user', JSON.stringify({ id: 'user-2' }));
     const user2Key = buildCacheKey(makeConfig());

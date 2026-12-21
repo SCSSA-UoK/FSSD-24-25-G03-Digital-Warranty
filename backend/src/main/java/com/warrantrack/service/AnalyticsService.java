@@ -41,8 +41,8 @@ public class AnalyticsService {
         String retailerId = retailer.getId();
 
         long totalProducts = productRepository.countByRetailerId(retailerId);
-        long activeProducts = productRepository.findByRetailerIdAndActiveTrue(retailerId, org.springframework.data.domain.Pageable.unpaged()).getTotalElements();
-        long totalPurchases = purchaseRepository.findByRetailerId(retailerId, org.springframework.data.domain.Pageable.unpaged()).getTotalElements();
+        long activeProducts = productRepository.countByRetailerIdAndActiveTrue(retailerId);
+        long totalPurchases = purchaseRepository.countByRetailerId(retailerId);
         long totalWarranties = warrantyRepository.countByRetailerId(retailerId);
         long totalClaims = claimRepository.countByRetailerId(retailerId);
         long pendingClaims = claimRepository.countByRetailerIdAndCurrentStatus(retailerId, ClaimStatus.SUBMITTED)
