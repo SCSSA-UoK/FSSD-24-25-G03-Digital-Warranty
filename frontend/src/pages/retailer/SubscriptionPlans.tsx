@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { retailerApi, SubscriptionStatus, SubscriptionPlanInfo } from '../../api';
 import { extractErrorMessage } from '../../utils/error';
 import { formatDate } from '../../utils/format';
@@ -31,26 +32,60 @@ function submitPayHereCheckout(checkoutUrl: string, fields: Record<string, strin
 }
 
 export const SubscriptionPlans: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [status, setStatus] = useState<SubscriptionStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const loadSubscription = async () => {
+  const loadSubscription = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const data = await retailerApi.getSubscription();
       setStatus(data);
     } catch (err: unknown) {
-      setMessage({ type: 'error', text: extractErrorMessage(err, 'Failed to load subscription details.') });
+      if (!silent) {
+        setMessage({ type: 'error', text: extractErrorMessage(err, 'Failed to load subscription details.') });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void loadSubscription();
-  }, []);
+  }, [loadSubscription]);
+
+  useEffect(() => {
+    const payHereStatus = searchParams.get('status');
+    if (!payHereStatus) return;
+
+    let retryTimer: number | undefined;
+    if (payHereStatus === 'success') {
+      setMessage({
+        type: 'success',
+        text: 'Payment submitted via PayHere! Your plan will activate automatically once PayHere confirms the transaction.',
+      });
+      retryTimer = window.setTimeout(() => {
+        void loadSubscription(true);
+      }, 3000);
+    } else if (payHereStatus === 'cancelled') {
+      setMessage({
+        type: 'error',
+        text: 'PayHere checkout was cancelled. No charges were made to your account.',
+      });
+    }
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('status');
+    setSearchParams(nextParams, { replace: true });
+
+    return () => {
+      if (retryTimer !== undefined) {
+        window.clearTimeout(retryTimer);
+      }
+    };
+  }, [searchParams, setSearchParams, loadSubscription]);
 
   const handleSelectPlan = async (plan: SubscriptionPlanInfo) => {
     if (!status || plan.tier === status.currentTier) return;

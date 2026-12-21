@@ -76,6 +76,7 @@ app:
     merchant-id: ${PAYHERE_MERCHANT_ID:}
     merchant-secret: ${PAYHERE_MERCHANT_SECRET:}
     sandbox: ${PAYHERE_SANDBOX:true}
+    notify-url: ${PAYHERE_NOTIFY_URL:}
 
 logging:
   level:

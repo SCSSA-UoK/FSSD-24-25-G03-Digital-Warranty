@@ -1,11 +1,18 @@
 package com.warrantrack.service;
 
+import com.warrantrack.exception.BadRequestException;
+import com.warrantrack.exception.ResourceNotFoundException;
+import com.warrantrack.exception.UnauthorizedException;
 import com.warrantrack.model.Retailer;
+import com.warrantrack.model.SubscriptionOrder;
 import com.warrantrack.model.enums.SubscriptionTier;
 import com.warrantrack.repository.BillRepository;
 import com.warrantrack.repository.ProductRepository;
 import com.warrantrack.repository.RetailerRepository;
+import com.warrantrack.repository.SubscriptionOrderRepository;
 import com.warrantrack.repository.WarrantyRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -25,11 +32,14 @@ import java.util.UUID;
 @Service
 public class SubscriptionService {
 
+    private static final Logger log = LoggerFactory.getLogger(SubscriptionService.class);
+
     private final RetailerService retailerService;
     private final RetailerRepository retailerRepository;
     private final BillRepository billRepository;
     private final ProductRepository productRepository;
     private final WarrantyRepository warrantyRepository;
+    private final SubscriptionOrderRepository subscriptionOrderRepository;
     private final AuditService auditService;
 
     @Value("${app.payhere.merchant-id:}")
@@ -41,6 +51,9 @@ public class SubscriptionService {
     @Value("${app.payhere.sandbox:true}")
     private boolean payHereSandbox;
 
+    @Value("${app.payhere.notify-url:}")
+    private String payHereNotifyUrl;
+
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
 
@@ -50,12 +63,14 @@ public class SubscriptionService {
             BillRepository billRepository,
             ProductRepository productRepository,
             WarrantyRepository warrantyRepository,
+            SubscriptionOrderRepository subscriptionOrderRepository,
             AuditService auditService) {
         this.retailerService = retailerService;
         this.retailerRepository = retailerRepository;
         this.billRepository = billRepository;
         this.productRepository = productRepository;
         this.warrantyRepository = warrantyRepository;
+        this.subscriptionOrderRepository = subscriptionOrderRepository;
         this.auditService = auditService;
     }
 
@@ -111,15 +126,29 @@ public class SubscriptionService {
 
         if (isPayHereConfigured()) {
             String orderId = "WT-SUB-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
-            String amountFormatted = String.format(Locale.US, "%.2f", (double) targetTier.getMonthlyPriceLkr());
+            double amountLkr = targetTier.getMonthlyPriceLkr();
+            String amountFormatted = String.format(Locale.US, "%.2f", amountLkr);
             String currency = "LKR";
             String hash = generatePayHereHash(payHereMerchantId.trim(), orderId, amountFormatted, currency, payHereMerchantSecret.trim());
+
+            Instant now = Instant.now();
+            SubscriptionOrder order = new SubscriptionOrder();
+            order.setOrderId(orderId);
+            order.setRetailerId(retailer.getId());
+            order.setUserId(userId);
+            order.setTargetTier(targetTier);
+            order.setAmountLkr(amountLkr);
+            order.setCurrency(currency);
+            order.setStatus("PENDING");
+            order.setCreatedAt(now);
+            order.setUpdatedAt(now);
+            subscriptionOrderRepository.save(order);
 
             Map<String, String> checkoutFields = new LinkedHashMap<>();
             checkoutFields.put("merchant_id", payHereMerchantId.trim());
             checkoutFields.put("return_url", frontendUrl + "/retailer/subscription?status=success");
             checkoutFields.put("cancel_url", frontendUrl + "/retailer/subscription?status=cancelled");
-            checkoutFields.put("notify_url", frontendUrl + "/api/public/payhere/notify");
+            checkoutFields.put("notify_url", resolveNotifyUrl());
             checkoutFields.put("order_id", orderId);
             checkoutFields.put("items", "WarranTrack " + targetTier.getDisplayName() + " Monthly Plan");
             checkoutFields.put("currency", currency);
@@ -159,6 +188,139 @@ public class SubscriptionService {
         return result;
     }
 
+    public void handlePayHereNotification(
+            String merchantId,
+            String orderId,
+            String payHereAmount,
+            String payHereCurrency,
+            String statusCode,
+            String md5sig,
+            String paymentId,
+            String method,
+            String statusMessage) {
+        if (!isPayHereConfigured()) {
+            throw new BadRequestException("PayHere is not configured");
+        }
+        if (merchantId == null || orderId == null || payHereAmount == null
+                || payHereCurrency == null || statusCode == null || md5sig == null) {
+            throw new BadRequestException("Missing required PayHere IPN fields");
+        }
+
+        String configuredMerchantId = payHereMerchantId.trim();
+        if (!configuredMerchantId.equals(merchantId.trim())) {
+            log.warn("Rejected PayHere IPN for order {} due to merchant_id mismatch", orderId);
+            throw new UnauthorizedException("Invalid PayHere merchant ID");
+        }
+
+        String expectedSig = generatePayHereIpnSignature(
+                merchantId.trim(),
+                orderId.trim(),
+                payHereAmount.trim(),
+                payHereCurrency.trim(),
+                statusCode.trim(),
+                payHereMerchantSecret.trim());
+        String receivedSig = md5sig.trim().toUpperCase(Locale.ROOT);
+        if (!MessageDigest.isEqual(
+                expectedSig.getBytes(StandardCharsets.UTF_8),
+                receivedSig.getBytes(StandardCharsets.UTF_8))) {
+            log.warn("Rejected PayHere IPN for order {} due to invalid md5sig", orderId);
+            throw new UnauthorizedException("Invalid PayHere signature");
+        }
+
+        SubscriptionOrder order = subscriptionOrderRepository.findByOrderId(orderId.trim())
+                .orElseThrow(() -> new ResourceNotFoundException("Subscription order not found: " + orderId));
+
+        if (!"LKR".equalsIgnoreCase(payHereCurrency.trim())) {
+            throw new BadRequestException("Unexpected PayHere currency: " + payHereCurrency);
+        }
+
+        double paidAmount;
+        try {
+            paidAmount = Double.parseDouble(payHereAmount.trim());
+        } catch (NumberFormatException ex) {
+            throw new BadRequestException("Invalid PayHere amount format");
+        }
+        if (Math.abs(paidAmount - order.getAmountLkr()) > 0.01) {
+            log.warn("Rejected PayHere IPN for order {}: expected {} LKR, got {}", orderId, order.getAmountLkr(), paidAmount);
+            throw new BadRequestException("PayHere amount does not match subscription order");
+        }
+
+        String normalizedStatus = statusCode.trim();
+        // Idempotent handling: ignore duplicate success callbacks for already-paid orders
+        if ("PAID".equals(order.getStatus()) && "2".equals(normalizedStatus)) {
+            log.info("Ignoring duplicate PayHere PAID notification for order {}", orderId);
+            return;
+        }
+
+        Instant now = Instant.now();
+        order.setPayHerePaymentId(paymentId);
+        order.setPayHereMethod(method);
+        order.setStatusMessage(statusMessage);
+        order.setUpdatedAt(now);
+
+        switch (normalizedStatus) {
+            case "2" -> {
+                order.setStatus("PAID");
+                subscriptionOrderRepository.save(order);
+
+                Retailer retailer = retailerRepository.findById(order.getRetailerId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Retailer not found for order: " + orderId));
+                retailer.setSubscriptionTier(order.getTargetTier());
+                retailer.setSubscriptionExpiresAt(now.plus(Duration.ofDays(30)));
+                retailer.setUpdatedAt(now);
+                retailerRepository.save(retailer);
+
+                auditService.logAction(
+                        order.getUserId(),
+                        retailer.getContactEmail(),
+                        "SUBSCRIPTION_PAYMENT_COMPLETED",
+                        "Retailer",
+                        retailer.getId(),
+                        "PayHere payment " + (paymentId != null ? paymentId : orderId)
+                                + " confirmed (" + order.getTargetTier().name() + ", Rs "
+                                + String.format(Locale.US, "%.2f", order.getAmountLkr()) + ")");
+            }
+            case "-1" -> {
+                order.setStatus("CANCELLED");
+                subscriptionOrderRepository.save(order);
+            }
+            case "-2" -> {
+                order.setStatus("FAILED");
+                subscriptionOrderRepository.save(order);
+            }
+            case "-3" -> {
+                order.setStatus("CHARGEDBACK");
+                subscriptionOrderRepository.save(order);
+
+                retailerRepository.findById(order.getRetailerId()).ifPresent(retailer -> {
+                    retailer.setSubscriptionTier(SubscriptionTier.STARTER);
+                    retailer.setSubscriptionExpiresAt(null);
+                    retailer.setUpdatedAt(now);
+                    retailerRepository.save(retailer);
+                    auditService.logAction(
+                            order.getUserId(),
+                            retailer.getContactEmail(),
+                            "SUBSCRIPTION_CHARGEDBACK",
+                            "Retailer",
+                            retailer.getId(),
+                            "PayHere chargeback on order " + orderId + "; reverted plan to STARTER");
+                });
+            }
+            default -> {
+                // Status "0" (pending) or other intermediate states
+                order.setStatus("PENDING");
+                subscriptionOrderRepository.save(order);
+            }
+        }
+    }
+
+    private String resolveNotifyUrl() {
+        if (payHereNotifyUrl != null && !payHereNotifyUrl.isBlank()) {
+            return payHereNotifyUrl.trim();
+        }
+        return frontendUrl + "/api/public/payhere/notify";
+    }
+
     private boolean isPayHereConfigured() {
         return payHereMerchantId != null && !payHereMerchantId.isBlank()
                 && payHereMerchantSecret != null && !payHereMerchantSecret.isBlank();
@@ -170,6 +332,16 @@ public class SubscriptionService {
             return md5Hex(merchantId + orderId + amount + currency + secretHash).toUpperCase(Locale.ROOT);
         } catch (Exception e) {
             throw new RuntimeException("Failed to generate PayHere signature", e);
+        }
+    }
+
+    String generatePayHereIpnSignature(
+            String merchantId, String orderId, String amount, String currency, String statusCode, String secret) {
+        try {
+            String secretHash = md5Hex(secret).toUpperCase(Locale.ROOT);
+            return md5Hex(merchantId + orderId + amount + currency + statusCode + secretHash).toUpperCase(Locale.ROOT);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to verify PayHere IPN signature", e);
         }
     }
 
