@@ -24,6 +24,9 @@ import {
   ChevronUp,
   UserCheck,
   Percent,
+  MessageCircle,
+  Download,
+  Loader2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CustomerLookupInput } from '../../components/CustomerLookupInput';
@@ -115,6 +118,8 @@ export const PosBilling: React.FC = () => {
 
   // Submission & Receipt
   const [submitting, setSubmitting] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'whatsapp' | null>(null);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [createdBill, setCreatedBill] = useState<Bill | null>(null);
   const [formResetKey, setFormResetKey] = useState(0);
@@ -554,6 +559,33 @@ export const PosBilling: React.FC = () => {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!createdBill) return;
+    setPdfBusy('download');
+    setPdfNotice(null);
+    try {
+      const { downloadReceiptPdf } = await import('../../utils/receiptPdf');
+      await downloadReceiptPdf(createdBill);
+    } finally {
+      setPdfBusy(null);
+    }
+  };
+
+  const handleSharePdfWhatsApp = async () => {
+    if (!createdBill) return;
+    setPdfBusy('whatsapp');
+    setPdfNotice(null);
+    try {
+      const { shareReceiptPdfOnWhatsApp } = await import('../../utils/receiptPdf');
+      const mode = await shareReceiptPdfOnWhatsApp(createdBill);
+      if (mode === 'downloaded_and_opened') {
+        setPdfNotice('PDF receipt downloaded — drag & drop it into the opened WhatsApp chat.');
+      }
+    } finally {
+      setPdfBusy(null);
+    }
   };
 
   const filteredProducts = useMemo(() => {
@@ -1432,18 +1464,35 @@ export const PosBilling: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E0CFAF] dark:border-[#243966] no-print shrink-0">
+            {pdfNotice && (
+              <div className="mt-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-medium no-print">
+                {pdfNotice}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E0CFAF] dark:border-[#243966] no-print shrink-0 flex-wrap">
               <button
                 type="button"
-                onClick={() => setCreatedBill(null)}
-                className="px-4 py-2 border border-[#D6C39E] dark:border-[#2A4172] text-[#142344] dark:text-[#FAF3E3] font-bold rounded-xl text-xs hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
+                disabled={pdfBusy !== null}
+                onClick={handleDownloadPdf}
+                className="px-3.5 py-2 bg-[#142344] hover:bg-[#1E3360] dark:bg-[#1B2C52] dark:hover:bg-[#243966] disabled:opacity-50 text-[#FAF3E3] font-bold rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
-                Close &amp; New Sale
+                {pdfBusy === 'download' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                Download PDF
+              </button>
+              <button
+                type="button"
+                disabled={pdfBusy !== null}
+                onClick={handleSharePdfWhatsApp}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+              >
+                {pdfBusy === 'whatsapp' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />}
+                Send PDF on WhatsApp
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-5 py-2 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-extrabold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                className="px-4 py-2 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-extrabold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Print Receipt

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,5 +24,7 @@ public interface BillRepository extends MongoRepository<Bill, String> {
     List<Bill> findByCustomerEmailOrderByCreatedAtDesc(String customerEmail);
 
     List<Bill> findByRetailerIdOrderByCreatedAtDesc(String retailerId);
+
+    long countByRetailerIdAndCreatedAtAfter(String retailerId, Instant since);
 }
 

@@ -51,7 +51,7 @@ export const SriLankaPhoneInput: React.FC<SriLankaPhoneInputProps> = ({
   const containerSurfaceClass =
     variant === 'slate'
       ? 'bg-white dark:bg-slate-800'
-      : 'bg-white dark:bg-[#0C162B]';
+      : 'bg-[#FAF3E3] dark:bg-[#091121]';
 
   const prefixTextClass =
     variant === 'slate'
@@ -72,7 +72,7 @@ export const SriLankaPhoneInput: React.FC<SriLankaPhoneInputProps> = ({
 
   return (
     <div
-      className={`flex items-center border transition ${
+      className={`flex items-center overflow-hidden border transition ${
         isSmall ? 'rounded-xl h-9' : 'rounded-xl h-11'
       } ${containerBorderClass} ${containerSurfaceClass} ${
         disabled ? 'opacity-60 cursor-not-allowed' : ''
@@ -108,7 +108,7 @@ export const SriLankaPhoneInput: React.FC<SriLankaPhoneInputProps> = ({
         onBlur={onBlur}
         placeholder={SRI_LANKA_PHONE_PLACEHOLDER}
         aria-label="Sri Lanka phone number (9 digits after +94)"
-        className={`w-full h-full bg-transparent border-0 font-mono tracking-wide focus:outline-none ${
+        className={`srilanka-phone-bare-input min-w-0 flex-1 h-full bg-transparent border-0 font-mono tracking-wide focus:outline-none ${
           isSmall ? 'px-2.5 text-xs' : 'px-3 text-sm'
         } ${inputTextClass}`}
       />

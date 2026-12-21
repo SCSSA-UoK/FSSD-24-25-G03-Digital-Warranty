@@ -1,17 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { warrantyApi } from '../../api';
+import { useAuth } from '../../context/AuthContext';
 import { Warranty } from '../../types';
 import { QRCodeSVG } from 'qrcode.react';
-import { ShieldCheck, QrCode, Search, Send, Printer, Calendar, Store, CheckCircle2, RefreshCw, ArrowRight } from 'lucide-react';
+import {
+  ShieldCheck,
+  QrCode,
+  Search,
+  Send,
+  Printer,
+  Download,
+  Loader2,
+  Calendar,
+  Store,
+  CheckCircle2,
+  RefreshCw,
+  ArrowRight,
+  X,
+  Receipt,
+  Clock,
+} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CardGridSkeleton } from '../../components/Skeleton';
 
 export const CustomerWarranties: React.FC = () => {
+  const { user } = useAuth();
   const [warranties, setWarranties] = useState<Warranty[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [qrModalWarranty, setQrModalWarranty] = useState<Warranty | null>(null);
   const [certModalWarranty, setCertModalWarranty] = useState<Warranty | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const navigate = useNavigate();
 
   const fetchWarranties = async () => {
@@ -56,6 +75,28 @@ export const CustomerWarranties: React.FC = () => {
   const handlePrintCertificate = () => {
     window.print();
   };
+
+  const handleDownloadCertificatePdf = async () => {
+    if (!certModalWarranty) return;
+    setDownloadingPdf(true);
+    try {
+      const { downloadWarrantyCertificatePdf } = await import('../../utils/warrantyCertificatePdf');
+      await downloadWarrantyCertificatePdf(certModalWarranty, user?.name);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (certModalWarranty) setCertModalWarranty(null);
+        else if (qrModalWarranty) setQrModalWarranty(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [certModalWarranty, qrModalWarranty]);
 
   const filtered = warranties.filter(
     (w) =>
@@ -144,7 +185,7 @@ export const CustomerWarranties: React.FC = () => {
                       EXPIRED
                     </span>
                   ) : prog.isExpiringSoon ? (
-                    <span className="shrink-0 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[11px] px-2.5 py-0.5 rounded-full font-bold animate-pulse">
+                    <span className="shrink-0 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[11px] px-2.5 py-0.5 rounded-full font-bold">
                       EXPIRING SOON
                     </span>
                   ) : (
@@ -294,112 +335,208 @@ export const CustomerWarranties: React.FC = () => {
       )}
 
       {/* Printable Digital Warranty Certificate Modal */}
-      {certModalWarranty && (
-        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-4 sm:p-8 shadow-2xl border-2 sm:border-4 border-slate-900 dark:border-slate-700 space-y-4 sm:space-y-6 relative print:bg-white print:text-slate-900 print:p-0 print:border-none print:shadow-none print:max-w-full my-auto max-h-[92vh] overflow-y-auto">
-            {/* Action Bar (Hidden on print) */}
-            <div className="flex flex-wrap justify-between items-center gap-2 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-800 print:hidden">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Official Digital Certificate Preview
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={handlePrintCertificate}
-                  className="px-3.5 sm:px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5 shadow-xs transition cursor-pointer"
-                >
-                  <Printer className="w-4 h-4" /> Print / PDF
-                </button>
+      {certModalWarranty && (() => {
+        const certProg = getWarrantyProgress(certModalWarranty.startDate, certModalWarranty.expiryDate);
+        const verifyUrl = `${window.location.origin}/verify/${certModalWarranty.qrToken}`;
+        const durationLabel = certModalWarranty.warrantyDurationSnapshot && certModalWarranty.warrantyUnitSnapshot
+          ? `${certModalWarranty.warrantyDurationSnapshot} ${certModalWarranty.warrantyUnitSnapshot.toLowerCase()}`
+          : 'Standard Coverage';
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Digital Warranty Certificate"
+            className="fixed inset-0 bg-[#080F1E]/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto"
+          >
+            <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#243966] space-y-4 relative print:bg-white print:text-black print:p-0 print:border-none print:shadow-none print:max-w-full my-auto max-h-[92vh] overflow-y-auto">
+              {/* Modal Top Bar (Hidden on print) */}
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E0CFAF] dark:border-[#243966] print:hidden">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#142344] dark:text-[#FAF3E3]">
+                  <ShieldCheck className="w-4 h-4 text-[#FFB020]" />
+                  <span>Digital Warranty Certificate</span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setCertModalWarranty(null)}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                  aria-label="Close certificate"
+                  className="p-1.5 rounded-lg text-[#4D5F82] dark:text-[#98A7C4] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
                 >
-                  Close
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Executive Certificate Document */}
+              <div className="bg-white dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966] rounded-2xl overflow-hidden shadow-sm print:rounded-none print:border print:border-[#E0CFAF] print:shadow-none print:bg-white print:text-black">
+                {/* Navy Letterhead Band */}
+                <div className="bg-[#142344] text-[#FAF3E3] px-5 sm:px-7 py-5 border-b-4 border-[#FFB020] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FFB020]">
+                      WarranTrack Digital Warranty Platform
+                    </div>
+                    <h2 className="font-display text-lg sm:text-xl font-black tracking-tight text-white mt-0.5">
+                      Digital Warranty Certificate
+                    </h2>
+                    <p className="text-[11px] text-[#C4CEDF] mt-0.5">
+                      Official tamper-evident proof of warranty coverage
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
+                        certProg.isExpired
+                          ? 'bg-rose-600 text-white'
+                          : certProg.isExpiringSoon
+                          ? 'bg-[#FFB020] text-[#142344]'
+                          : 'bg-[#FFB020] text-[#142344]'
+                      }`}
+                    >
+                      {certProg.isExpired ? <Clock className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                      {certProg.isExpired
+                        ? 'Expired'
+                        : certProg.isExpiringSoon
+                        ? `Expiring (${certProg.daysRemaining}d)`
+                        : 'Active Coverage'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Certificate Body */}
+                <div className="p-5 sm:p-7 space-y-5">
+                  {/* Registered Product Showcase */}
+                  <div className="text-center p-4 sm:p-5 rounded-xl bg-[#FAF3E3]/75 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] space-y-1.5">
+                    <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4D5F82] dark:text-[#98A7C4]">
+                      Registered Product
+                    </div>
+                    <h3 className="font-display text-xl sm:text-2xl font-black text-[#142344] dark:text-[#FAF3E3]">
+                      {certModalWarranty.productName}
+                    </h3>
+                    <div className="text-xs sm:text-sm font-medium text-[#36486B] dark:text-[#C4CEDF]">
+                      {certModalWarranty.productBrand}{' '}
+                      {certModalWarranty.productModel ? `(${certModalWarranty.productModel})` : ''}
+                    </div>
+                    {certModalWarranty.serialNumber && (
+                      <div className="pt-1">
+                        <span className="inline-block font-mono text-xs font-bold px-3 py-1 rounded-lg bg-white dark:bg-[#0C162B] text-[#142344] dark:text-[#FFB020] border border-[#D6C39E] dark:border-[#2A4172]">
+                          S/N: {certModalWarranty.serialNumber}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2x2 Coverage Metadata Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
+                        <Store className="w-3.5 h-3.5 text-[#FFB020]" />
+                        Authorized Retailer
+                      </span>
+                      <div className="font-bold text-sm text-[#142344] dark:text-[#FAF3E3] mt-1">
+                        {certModalWarranty.retailerBusinessName}
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
+                        <Receipt className="w-3.5 h-3.5 text-[#FFB020]" />
+                        Invoice Reference
+                      </span>
+                      <div className="font-mono font-bold text-sm text-[#142344] dark:text-[#FAF3E3] mt-1">
+                        {certModalWarranty.invoiceNumber || 'Registered Purchase'}
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#FFB020]" />
+                        Coverage Period (Inclusive)
+                      </span>
+                      <div
+                        className={`font-bold text-sm mt-1 tabular-nums ${
+                          certProg.isExpired
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-emerald-700 dark:text-emerald-400'
+                        }`}
+                      >
+                        {certModalWarranty.startDate} &rarr; {certModalWarranty.expiryDate}
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#FFB020]" />
+                        Warranty Duration
+                      </span>
+                      <div className="font-bold text-sm text-[#142344] dark:text-[#FAF3E3] mt-1 capitalize">
+                        {durationLabel}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Policy Terms */}
+                  <div className="p-3.5 sm:p-4 rounded-xl bg-[#FAF3E3]/55 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] text-xs space-y-1">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] block">
+                      Coverage Policy Terms
+                    </span>
+                    <p className="text-[#36486B] dark:text-[#C4CEDF] leading-relaxed">
+                      {certModalWarranty.termsSnapshot || 'Standard manufacturer and retailer warranty terms apply.'}
+                    </p>
+                  </div>
+
+                  {/* Verified QR Footer Band */}
+                  <div className="p-4 rounded-xl bg-[#142344] text-[#FAF3E3] flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="text-center sm:text-left space-y-1 min-w-0">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#FFB020]">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        Officially Verified Digital Record
+                      </div>
+                      <p className="text-[11px] text-[#C4CEDF]">
+                        Scan the QR code with any smartphone camera to confirm live warranty status.
+                      </p>
+                      <div className="font-mono text-[10px] text-[#98A7C4] break-all pt-0.5">
+                        ID: {certModalWarranty.qrToken}
+                      </div>
+                    </div>
+
+                    <div className="p-2 bg-white rounded-xl shrink-0">
+                      <QRCodeSVG
+                        value={verifyUrl}
+                        size={88}
+                        fgColor="#142344"
+                        bgColor="#FFFFFF"
+                        level="M"
+                        className="block"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Footer (Hidden on print) */}
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E0CFAF] dark:border-[#243966] print:hidden flex-wrap">
+                <button
+                  type="button"
+                  disabled={downloadingPdf}
+                  onClick={handleDownloadCertificatePdf}
+                  className="px-4 py-2 bg-[#142344] hover:bg-[#1E3360] dark:bg-[#1B2C52] dark:hover:bg-[#243966] disabled:opacity-50 text-[#FAF3E3] rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  {downloadingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  Download PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrintCertificate}
+                  className="px-4 py-2 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  Print Certificate
                 </button>
               </div>
             </div>
-
-            {/* Certificate Document */}
-            <div className="p-4 sm:p-8 bg-gradient-to-b from-amber-50/40 via-white to-amber-50/20 dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-800/80 border-4 sm:border-8 border-double border-amber-600/30 dark:border-amber-500/40 rounded-xl space-y-4 sm:space-y-6 text-center print:bg-white print:border-amber-600/30">
-              <div className="flex items-center justify-center">
-                <span className="text-base sm:text-xl font-display font-extrabold uppercase tracking-widest text-slate-900 dark:text-slate-100 print:text-slate-900">
-                  WarranTrack Digital Certificate
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tracking-wide uppercase print:text-slate-500">
-                Official Tamper-Evident Warranty Coverage Proof
-              </p>
-
-              <div className="py-2 border-y border-amber-200/60 dark:border-amber-700/40 space-y-1 print:border-amber-200/60">
-                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold print:text-slate-500">Registered Product</div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 print:text-slate-900">{certModalWarranty.productName}</h2>
-                <div className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 print:text-slate-600">
-                  {certModalWarranty.productBrand} {certModalWarranty.productModel ? `(${certModalWarranty.productModel})` : ''}
-                </div>
-                {certModalWarranty.serialNumber && (
-                  <div className="pt-1">
-                    <span className="inline-block font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 print:bg-slate-100 print:text-slate-900">
-                      Serial Number: {certModalWarranty.serialNumber}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Certificate Details Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-left text-xs bg-white dark:bg-slate-800/70 p-3 sm:p-4 rounded-xl border border-amber-200/50 dark:border-slate-700 shadow-xs print:bg-white print:border-amber-200/50">
-                <div>
-                  <span className="text-slate-500 dark:text-slate-400 uppercase font-semibold block flex items-center gap-1 print:text-slate-400">
-                    <Store className="w-3.5 h-3.5 text-slate-400" /> Issuing Retailer:
-                  </span>
-                  <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mt-0.5 print:text-slate-800">{certModalWarranty.retailerBusinessName}</div>
-                </div>
-                <div>
-                  <span className="text-slate-500 dark:text-slate-400 uppercase font-semibold block flex items-center gap-1 print:text-slate-400">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" /> Coverage Dates:
-                  </span>
-                  <div className="font-bold text-emerald-700 dark:text-emerald-400 text-sm mt-0.5 print:text-emerald-700">
-                    {certModalWarranty.startDate} &rarr; {certModalWarranty.expiryDate}
-                  </div>
-                </div>
-              </div>
-
-              {/* Policy Snapshot */}
-              <div className="text-left text-xs bg-slate-50 dark:bg-slate-800/70 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 print:bg-slate-50 print:border-slate-200">
-                <span className="text-slate-500 dark:text-slate-400 uppercase font-bold text-[11px] block mb-1 print:text-slate-500">
-                  Snapshotted Policy Terms
-                </span>
-                <p className="text-slate-700 dark:text-slate-300 italic text-[11px] leading-relaxed print:text-slate-700">
-                  "{certModalWarranty.termsSnapshot}"
-                </p>
-              </div>
-
-              {/* QR Verification Footer */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-amber-200/60 dark:border-amber-700/40 print:border-amber-200/60">
-                <div className="text-center sm:text-left text-xs space-y-1">
-                  <div className="flex items-center justify-center sm:justify-start gap-1 text-emerald-700 dark:text-emerald-400 font-bold print:text-emerald-700">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" /> Cryptographically Validated
-                  </div>
-                  <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400 break-all max-w-xs mx-auto sm:mx-0 print:text-slate-400">
-                    Verification ID: {certModalWarranty.qrToken}
-                  </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 print:text-slate-500">
-                    Scan code or visit warrantrack.com/verify to validate authenticity.
-                  </div>
-                </div>
-
-                <div className="p-2.5 bg-white rounded-lg border border-slate-300 dark:border-slate-600 shadow-xs shrink-0 flex items-center justify-center">
-                  <QRCodeSVG
-                    value={`${window.location.origin}/verify/${certModalWarranty.qrToken}`}
-                    size={100}
-                    className="block"
-                  />
-                </div>
-              </div>
-            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

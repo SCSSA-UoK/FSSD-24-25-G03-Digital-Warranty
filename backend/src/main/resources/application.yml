@@ -72,6 +72,11 @@ app:
     api-secret: ${CLOUDINARY_API_SECRET:}
     folder: ${CLOUDINARY_FOLDER:warrantrack/evidence}
 
+  payhere:
+    merchant-id: ${PAYHERE_MERCHANT_ID:}
+    merchant-secret: ${PAYHERE_MERCHANT_SECRET:}
+    sandbox: ${PAYHERE_SANDBOX:true}
+
 logging:
   level:
     com.warrantrack: ${LOG_LEVEL:INFO}

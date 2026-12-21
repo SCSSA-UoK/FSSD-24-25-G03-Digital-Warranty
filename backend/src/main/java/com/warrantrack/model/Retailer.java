@@ -1,6 +1,7 @@
 package com.warrantrack.model;
 
 import com.warrantrack.model.enums.ApprovalStatus;
+import com.warrantrack.model.enums.SubscriptionTier;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -45,6 +46,10 @@ public class Retailer {
     private String rejectionReason;
 
     private String suspensionReason;
+
+    private SubscriptionTier subscriptionTier = SubscriptionTier.STARTER;
+
+    private Instant subscriptionExpiresAt;
 
     @CreatedDate
     private Instant createdAt;
@@ -236,6 +241,22 @@ public class Retailer {
         this.updatedAt = updatedAt;
     }
 
+    public SubscriptionTier getSubscriptionTier() {
+        return this.subscriptionTier != null ? this.subscriptionTier : SubscriptionTier.STARTER;
+    }
+
+    public void setSubscriptionTier(SubscriptionTier subscriptionTier) {
+        this.subscriptionTier = subscriptionTier != null ? subscriptionTier : SubscriptionTier.STARTER;
+    }
+
+    public Instant getSubscriptionExpiresAt() {
+        return this.subscriptionExpiresAt;
+    }
+
+    public void setSubscriptionExpiresAt(Instant subscriptionExpiresAt) {
+        this.subscriptionExpiresAt = subscriptionExpiresAt;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -255,6 +276,10 @@ public class Retailer {
         private Instant approvedAt;
         private String rejectionReason;
         private String suspensionReason;
+
+    private SubscriptionTier subscriptionTier = SubscriptionTier.STARTER;
+
+    private Instant subscriptionExpiresAt;
         private Instant createdAt;
         private Instant updatedAt;
 

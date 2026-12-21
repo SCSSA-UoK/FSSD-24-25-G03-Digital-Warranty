@@ -16,12 +16,15 @@ import {
 import { Link } from 'react-router-dom';
 import { InvoiceReceipt } from '../../components/InvoiceReceipt';
 import { formatPaymentMethod } from '../../utils/format';
+import { MessageCircle, Download, Loader2 } from 'lucide-react';
 
 export const BillList: React.FC = () => {
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'whatsapp' | null>(null);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   useEffect(() => {
     fetchBills();
@@ -253,19 +256,59 @@ export const BillList: React.FC = () => {
               <InvoiceReceipt bill={selectedBill} receiptId="printable-bill-receipt" />
             </div>
 
+            {pdfNotice && (
+              <div className="mt-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-medium no-print">
+                {pdfNotice}
+              </div>
+            )}
+
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 no-print shrink-0">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 no-print shrink-0 flex-wrap">
               <button
                 type="button"
-                onClick={() => setSelectedBill(null)}
-                className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium rounded-lg text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                disabled={pdfBusy !== null}
+                onClick={async () => {
+                  if (!selectedBill) return;
+                  setPdfBusy('download');
+                  setPdfNotice(null);
+                  try {
+                    const { downloadReceiptPdf } = await import('../../utils/receiptPdf');
+                    await downloadReceiptPdf(selectedBill);
+                  } finally {
+                    setPdfBusy(null);
+                  }
+                }}
+                className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
-                Close
+                {pdfBusy === 'download' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                Download PDF
+              </button>
+              <button
+                type="button"
+                disabled={pdfBusy !== null}
+                onClick={async () => {
+                  if (!selectedBill) return;
+                  setPdfBusy('whatsapp');
+                  setPdfNotice(null);
+                  try {
+                    const { shareReceiptPdfOnWhatsApp } = await import('../../utils/receiptPdf');
+                    const mode = await shareReceiptPdfOnWhatsApp(selectedBill);
+                    if (mode === 'downloaded_and_opened') {
+                      setPdfNotice('PDF receipt downloaded — drag & drop it into the opened WhatsApp chat.');
+                    }
+                  } finally {
+                    setPdfBusy(null);
+                  }
+                }}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+              >
+                {pdfBusy === 'whatsapp' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />}
+                Send PDF on WhatsApp
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Print Receipt

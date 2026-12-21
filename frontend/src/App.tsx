@@ -34,6 +34,7 @@ const ProductManagement = lazy(() => import('./pages/retailer/ProductManagement'
 const PurchaseList = lazy(() => import('./pages/retailer/PurchaseList').then((m) => ({ default: m.PurchaseList })));
 const RetailerClaims = lazy(() => import('./pages/retailer/RetailerClaims').then((m) => ({ default: m.RetailerClaims })));
 const RetailerProfile = lazy(() => import('./pages/retailer/RetailerProfile').then((m) => ({ default: m.RetailerProfile })));
+const SubscriptionPlans = lazy(() => import('./pages/retailer/SubscriptionPlans').then((m) => ({ default: m.SubscriptionPlans })));
 
 // Customer pages
 const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard').then((m) => ({ default: m.CustomerDashboard })));
@@ -195,6 +196,14 @@ export const App: React.FC = () => {
                     element={
                       <ProtectedRoute allowedRoles={['RETAILER']}>
                         <RetailerProfile />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/retailer/subscription"
+                    element={
+                      <ProtectedRoute allowedRoles={['RETAILER']}>
+                        <SubscriptionPlans />
                       </ProtectedRoute>
                     }
                   />

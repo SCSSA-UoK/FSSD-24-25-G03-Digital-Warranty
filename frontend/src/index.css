@@ -568,6 +568,16 @@ html.dark select:-webkit-autofill:focus {
 }
 
 /* Caret & Selection Colors */
+input.srilanka-phone-bare-input,
+input.srilanka-phone-bare-input:focus,
+html.dark input.srilanka-phone-bare-input,
+html.dark input.srilanka-phone-bare-input:focus {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 input, textarea {
   caret-color: #142344;
 }
