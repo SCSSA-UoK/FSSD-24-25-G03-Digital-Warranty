@@ -336,7 +336,7 @@ public class ChatToolExecutor {
                                 "customerEmail", prop("string", "Customer email address (used to link digital warranty)"),
                                 "customerPhone", prop("string", "Optional customer phone number"),
                                 "serialNumber", prop("string", "Optional product serial number"),
-                                "paymentMethod", propEnum("Payment method", List.of("CASH", "CARD", "UPI", "BANK_TRANSFER")),
+                                "paymentMethod", propEnum("Payment method", List.of("CASH", "CARD", "LANKA_QR", "BANK_TRANSFER", "OTHER")),
                                 "discountAmount", prop("number", "Optional discount amount")
                         ),
                         List.of("productId", "customerName", "customerEmail")

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { InvoiceReceipt } from '../../components/InvoiceReceipt';
+import { formatPaymentMethod } from '../../utils/format';
 
 export const BillList: React.FC = () => {
   const [bills, setBills] = useState<Bill[]>([]);
@@ -207,7 +208,7 @@ export const BillList: React.FC = () => {
                         <div className="font-extrabold text-slate-900 dark:text-slate-100 tabular-nums break-words">
                           Rs {bill.grandTotal.toFixed(2)}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{bill.paymentMethod}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{formatPaymentMethod(bill.paymentMethod)}</div>
                       </td>
                       <td className="hidden xl:table-cell px-3 xl:px-4 py-4 align-middle text-xs text-slate-500 dark:text-slate-400">
                         {new Date(bill.createdAt).toLocaleDateString()}
@@ -217,7 +218,7 @@ export const BillList: React.FC = () => {
                           <div className="text-xs font-extrabold text-slate-900 dark:text-slate-100 tabular-nums break-words">
                             Rs {bill.grandTotal.toFixed(2)}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400">{bill.paymentMethod}</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">{formatPaymentMethod(bill.paymentMethod)}</div>
                         </div>
                         <button
                           onClick={() => setSelectedBill(bill)}

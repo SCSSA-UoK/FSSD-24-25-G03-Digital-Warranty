@@ -272,7 +272,7 @@ export interface PagedResponse<T> {
   last: boolean;
 }
 
-export type PaymentMethod = 'CASH' | 'CARD' | 'ONLINE' | 'UPI' | 'OTHER';
+export type PaymentMethod = 'CASH' | 'CARD' | 'LANKA_QR' | 'BANK_TRANSFER' | 'ONLINE' | 'UPI' | 'OTHER';
 
 export interface BillItem {
   productId?: string;

@@ -21,3 +21,18 @@ export function formatDateTime(value?: string | Date | null): string {
   if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleString();
 }
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  CASH: 'Cash',
+  CARD: 'Card',
+  LANKA_QR: 'LankaQR',
+  BANK_TRANSFER: 'Bank Transfer',
+  ONLINE: 'Online',
+  UPI: 'UPI',
+  OTHER: 'Other',
+};
+
+export function formatPaymentMethod(method?: string | null): string {
+  if (!method) return 'Cash';
+  return PAYMENT_METHOD_LABELS[method] || method.replace(/_/g, ' ');
+}

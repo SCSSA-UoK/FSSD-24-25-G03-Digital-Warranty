@@ -1,6 +1,7 @@
 import React from 'react';
 import { Bill, BillItem } from '../types';
 import { ShieldCheck, CheckCircle2, Receipt, User, Calendar, Banknote } from 'lucide-react';
+import { formatPaymentMethod } from '../utils/format';
 
 interface InvoiceReceiptProps {
   bill: Bill;
@@ -171,7 +172,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
           <div className="flex items-center sm:justify-end gap-1.5 pt-0.5">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              PAID &bull; {bill.paymentMethod}
+              PAID &bull; {formatPaymentMethod(bill.paymentMethod)}
             </span>
             {bill.paymentNotes && (
               <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[150px]" title={bill.paymentNotes}>
