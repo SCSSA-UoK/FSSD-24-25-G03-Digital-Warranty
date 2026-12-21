@@ -18,8 +18,13 @@ import {
   Check,
   PenLine,
   Trash2,
+  CreditCard,
+  Globe,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { SITE_TRANSLATIONS } from '../../utils/siteI18n';
 import { reviewApi } from '../../api';
 import { PlatformReview, PlatformReviewSummary } from '../../types';
 import { getAccessibleImageUrl } from '../../utils/imageUrl';
@@ -37,11 +42,61 @@ const FEATURED_PASS = {
   product: 'Studio ANC Wireless Headphones',
   brand: 'Aldervik Audio',
   serial: 'WT-AUD-94821',
-  retailer: 'Apex Sound & Tech',
+  retailer: 'Colombo Sound & Tech · Colombo 03',
   expiry: 'Nov 2028',
   coverage: '24 Months Full Replacement',
   tokenCode: 'WT-QR-8841-A9',
 };
+
+const RETAILER_PLANS = [
+  {
+    tier: 'STARTER',
+    name: 'Starter',
+    priceLabel: 'Free',
+    cadence: 'Forever free to get started',
+    tagline: 'Ideal for new Sri Lankan shops moving off paper warranty cards.',
+    recommended: false,
+    cta: 'Start Free',
+    features: [
+      'Up to 50 POS bills & warranties / month',
+      'Up to 50 catalog products',
+      'Public QR warranty verification (EN / සිං / தமிழ்)',
+      '1-click WhatsApp PDF receipt sharing',
+    ],
+  },
+  {
+    tier: 'PRO',
+    name: 'Pro',
+    priceLabel: 'Rs 5,500',
+    cadence: '/ month',
+    tagline: 'Built for growing electronics, mobile & home appliance stores.',
+    recommended: true,
+    cta: 'Get Started with Pro',
+    features: [
+      'Unlimited POS bills, invoices & QR warranties',
+      'Unlimited catalog products & stock tracking',
+      'Automated warranty expiry reminders',
+      'Full claims workflow & photo evidence storage',
+      'AI Assistant & retailer analytics dashboard',
+    ],
+  },
+  {
+    tier: 'BUSINESS',
+    name: 'Business',
+    priceLabel: 'Rs 18,000',
+    cadence: '/ month',
+    tagline: 'For multi-branch chains & high-volume authorized service centers.',
+    recommended: false,
+    cta: 'Choose Business',
+    features: [
+      'Everything in Pro',
+      'Priority onboarding & dedicated support',
+      'Custom shop branding on receipts & QR pages',
+      'Bulk data exports & audit reporting',
+      'Early access to SMS packs & multi-cashier roles',
+    ],
+  },
+];
 
 const FALLBACK_REVIEWS = [
   {
@@ -94,6 +149,8 @@ const ReviewerBadge: React.FC<{ name: string; avatarUrl?: string }> = ({ name, a
 
 export const Landing: React.FC = () => {
   const { user } = useAuth();
+  const { lang } = useLanguage();
+  const tL = SITE_TRANSLATIONS[lang].landing;
   const location = useLocation();
   const activeSample = FEATURED_PASS;
 
@@ -218,24 +275,22 @@ export const Landing: React.FC = () => {
                 {/* Eyebrow */}
                 <div className="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#142344] dark:bg-[#FFB020] shrink-0" />
-                  <span>Digital Warranty Ledger</span>
+                  <span>{tL.heroEyebrow}</span>
                 </div>
 
                 {/* Bold Geometric Headline */}
-                <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-[-0.03em] leading-[1.08] sm:leading-[1.06] break-words">
-                  Every warranty,
+                <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-[-0.03em] leading-[1.12] sm:leading-[1.1] break-words">
+                  {tL.heroLine1}
                   <br />
-                  protected{' '}
+                  {tL.heroLine2Prefix}{' '}
                   <span className="inline-block bg-[#FFB020] text-[#142344] px-3 sm:px-3.5 py-0.5 rounded-xl sm:rounded-2xl mt-1.5 sm:mt-0">
-                    for good.
+                    {tL.heroHighlight}
                   </span>
                 </h1>
 
                 {/* Concise Supporting Copy */}
                 <p className="text-sm sm:text-lg text-[#36486B] dark:text-[#C4CEDF] max-w-xl leading-relaxed">
-                  Say goodbye to faded paper receipts and fragile warranty cards. WarranTrack
-                  centralizes purchases across participating retailers into one tamper-evident
-                  vault with instant QR verification and real-time claim tracking.
+                  {tL.heroDescription}
                 </p>
 
                 {/* Primary CTA Row */}
@@ -246,10 +301,7 @@ export const Landing: React.FC = () => {
                       className="min-h-[44px] px-6 sm:px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
                     >
                       <LayoutDashboard className="w-4 h-4 shrink-0" />
-                      <span>
-                        Go to {user.role === 'ADMIN' ? 'Platform' : user.role === 'RETAILER' ? 'Retailer' : 'My'}{' '}
-                        Dashboard
-                      </span>
+                      <span>{tL.goToDashboardCta}</span>
                       <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   ) : (
@@ -258,7 +310,7 @@ export const Landing: React.FC = () => {
                         to="/register"
                         className="min-h-[44px] px-6 sm:px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center justify-center gap-2.5 text-sm sm:text-base group"
                       >
-                        <span>Create Customer Account</span>
+                        <span>{tL.createCustomerCta}</span>
                         <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
                       </Link>
                       <Link
@@ -267,7 +319,7 @@ export const Landing: React.FC = () => {
                       >
                         <Store className="w-4 h-4 shrink-0" />
                         <span className="border-b-2 border-[#142344] dark:border-[#FFB020] sm:border-b-0 pb-0.5 sm:pb-0">
-                          Register as Retailer
+                          {tL.registerRetailerCta}
                         </span>
                       </Link>
                     </>
@@ -373,10 +425,10 @@ export const Landing: React.FC = () => {
             <div className="bg-[#142344] dark:bg-[#080F1E] text-[#FAF3E3] px-5 sm:px-10 lg:px-14 py-4 sm:py-5 border-t border-[#223562] dark:border-[#243966]">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 {[
-                  { value: '100%', label: 'Tamper-Proof QR Tokens' },
-                  { value: '0 Sheets', label: 'Paper Receipt Waste' },
-                  { value: '< 2 min', label: 'Claim Submissions' },
-                  { value: '1 Vault', label: 'All Participating Retailers' },
+                  { value: tL.stats.qrValue, label: tL.stats.qrLabel },
+                  { value: tL.stats.paperValue, label: tL.stats.paperLabel },
+                  { value: tL.stats.claimValue, label: tL.stats.claimLabel },
+                  { value: tL.stats.vaultValue, label: tL.stats.vaultLabel },
                 ].map((stat) => (
                   <div key={stat.label} className="flex items-center gap-2.5 min-w-0">
                     <span className="w-5 h-5 rounded-full bg-[#FFB020]/20 text-[#FFB020] flex items-center justify-center shrink-0">
@@ -403,13 +455,13 @@ export const Landing: React.FC = () => {
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
               <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
-              <span>Curated Capabilities</span>
+              <span>{tL.capabilitiesEyebrow}</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight leading-tight">
-              Explore the Ecosystem
+              {tL.capabilitiesHeading}
             </h2>
             <p className="text-sm sm:text-base text-[#36486B] dark:text-[#B8C4DC]">
-              Harmonizing retailers, buyers, and service centers into a single digital ledger.
+              {tL.capabilitiesSub}
             </p>
           </div>
 
@@ -580,14 +632,14 @@ export const Landing: React.FC = () => {
             <div className="space-y-2 max-w-xl">
               <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
                 <span className="w-2 h-2 rounded-full bg-[#142344] dark:bg-[#FFB020]" />
-                <span>Three Simple Steps</span>
+                <span>{tL.howEyebrow}</span>
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-                From checkout counter to lifetime coverage.
+                {tL.howHeading}
               </h2>
             </div>
             <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC] max-w-md">
-              Built for real retail workflows—zero manual scanning of faded thermal paper required.
+              {tL.howSub}
             </p>
           </div>
 
@@ -651,6 +703,110 @@ export const Landing: React.FC = () => {
           </div>
         </section>
 
+        {/* 4.5 RETAILER PRICING IN LKR */}
+        <section id="pricing" className="space-y-10 scroll-mt-24">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#142344] dark:text-[#FFB020]">
+              <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
+              <span>{tL.pricingEyebrow}</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight leading-tight">
+              {tL.pricingHeading}
+            </h2>
+            <p className="text-sm sm:text-base text-[#36486B] dark:text-[#B8C4DC]">
+              {tL.pricingSub}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {RETAILER_PLANS.map((plan) => (
+              <div
+                key={plan.tier}
+                className={`relative rounded-[2rem] p-7 sm:p-8 border flex flex-col justify-between transition-all hover:-translate-y-0.5 ${
+                  plan.recommended
+                    ? 'bg-[#142344] dark:bg-[#192D5A] text-[#FAF3E3] border-[#FFB020] ring-1 ring-[#FFB020]/50 shadow-xl'
+                    : 'bg-[#FAF3E3] dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] border-[#E0CFAF] dark:border-[#263C6E] shadow-xs'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="font-display text-xl font-extrabold">{plan.name}</h3>
+                    {plan.recommended && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FFB020] text-[#142344]">
+                        <Sparkles className="w-3 h-3" />
+                        {tL.mostPopular}
+                      </span>
+                    )}
+                  </div>
+
+                  <p
+                    className={`text-xs sm:text-sm mb-5 leading-relaxed ${
+                      plan.recommended ? 'text-[#C4CEDF]' : 'text-[#4D5F82] dark:text-[#B8C4DC]'
+                    }`}
+                  >
+                    {plan.tagline}
+                  </p>
+
+                  <div className="mb-6 pb-5 border-b border-current/15">
+                    <span className="font-display text-3xl sm:text-4xl font-black tabular-nums">
+                      {plan.priceLabel}
+                    </span>
+                    <span
+                      className={`text-xs font-semibold ml-1.5 ${
+                        plan.recommended ? 'text-[#C4CEDF]' : 'text-[#556585] dark:text-[#98A7C4]'
+                      }`}
+                    >
+                      {plan.cadence}
+                    </span>
+                  </div>
+
+                  <ul className="space-y-3 mb-7 text-xs sm:text-sm">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5">
+                        <Check
+                          className={`w-4 h-4 shrink-0 mt-0.5 ${
+                            plan.recommended
+                              ? 'text-[#FFB020]'
+                              : 'text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  to={
+                    user?.role === 'RETAILER'
+                      ? '/retailer/subscription'
+                      : '/register/retailer'
+                  }
+                  className={`w-full py-3 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${
+                    plan.recommended
+                      ? 'bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] shadow-md'
+                      : 'bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#142344]'
+                  }`}
+                >
+                  <span>{user?.role === 'RETAILER' ? tL.managePlan : plan.cta}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 py-3.5 rounded-2xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] text-xs font-semibold text-[#36486B] dark:text-[#C4CEDF]">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+              <CreditCard className="w-4 h-4 text-[#FFB020]" />
+              {tL.payHereBarTitle}
+            </span>
+            <span>Visa &amp; Mastercard</span>
+            <span>LankaQR</span>
+            <span>FriMi &amp; Local Bank Cards</span>
+            <span>Cancel Anytime</span>
+          </div>
+        </section>
+
         {/* 5. TESTIMONIALS & COMMUNITY RATINGS */}
         <section
           id="reviews"
@@ -660,14 +816,13 @@ export const Landing: React.FC = () => {
             <div className="text-center lg:text-left max-w-xl mx-auto lg:mx-0 space-y-2.5">
               <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#B87300] dark:text-[#FFB020]">
                 <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
-                <span>Verified Community</span>
+                <span>{tL.reviewsEyebrow}</span>
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-                Trusted by Buyers &amp; Merchants
+                {tL.reviewsHeading}
               </h2>
               <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
-                Hear how businesses and everyday consumers experience frictionless after-sales
-                protection.
+                {tL.reviewsSub}
               </p>
             </div>
 
@@ -704,7 +859,7 @@ export const Landing: React.FC = () => {
                   className="min-h-[42px] px-5 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-extrabold text-xs sm:text-sm rounded-full shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <PenLine className="w-4 h-4" />
-                  <span>{myReview ? 'Edit Your Review' : 'Write a Review'}</span>
+                  <span>{myReview ? tL.editReview : tL.writeReview}</span>
                 </button>
               ) : (
                 <Link
@@ -712,7 +867,7 @@ export const Landing: React.FC = () => {
                   className="min-h-[42px] px-5 py-2.5 bg-[#142344] hover:bg-[#1E3361] dark:bg-[#FFB020] dark:hover:bg-[#EDA012] text-[#FAF3E3] dark:text-[#142344] font-extrabold text-xs sm:text-sm rounded-full shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all inline-flex items-center gap-2"
                 >
                   <Star className="w-4 h-4 fill-current text-[#FFB020] dark:text-[#142344]" />
-                  <span>Sign in to Rate &amp; Review</span>
+                  <span>{tL.signInToReview}</span>
                 </Link>
               )}
             </div>
@@ -926,11 +1081,37 @@ export const Landing: React.FC = () => {
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 py-6 border-y border-[#DFCFAE] dark:border-[#243966]">
           <div className="flex items-center gap-3 p-2">
             <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
+              <CreditCard className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                PayHere &amp; LankaQR Ready
+              </div>
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                Local LKR billing &amp; POS support
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
+              <Globe className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
+            </div>
+            <div>
+              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+                EN · සිංහල · தமிழ்
+              </div>
+              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
+                Trilingual warranty verification
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
               <Lock className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
             </div>
             <div>
               <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
-                Cryptographic Tokens
+                Cryptographic QR Pass
               </div>
               <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
                 Tamper-evident verification
@@ -943,36 +1124,10 @@ export const Landing: React.FC = () => {
             </div>
             <div>
               <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
-                Mobile-First Pass
+                Mobile-First Archive
               </div>
               <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
-                Instant QR scanning anywhere
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
-                Zero Paper Loss
-              </div>
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
-                Permanent digital archive
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-10 h-10 rounded-xl bg-[#FAF3E3] dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#263C6E] flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4 text-[#142344] dark:text-[#FFB020]" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold text-[#142344] dark:text-[#FAF3E3]">
-                Certified Retailers
-              </div>
-              <div className="text-[11px] text-[#556585] dark:text-[#98A7C4]">
-                Direct warranty issuance
+                Zero faded thermal receipts
               </div>
             </div>
           </div>
@@ -985,14 +1140,13 @@ export const Landing: React.FC = () => {
           <div className="relative z-10 space-y-3 max-w-xl text-center md:text-left">
             <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#FFB020]">
               <span className="w-2 h-2 rounded-full bg-[#FFB020]" />
-              <span>Ready to upgrade your warranties?</span>
+              <span>{tL.ctaEyebrow}</span>
             </div>
             <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#FAF3E3] tracking-tight leading-tight">
-              Join the Next Generation of After-Sales Protection.
+              {tL.ctaHeading}
             </h3>
             <p className="text-xs sm:text-sm text-[#C4CEDF] leading-relaxed">
-              Create an account in 60 seconds to link your first product or register as a partner
-              retailer to issue digital warranty certificates.
+              {tL.ctaSub}
             </p>
           </div>
 
@@ -1001,7 +1155,7 @@ export const Landing: React.FC = () => {
               to={user ? getDashboardRoute() : '/register'}
               className="w-full sm:w-auto px-7 py-3.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold text-xs sm:text-sm rounded-full shadow-md hover:-translate-y-0.5 transition-all text-center inline-flex items-center justify-center gap-2"
             >
-              <span>{user ? 'Open Dashboard' : 'Start Free Today'}</span>
+              <span>{user ? tL.ctaPrimaryUser : tL.ctaPrimaryGuest}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             {!user && (
@@ -1009,7 +1163,7 @@ export const Landing: React.FC = () => {
                 to="/register/retailer"
                 className="w-full sm:w-auto px-7 py-3.5 bg-transparent hover:bg-white/10 text-[#FAF3E3] border border-[#FAF3E3]/35 font-bold text-xs sm:text-sm rounded-full transition text-center"
               >
-                Become a Partner Retailer
+                {tL.ctaSecondary}
               </Link>
             )}
           </div>

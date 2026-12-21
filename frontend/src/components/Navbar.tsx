@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { ThemeToggle } from './ThemeToggle';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { SITE_TRANSLATIONS } from '../utils/siteI18n';
 import {
   ShieldCheck,
   Bell,
@@ -33,6 +36,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   isDashboardRoute = false,
 }) => {
   const { user, logout } = useAuth();
+  const { lang, setLang } = useLanguage();
+  const tNav = SITE_TRANSLATIONS[lang].nav;
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [showNotifications, setShowNotifications] = useState(false);
   const [publicMenuOpen, setPublicMenuOpen] = useState(false);
@@ -115,19 +120,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       case 'ADMIN':
         return (
           <span className="bg-[#142344] dark:bg-[#FFB020] text-[#FAF3E3] dark:text-[#142344] text-xs font-bold px-3 py-1 rounded-full tracking-wide">
-            Administrator
+            {tNav.roleAdmin}
           </span>
         );
       case 'RETAILER':
         return (
           <span className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#D6C39E] dark:border-[#2C4375] text-xs font-bold px-3 py-1 rounded-full tracking-wide">
-            Retailer
+            {tNav.roleRetailer}
           </span>
         );
       case 'CUSTOMER':
         return (
           <span className="bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] border border-[#D6C39E] dark:border-[#2C4375] text-xs font-bold px-3 py-1 rounded-full tracking-wide">
-            Customer
+            {tNav.roleCustomer}
           </span>
         );
       default:
@@ -185,21 +190,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               href={isLanding ? '#capabilities' : '/#capabilities'}
               className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
             >
-              <span>Capabilities</span>
+              <span>{tNav.capabilities}</span>
               <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
             </a>
             <a
               href={isLanding ? '#how-it-works' : '/#how-it-works'}
               className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
             >
-              <span>How It Works</span>
+              <span>{tNav.howItWorks}</span>
+              <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+            </a>
+            <a
+              href={isLanding ? '#pricing' : '/#pricing'}
+              className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
+            >
+              <span>{tNav.pricing}</span>
               <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
             </a>
             <a
               href={isLanding ? '#reviews' : '/#reviews'}
               className="relative py-1 hover:text-[#142344] dark:hover:text-[#FAF3E3] transition-colors group whitespace-nowrap"
             >
-              <span>Reviews</span>
+              <span>{tNav.reviews}</span>
               <span className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
             </a>
             <Link
@@ -210,7 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'hover:text-[#142344] dark:hover:text-[#FAF3E3]'
               }`}
             >
-              <span>For Retailers</span>
+              <span>{tNav.forRetailers}</span>
               <span
                 className={`absolute left-0 right-0 -bottom-0.5 h-0.5 bg-[#FFB020] rounded-full transition-transform origin-left ${
                   location.pathname === '/register/retailer'
@@ -223,7 +235,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
 
         {/* Right Nav */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="hidden sm:inline-flex">
+            <LanguageSwitcher lang={lang} onChange={setLang} variant="surface" />
+          </div>
           <ThemeToggle />
 
           {user ? (
@@ -234,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#142344] bg-[#FFB020] hover:bg-[#EDA012] rounded-full shadow-xs hover:-translate-y-0.5 transition-all whitespace-nowrap"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span>Go to Dashboard</span>
+                  <span>{tNav.goToDashboard}</span>
                 </Link>
               )}
 
@@ -473,13 +488,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 to="/login"
                 className="hidden sm:inline-flex text-xs sm:text-sm font-bold text-[#142344] hover:text-[#36486B] dark:text-[#FAF3E3] dark:hover:text-[#FFB020] px-3 sm:px-4 py-2 rounded-full hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition whitespace-nowrap"
               >
-                Sign In
+                {tNav.signIn}
               </Link>
               <Link
                 to="/register"
                 className="text-xs sm:text-sm font-bold bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] px-3.5 sm:px-5 py-2 rounded-full shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all whitespace-nowrap"
               >
-                Get Started
+                {tNav.getStarted}
               </Link>
             </div>
           )}
@@ -489,33 +504,44 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Public / Auth Navigation Drawer */}
       {!isDashboardRoute && publicMenuOpen && (
         <div className="md:hidden border-t border-[#E0CFAF] dark:border-[#203460] bg-[#FAF3E3] dark:bg-[#0B1426] px-4 py-4 space-y-1.5 animate-in fade-in duration-150">
+          <div className="pb-2 mb-1 border-b border-[#E5D6B8] dark:border-[#203460] flex items-center justify-between">
+            <span className="text-xs font-bold text-[#556585] dark:text-[#98A7C4]">Language</span>
+            <LanguageSwitcher lang={lang} onChange={setLang} variant="surface" />
+          </div>
           <a
             href={isLanding ? '#capabilities' : '/#capabilities'}
             onClick={() => setPublicMenuOpen(false)}
             className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
           >
-            Capabilities
+            {tNav.capabilities}
           </a>
           <a
             href={isLanding ? '#how-it-works' : '/#how-it-works'}
             onClick={() => setPublicMenuOpen(false)}
             className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
           >
-            How It Works
+            {tNav.howItWorks}
+          </a>
+          <a
+            href={isLanding ? '#pricing' : '/#pricing'}
+            onClick={() => setPublicMenuOpen(false)}
+            className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
+          >
+            {tNav.pricing}
           </a>
           <a
             href={isLanding ? '#reviews' : '/#reviews'}
             onClick={() => setPublicMenuOpen(false)}
             className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
           >
-            Reviews
+            {tNav.reviews}
           </a>
           <Link
             to="/register/retailer"
             onClick={() => setPublicMenuOpen(false)}
             className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#142344] dark:text-[#FAF3E3] hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
           >
-            For Retailers
+            {tNav.forRetailers}
           </Link>
 
           <div className="pt-2.5 mt-2 border-t border-[#E5D6B8] dark:border-[#203460] flex flex-col gap-2">
@@ -526,7 +552,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full px-4 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold text-sm rounded-full flex items-center justify-center gap-2 transition"
               >
                 <LayoutDashboard className="w-4 h-4" />
-                <span>Go to Dashboard</span>
+                <span>{tNav.goToDashboard}</span>
               </Link>
             ) : (
               <>
@@ -535,14 +561,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setPublicMenuOpen(false)}
                   className="w-full px-4 py-2.5 border border-[#D6C39E] dark:border-[#2A4172] text-[#142344] dark:text-[#FAF3E3] font-bold text-sm rounded-full text-center hover:bg-[#EFE2C8] dark:hover:bg-[#16274B] transition"
                 >
-                  Sign In
+                  {tNav.signIn}
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setPublicMenuOpen(false)}
                   className="w-full px-4 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] font-bold text-sm rounded-full text-center transition"
                 >
-                  Create Customer Account
+                  {tNav.createCustomerAccount}
                 </Link>
               </>
             )}

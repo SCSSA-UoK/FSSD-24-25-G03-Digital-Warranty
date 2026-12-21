@@ -4,12 +4,16 @@ import { warrantyApi, claimApi, customerLinkingApi } from '../../api';
 import { Warranty, Claim, Purchase } from '../../types';
 import { ShieldCheck, FileText, Link2, ArrowRight, Store } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { SITE_TRANSLATIONS } from '../../utils/siteI18n';
 import { NavyBannerDecor } from '../../components/GeometricDecor';
 import { DashboardSkeleton } from '../../components/Skeleton';
 import { DashboardSummaryCard } from '../../components/DashboardSummaryCard';
 
 export const CustomerDashboard: React.FC = () => {
   const { user } = useAuth();
+  const { lang } = useLanguage();
+  const tCust = SITE_TRANSLATIONS[lang].customer;
   const [warranties, setWarranties] = useState<Warranty[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [pendingPurchases, setPendingPurchases] = useState<Purchase[]>([]);
@@ -61,10 +65,10 @@ export const CustomerDashboard: React.FC = () => {
       {/* Title */}
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-          Welcome, {user?.name}!
+          {tCust.dashboardTitle} — {user?.name}
         </h1>
         <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
-          Your global digital warranty repository across participating retailers
+          {tCust.dashboardSubtitle}
         </p>
       </div>
 
@@ -117,7 +121,7 @@ export const CustomerDashboard: React.FC = () => {
           to="/customer/find-purchases"
           className="relative z-10 px-5 py-2.5 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] rounded-full text-xs font-bold transition-all flex items-center gap-1.5 self-start sm:self-auto shrink-0 shadow-xs hover:-translate-y-0.5"
         >
-          Find &amp; Link Purchases <ArrowRight className="w-3.5 h-3.5" />
+          {tCust.findPurchasesBtn} <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 

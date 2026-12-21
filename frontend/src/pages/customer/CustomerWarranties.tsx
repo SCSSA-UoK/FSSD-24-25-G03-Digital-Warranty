@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { warrantyApi } from '../../api';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Warranty } from '../../types';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -22,9 +23,13 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CardGridSkeleton } from '../../components/Skeleton';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { CUSTOMER_TRANSLATIONS } from '../../utils/customerI18n';
+import { SITE_TRANSLATIONS } from '../../utils/siteI18n';
 
 export const CustomerWarranties: React.FC = () => {
   const { user } = useAuth();
+  const { lang, setLang } = useLanguage();
   const [warranties, setWarranties] = useState<Warranty[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -32,6 +37,9 @@ export const CustomerWarranties: React.FC = () => {
   const [certModalWarranty, setCertModalWarranty] = useState<Warranty | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const navigate = useNavigate();
+
+  const certT = CUSTOMER_TRANSLATIONS[lang].certificate;
+  const tCust = SITE_TRANSLATIONS[lang].customer;
 
   const fetchWarranties = async () => {
     try {
@@ -112,9 +120,9 @@ export const CustomerWarranties: React.FC = () => {
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">My Digital Warranty Cards</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{tCust.warrantiesTitle}</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Unified warranty cards across all participating retailers in your single global account
+            {tCust.warrantiesSubtitle}
           </p>
         </div>
         <button
@@ -266,7 +274,7 @@ export const CustomerWarranties: React.FC = () => {
                     onClick={() => setCertModalWarranty(w)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5" /> View Certificate
+                    <Printer className="w-3.5 h-3.5" /> {tCust.viewCertificate}
                   </button>
 
                   {w.eligibleForClaim ? (
@@ -274,10 +282,10 @@ export const CustomerWarranties: React.FC = () => {
                       onClick={() => navigate('/customer/submit-claim', { state: { warrantyId: w.id } })}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer shadow-2xs"
                     >
-                      <Send className="w-3.5 h-3.5" /> Submit Claim
+                      <Send className="w-3.5 h-3.5" /> {tCust.submitClaim}
                     </button>
                   ) : (
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500 italic">Expired &bull; claims closed</span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 italic">{tCust.expiredClosed}</span>
                   )}
                 </div>
               </div>
@@ -340,7 +348,7 @@ export const CustomerWarranties: React.FC = () => {
         const verifyUrl = `${window.location.origin}/verify/${certModalWarranty.qrToken}`;
         const durationLabel = certModalWarranty.warrantyDurationSnapshot && certModalWarranty.warrantyUnitSnapshot
           ? `${certModalWarranty.warrantyDurationSnapshot} ${certModalWarranty.warrantyUnitSnapshot.toLowerCase()}`
-          : 'Standard Coverage';
+          : certT.standardCoverage;
 
         return (
           <div
@@ -351,19 +359,22 @@ export const CustomerWarranties: React.FC = () => {
           >
             <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#243966] space-y-4 relative print:bg-white print:text-black print:p-0 print:border-none print:shadow-none print:max-w-full my-auto max-h-[92vh] overflow-y-auto">
               {/* Modal Top Bar (Hidden on print) */}
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E0CFAF] dark:border-[#243966] print:hidden">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E0CFAF] dark:border-[#243966] print:hidden flex-wrap">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#142344] dark:text-[#FAF3E3]">
                   <ShieldCheck className="w-4 h-4 text-[#FFB020]" />
-                  <span>Digital Warranty Certificate</span>
+                  <span>{certT.title}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCertModalWarranty(null)}
-                  aria-label="Close certificate"
-                  className="p-1.5 rounded-lg text-[#4D5F82] dark:text-[#98A7C4] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <LanguageSwitcher lang={lang} onChange={setLang} variant="surface" />
+                  <button
+                    type="button"
+                    onClick={() => setCertModalWarranty(null)}
+                    aria-label="Close certificate"
+                    className="p-1.5 rounded-lg text-[#4D5F82] dark:text-[#98A7C4] hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
 
               {/* Executive Certificate Document */}
@@ -372,13 +383,13 @@ export const CustomerWarranties: React.FC = () => {
                 <div className="bg-[#142344] text-[#FAF3E3] px-5 sm:px-7 py-5 border-b-4 border-[#FFB020] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FFB020]">
-                      WarranTrack Digital Warranty Platform
+                      {certT.platformTagline}
                     </div>
                     <h2 className="font-display text-lg sm:text-xl font-black tracking-tight text-white mt-0.5">
-                      Digital Warranty Certificate
+                      {certT.title}
                     </h2>
                     <p className="text-[11px] text-[#C4CEDF] mt-0.5">
-                      Official tamper-evident proof of warranty coverage
+                      {certT.subtitle}
                     </p>
                   </div>
 
@@ -394,10 +405,10 @@ export const CustomerWarranties: React.FC = () => {
                     >
                       {certProg.isExpired ? <Clock className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                       {certProg.isExpired
-                        ? 'Expired'
+                        ? certT.expired
                         : certProg.isExpiringSoon
-                        ? `Expiring (${certProg.daysRemaining}d)`
-                        : 'Active Coverage'}
+                        ? certT.expiringLabel(certProg.daysRemaining)
+                        : certT.activeCoverage}
                     </span>
                   </div>
                 </div>
@@ -407,7 +418,7 @@ export const CustomerWarranties: React.FC = () => {
                   {/* Registered Product Showcase */}
                   <div className="text-center p-4 sm:p-5 rounded-xl bg-[#FAF3E3]/75 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] space-y-1.5">
                     <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4D5F82] dark:text-[#98A7C4]">
-                      Registered Product
+                      {certT.registeredProduct}
                     </div>
                     <h3 className="font-display text-xl sm:text-2xl font-black text-[#142344] dark:text-[#FAF3E3]">
                       {certModalWarranty.productName}
@@ -430,7 +441,7 @@ export const CustomerWarranties: React.FC = () => {
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
                         <Store className="w-3.5 h-3.5 text-[#FFB020]" />
-                        Authorized Retailer
+                        {certT.authorizedRetailer}
                       </span>
                       <div className="font-bold text-sm text-[#142344] dark:text-[#FAF3E3] mt-1">
                         {certModalWarranty.retailerBusinessName}
@@ -440,17 +451,17 @@ export const CustomerWarranties: React.FC = () => {
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
                         <Receipt className="w-3.5 h-3.5 text-[#FFB020]" />
-                        Invoice Reference
+                        {certT.invoiceReference}
                       </span>
                       <div className="font-mono font-bold text-sm text-[#142344] dark:text-[#FAF3E3] mt-1">
-                        {certModalWarranty.invoiceNumber || 'Registered Purchase'}
+                        {certModalWarranty.invoiceNumber || certT.registeredPurchase}
                       </div>
                     </div>
 
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-[#FFB020]" />
-                        Coverage Period (Inclusive)
+                        {certT.coveragePeriod}
                       </span>
                       <div
                         className={`font-bold text-sm mt-1 tabular-nums ${
@@ -466,7 +477,7 @@ export const CustomerWarranties: React.FC = () => {
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#FFB020]" />
-                        Warranty Duration
+                        {certT.warrantyDuration}
                       </span>
                       <div className="font-bold text-sm text-[#142344] dark:text-[#FAF3E3] mt-1 capitalize">
                         {durationLabel}
@@ -477,10 +488,10 @@ export const CustomerWarranties: React.FC = () => {
                   {/* Policy Terms */}
                   <div className="p-3.5 sm:p-4 rounded-xl bg-[#FAF3E3]/55 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] text-xs space-y-1">
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4D5F82] dark:text-[#98A7C4] block">
-                      Coverage Policy Terms
+                      {certT.policyTerms}
                     </span>
                     <p className="text-[#36486B] dark:text-[#C4CEDF] leading-relaxed">
-                      {certModalWarranty.termsSnapshot || 'Standard manufacturer and retailer warranty terms apply.'}
+                      {certModalWarranty.termsSnapshot || certT.defaultTerms}
                     </p>
                   </div>
 
@@ -489,10 +500,10 @@ export const CustomerWarranties: React.FC = () => {
                     <div className="text-center sm:text-left space-y-1 min-w-0">
                       <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#FFB020]">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        Officially Verified Digital Record
+                        {certT.verifiedDigitalRecord}
                       </div>
                       <p className="text-[11px] text-[#C4CEDF]">
-                        Scan the QR code with any smartphone camera to confirm live warranty status.
+                        {certT.scanInstructions}
                       </p>
                       <div className="font-mono text-[10px] text-[#98A7C4] break-all pt-0.5">
                         ID: {certModalWarranty.qrToken}
@@ -522,7 +533,7 @@ export const CustomerWarranties: React.FC = () => {
                   className="px-4 py-2 bg-[#142344] hover:bg-[#1E3360] dark:bg-[#1B2C52] dark:hover:bg-[#243966] disabled:opacity-50 text-[#FAF3E3] rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                 >
                   {downloadingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                  Download PDF
+                  {certT.downloadPdf}
                 </button>
                 <button
                   type="button"
@@ -530,7 +541,7 @@ export const CustomerWarranties: React.FC = () => {
                   className="px-4 py-2 bg-[#FFB020] hover:bg-[#EDA012] text-[#142344] rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
-                  Print Certificate
+                  {certT.printCertificate}
                 </button>
               </div>
             </div>
