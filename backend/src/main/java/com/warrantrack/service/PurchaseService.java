@@ -145,6 +145,9 @@ public class PurchaseService {
         // 7. Sync with Bill: Create a Bill record if one doesn't exist for this invoice number
         String invoiceNum = request.getInvoiceNumber().trim();
         Bill bill = billRepository.findByInvoiceNumber(invoiceNum).orElse(null);
+        if (bill != null && !retailerId.equals(bill.getRetailerId())) {
+            throw new DuplicateResourceException("Invoice number '" + invoiceNum + "' is already used by another retailer.");
+        }
         if (bill == null) {
             double price = product.getPrice() != null ? product.getPrice() : 0.0;
             BillItem bItem = BillItem.builder()

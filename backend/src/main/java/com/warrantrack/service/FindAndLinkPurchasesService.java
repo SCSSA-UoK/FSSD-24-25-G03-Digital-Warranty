@@ -126,7 +126,7 @@ public class FindAndLinkPurchasesService {
 
         // Attempt sending email
         boolean sent = emailService.sendOtpEmail(rawEmail.trim(), rawOtp, "Alternative Email Ownership Verification");
-        log.info("🔑 [Find & Link Purchases] OTP generated for user {} and alt-email {}: {}", user.getEmail(), rawEmail.trim(), rawOtp);
+        log.info("[Find & Link Purchases] Verification OTP generated for user {} and alt-email {} (emailSent={})", user.getEmail(), rawEmail.trim(), sent);
 
         String message = sent
                 ? "A 6-digit verification code has been sent to " + rawEmail.trim() + ". It expires in " + otpExpiryMinutes + " minutes."

@@ -269,7 +269,7 @@ public class AuthService {
         boolean emailSent = emailService.sendOtpEmail(user.getEmail(), rawOtp, "Account Email Verification");
 
         if (!emailSent) {
-            log.warn("⚠️ SMTP failed/unavailable. Email verification OTP for {}: {}", user.getEmail(), rawOtp);
+            log.warn("SMTP failed/unavailable. Email verification OTP could not be delivered to {}", user.getEmail());
         }
 
         return new OtpResult(rawOtp, emailSent);
@@ -365,9 +365,7 @@ public class AuthService {
         auditService.logAction(user.getId(), user.getEmail(), "PASSWORD_RESET_OTP_REQUESTED", "USER", user.getId(),
                 "Password reset OTP generated and sent to primary registered email: " + user.getEmail());
 
-        log.info("=================================================");
-        log.info("🔑 [FORGOT PASSWORD] 6-digit OTP generated for primary email {}: {}", user.getEmail(), rawOtp);
-        log.info("=================================================");
+        log.info("Password reset OTP generated and dispatched for primary email {}", user.getEmail());
     }
 
     public VerifyResetOtpResponse verifyPasswordResetOtp(VerifyResetOtpRequest request) {

@@ -76,7 +76,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/retailer/**").hasRole("RETAILER")
                 .requestMatchers("/api/products/**").hasRole("RETAILER")
                 .requestMatchers("/api/purchases/**").hasRole("RETAILER")
-                .requestMatchers("/api/bills/invoice/**").permitAll()
+                .requestMatchers("/api/bills/invoice/**").authenticated()
                 .requestMatchers("/api/bills/**").hasRole("RETAILER")
 
                 // Customer endpoints

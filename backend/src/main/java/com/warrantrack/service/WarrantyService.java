@@ -4,6 +4,7 @@ import com.warrantrack.dto.PagedResponse;
 import com.warrantrack.dto.warranty.PublicWarrantyResponse;
 import com.warrantrack.dto.warranty.WarrantyResponse;
 import com.warrantrack.exception.ResourceNotFoundException;
+import com.warrantrack.exception.UnauthorizedException;
 import com.warrantrack.model.Product;
 import com.warrantrack.model.Purchase;
 import com.warrantrack.model.Retailer;
@@ -53,9 +54,12 @@ public class WarrantyService {
                 .build();
     }
 
-    public WarrantyResponse getWarrantyById(String warrantyId) {
+    public WarrantyResponse getWarrantyById(String customerId, String warrantyId) {
         Warranty warranty = warrantyRepository.findById(warrantyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Warranty", "id", warrantyId));
+        if (warranty.getCustomerId() == null || !warranty.getCustomerId().equals(customerId)) {
+            throw new UnauthorizedException("You do not have permission to view this warranty");
+        }
         return mapToResponse(warranty);
     }
 

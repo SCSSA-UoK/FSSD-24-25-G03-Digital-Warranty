@@ -20,6 +20,7 @@ import com.warrantrack.repository.ProductRepository;
 import com.warrantrack.repository.PurchaseRepository;
 import com.warrantrack.repository.UserRepository;
 import com.warrantrack.repository.WarrantyRepository;
+import com.warrantrack.security.UserPrincipal;
 import com.warrantrack.util.DateCalculator;
 import com.warrantrack.util.EmailNormalizer;
 import com.warrantrack.validation.SriLankaPhoneValidator;
@@ -441,11 +442,33 @@ public class BillingService {
         return mapToResponse(bill);
     }
 
-    public BillResponse getBillByInvoiceNumber(String invoiceNumber) {
+    public BillResponse getBillByInvoiceNumber(UserPrincipal principal, String invoiceNumber) {
+        if (principal == null) {
+            throw new UnauthorizedException("Authentication is required to view this bill");
+        }
         Bill bill = billRepository.findByInvoiceNumber(invoiceNumber.trim().toUpperCase())
                 .orElseThrow(() -> new ResourceNotFoundException("Bill", "invoiceNumber", invoiceNumber));
 
-        return mapToResponse(bill);
+        String role = principal.getRole();
+        if ("ADMIN".equals(role)) {
+            return mapToResponse(bill);
+        }
+        if ("RETAILER".equals(role)) {
+            Retailer retailer = retailerService.getRetailerByUserId(principal.getId());
+            if (!retailer.getId().equals(bill.getRetailerId())) {
+                throw new UnauthorizedException("You do not have permission to view this bill");
+            }
+            return mapToResponse(bill);
+        }
+        if ("CUSTOMER".equals(role)) {
+            String billEmail = bill.getCustomerEmail() != null ? EmailNormalizer.normalize(bill.getCustomerEmail()) : null;
+            String userEmail = principal.getEmail() != null ? EmailNormalizer.normalize(principal.getEmail()) : null;
+            if (billEmail == null || !billEmail.equals(userEmail)) {
+                throw new UnauthorizedException("You do not have permission to view this bill");
+            }
+            return mapToResponse(bill);
+        }
+        throw new UnauthorizedException("You do not have permission to view this bill");
     }
 
     public BillResponse mapToResponse(Bill b) {

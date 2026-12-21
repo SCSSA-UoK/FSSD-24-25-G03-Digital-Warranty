@@ -73,5 +73,5 @@ app:
 
 logging:
   level:
-    com.warrantrack: DEBUG
-    org.springframework.security: DEBUG
+    com.warrantrack: ${LOG_LEVEL:INFO}
+    org.springframework.security: ${SECURITY_LOG_LEVEL:WARN}

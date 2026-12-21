@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -55,27 +54,32 @@ public class PublicController {
             }
         }
         Resource resource = new FileSystemResource(filePath);
-        String contentType = "application/octet-stream";
         String lower = filename.toLowerCase();
-        try {
-            String probed = Files.probeContentType(filePath);
-            if (probed != null) {
-                contentType = probed;
-            } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
-                contentType = "image/jpeg";
-            } else if (lower.endsWith(".png")) {
-                contentType = "image/png";
-            } else if (lower.endsWith(".webp")) {
-                contentType = "image/webp";
-            } else if (lower.endsWith(".gif")) {
-                contentType = "image/gif";
-            }
-        } catch (IOException ignored) {}
+        String contentType;
+        boolean safeInlineImage = true;
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+            contentType = "image/jpeg";
+        } else if (lower.endsWith(".png")) {
+            contentType = "image/png";
+        } else if (lower.endsWith(".webp")) {
+            contentType = "image/webp";
+        } else if (lower.endsWith(".gif")) {
+            contentType = "image/gif";
+        } else {
+            contentType = "application/octet-stream";
+            safeInlineImage = false;
+        }
 
-        return ResponseEntity.ok()
+        ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
-                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
-                .body(resource);
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400");
+
+        if (!safeInlineImage) {
+            responseBuilder.header(HttpHeaders.CONTENT_DISPOSITION, "attachment");
+        }
+
+        return responseBuilder.body(resource);
     }
 }
 

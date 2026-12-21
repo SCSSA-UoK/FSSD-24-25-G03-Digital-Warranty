@@ -31,8 +31,10 @@ public class WarrantyController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<WarrantyResponse>> getWarrantyById(@PathVariable String id) {
-        return ResponseEntity.ok(ApiResponse.success(warrantyService.getWarrantyById(id)));
+    public ResponseEntity<ApiResponse<WarrantyResponse>> getWarrantyById(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String id) {
+        return ResponseEntity.ok(ApiResponse.success(warrantyService.getWarrantyById(principal.getId(), id)));
     }
 }
 

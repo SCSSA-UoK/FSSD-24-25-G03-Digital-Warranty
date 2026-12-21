@@ -78,7 +78,7 @@ public class EmailService {
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
 
         if (mailUsername == null || mailUsername.isBlank() || mailSender == null) {
-            log.warn("⚠️ SMTP not configured. Password reset OTP for primary email {}: {}", toEmail, otp);
+            log.warn("SMTP not configured. Password reset OTP could not be sent to primary email {}", toEmail);
             return false;
         }
 
