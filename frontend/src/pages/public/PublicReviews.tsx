@@ -206,7 +206,7 @@ export const PublicReviews: React.FC = () => {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#2C4375]">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 pb-3 border-b border-[#2C4375]">
                   <div>
                     <div className="font-display text-3xl font-extrabold text-[#FAF3E3]">
                       {totalReviews > 0 ? averageRating.toFixed(1) : '—'}

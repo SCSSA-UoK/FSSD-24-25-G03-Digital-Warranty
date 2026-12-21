@@ -59,7 +59,7 @@ function renderInlineFormatting(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1 py-0.5 rounded bg-[#142344]/10 dark:bg-[#243B6E]/70 font-mono text-[11px]"
+          className="px-1 py-0.5 rounded bg-[#142344]/10 dark:bg-[#243B6E]/70 font-mono text-[11px] break-all"
         >
           {part.slice(1, -1)}
         </code>
@@ -228,22 +228,22 @@ export const ChatbotWidget: React.FC = () => {
       {isOpen && (
         <div className="mb-3 w-[calc(100vw-1.5rem)] sm:w-[390px] md:w-[410px] h-[min(520px,calc(100dvh-5.5rem))] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] bg-[#FAF3E3] dark:bg-[#101D38] flex flex-col overflow-hidden">
           {/* Header */}
-          <div className="bg-[#142344] dark:bg-[#16274B] text-[#FAF3E3] px-4 py-3 flex items-center justify-between border-b border-[#243966] dark:border-[#2A4172]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#FFB020] flex items-center justify-center text-[#142344]">
+          <div className="bg-[#142344] dark:bg-[#16274B] text-[#FAF3E3] px-4 py-3 flex items-center justify-between gap-2 border-b border-[#243966] dark:border-[#2A4172]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-[#FFB020] flex items-center justify-center text-[#142344] shrink-0">
                 <Bot className="w-5 h-5" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-display font-bold text-sm tracking-tight">WarranTrack AI</span>
-                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1F3566] text-[#FFB020] font-bold">
+                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1F3566] text-[#FFB020] font-bold shrink-0">
                     {role}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#C4CEDF]">Groq-powered automation assistant</p>
+                <p className="text-[11px] text-[#C4CEDF] truncate">Groq-powered automation assistant</p>
               </div>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               {messages.length > 0 && (
                 <button
                   onClick={handleClear}
@@ -379,7 +379,7 @@ export const ChatbotWidget: React.FC = () => {
               placeholder="Ask anything or give a command..."
               aria-label="Chat message input"
               disabled={isLoading}
-              className="flex-1 text-xs sm:text-sm px-3.5 py-2 rounded-full bg-[#F3E5C6] dark:bg-[#091121] text-[#142344] dark:text-[#FAF3E3] placeholder-[#6B7894] border border-[#D6C39E] dark:border-[#2E467A] focus:outline-none"
+              className="flex-1 min-w-0 text-xs sm:text-sm px-3.5 py-2 rounded-full bg-[#F3E5C6] dark:bg-[#091121] text-[#142344] dark:text-[#FAF3E3] placeholder-[#6B7894] border border-[#D6C39E] dark:border-[#2E467A] focus:outline-none"
             />
             <button
               type="submit"

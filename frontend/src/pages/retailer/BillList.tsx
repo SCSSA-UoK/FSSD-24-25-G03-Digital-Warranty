@@ -105,7 +105,7 @@ export const BillList: React.FC = () => {
             <p>No invoices found. Go to the POS terminal to create your first sale!</p>
           </div>
         ) : (
-          <div className="w-full overflow-hidden">
+          <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/80 text-[11px] sm:text-xs uppercase text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
@@ -115,7 +115,7 @@ export const BillList: React.FC = () => {
                   <th className="hidden xl:table-cell xl:w-[16%] px-3 xl:px-4 py-3.5">Warranty Status</th>
                   <th className="hidden sm:table-cell sm:w-[24%] md:w-[18%] lg:w-[16%] xl:w-[13%] px-3 sm:px-4 py-3.5">Grand Total</th>
                   <th className="hidden xl:table-cell xl:w-[10%] px-3 xl:px-4 py-3.5">Date</th>
-                  <th className="w-[106px] sm:w-[104px] xl:w-[12%] px-2.5 sm:px-4 py-3.5 text-right">Actions</th>
+                  <th className="w-[92px] sm:w-[104px] xl:w-[12%] px-2.5 sm:px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -156,6 +156,14 @@ export const BillList: React.FC = () => {
                               Bill Only
                             </span>
                           )}
+                        </div>
+                        <div className="sm:hidden flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1.5">
+                          <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+                            Rs {bill.grandTotal.toFixed(2)}
+                          </span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            &bull; {formatPaymentMethod(bill.paymentMethod)}
+                          </span>
                         </div>
                         <div className="xl:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                           {new Date(bill.createdAt).toLocaleDateString()}
@@ -217,12 +225,6 @@ export const BillList: React.FC = () => {
                         {new Date(bill.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-2.5 sm:px-4 py-3.5 sm:py-4 text-right align-top sm:align-middle">
-                        <div className="sm:hidden text-right mb-1.5">
-                          <div className="text-xs font-extrabold text-slate-900 dark:text-slate-100 tabular-nums break-words">
-                            Rs {bill.grandTotal.toFixed(2)}
-                          </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400">{formatPaymentMethod(bill.paymentMethod)}</div>
-                        </div>
                         <button
                           onClick={() => setSelectedBill(bill)}
                           className="px-2.5 sm:px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold rounded-lg transition inline-flex items-center gap-1.5 cursor-pointer"
@@ -243,7 +245,7 @@ export const BillList: React.FC = () => {
       {/* Reprint Receipt Modal */}
       {selectedBill && (
         <div className="receipt-print-modal fixed inset-0 bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 md:p-6 z-50 overflow-y-auto">
-          <div className="receipt-print-modal-card bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] my-auto">
+          <div className="receipt-print-modal-card bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90dvh] my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 no-print shrink-0">
               <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">Invoice Details & Receipt</h3>
               <button onClick={() => setSelectedBill(null)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Close">

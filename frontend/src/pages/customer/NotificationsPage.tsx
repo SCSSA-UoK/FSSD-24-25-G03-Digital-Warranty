@@ -197,7 +197,7 @@ export const NotificationsPage: React.FC = () => {
                 }`}
               >
                 {/* Left Side: Status dot, Tag, and Message */}
-                <div className="flex items-start gap-3 flex-1">
+                <div className="flex items-start gap-3 flex-1 min-w-0 w-full">
                   <div className="mt-1 shrink-0">
                     {isUnread ? (
                       <span className="w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-indigo-200 dark:ring-indigo-900/60 block shadow-xs" />
@@ -206,7 +206,7 @@ export const NotificationsPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="space-y-1 flex-1">
+                  <div className="space-y-1 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}`}
@@ -227,7 +227,7 @@ export const NotificationsPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <p className={`text-sm ${isUnread ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>
+                    <p className={`text-sm break-words ${isUnread ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>
                       {n.message}
                     </p>
                   </div>

@@ -297,13 +297,13 @@ export const CustomerWarranties: React.FC = () => {
       {/* QR Modal */}
       {qrModalWarranty && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 print:hidden">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 text-center space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 text-center space-y-4 max-h-[90dvh] overflow-y-auto">
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Digital Warranty QR</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {qrModalWarranty.productName} &bull; {qrModalWarranty.retailerBusinessName}
             </p>
             {qrModalWarranty.serialNumber && (
-              <div className="inline-flex items-center font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              <div className="inline-flex items-center font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 break-all max-w-full">
                 S/N: {qrModalWarranty.serialNumber}
               </div>
             )}
@@ -357,7 +357,7 @@ export const CustomerWarranties: React.FC = () => {
             aria-label="Digital Warranty Certificate"
             className="fixed inset-0 bg-[#080F1E]/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto"
           >
-            <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#243966] space-y-4 relative print:bg-white print:text-black print:p-0 print:border-none print:shadow-none print:max-w-full my-auto max-h-[92vh] overflow-y-auto">
+            <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#243966] space-y-4 relative print:bg-white print:text-black print:p-0 print:border-none print:shadow-none print:max-w-full my-auto max-h-[90dvh] overflow-y-auto">
               {/* Modal Top Bar (Hidden on print) */}
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E0CFAF] dark:border-[#243966] print:hidden flex-wrap">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#142344] dark:text-[#FAF3E3]">
@@ -429,7 +429,7 @@ export const CustomerWarranties: React.FC = () => {
                     </div>
                     {certModalWarranty.serialNumber && (
                       <div className="pt-1">
-                        <span className="inline-block font-mono text-xs font-bold px-3 py-1 rounded-lg bg-white dark:bg-[#0C162B] text-[#142344] dark:text-[#FFB020] border border-[#D6C39E] dark:border-[#2A4172]">
+                        <span className="inline-block font-mono text-xs font-bold px-3 py-1 rounded-lg bg-white dark:bg-[#0C162B] text-[#142344] dark:text-[#FFB020] border border-[#D6C39E] dark:border-[#2A4172] break-all max-w-full">
                           S/N: {certModalWarranty.serialNumber}
                         </span>
                       </div>

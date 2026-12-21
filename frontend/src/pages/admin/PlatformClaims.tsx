@@ -125,14 +125,14 @@ export const PlatformClaims: React.FC = () => {
             No claims found matching filter.
           </div>
         ) : (
-          <div className="w-full overflow-hidden">
+          <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/80 text-[11px] sm:text-xs uppercase text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th className="w-auto px-3 sm:px-4 xl:px-5 py-3.5">Product & Retailer</th>
                   <th className="hidden md:table-cell md:w-[25%] lg:w-[21%] px-3 sm:px-4 xl:px-5 py-3.5">Customer</th>
                   <th className="hidden lg:table-cell lg:w-[25%] px-3 xl:px-5 py-3.5">Issue Summary</th>
-                  <th className="w-[110px] sm:w-[140px] lg:w-[16%] px-2.5 sm:px-4 xl:px-5 py-3.5">Current Status</th>
+                  <th className="w-[128px] sm:w-[148px] lg:w-[16%] px-2.5 sm:px-4 xl:px-5 py-3.5">Current Status</th>
                   <th className="hidden sm:table-cell sm:w-[106px] lg:w-[13%] px-3 sm:px-4 xl:px-5 py-3.5">Submitted Date</th>
                 </tr>
               </thead>

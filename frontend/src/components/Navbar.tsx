@@ -283,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {showNotifications && (
                   <div className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto mt-2 sm:w-[420px] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] flex flex-col bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl shadow-2xl border border-[#E0CFAF] dark:border-[#2A4172] py-0 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                     {/* Header */}
-                    <div className="p-4 bg-[#EFE2C8] dark:bg-[#16274B] border-b border-[#E0CFAF] dark:border-[#2A4172] flex items-center justify-between gap-2 shrink-0">
+                    <div className="p-4 bg-[#EFE2C8] dark:bg-[#16274B] border-b border-[#E0CFAF] dark:border-[#2A4172] flex flex-wrap items-center justify-between gap-2 shrink-0">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="font-display font-bold text-sm text-[#142344] dark:text-[#FAF3E3]">Notifications</span>
                         {unreadCount > 0 ? (

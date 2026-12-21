@@ -226,8 +226,8 @@ export const CustomerProfile: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#C7D4EC]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#FFB020]" />
+                  <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
+                    <Mail className="w-3.5 h-3.5 text-[#FFB020] shrink-0" />
                     <span className="truncate">{user?.email}</span>
                   </span>
                   {user?.phone && (
@@ -309,14 +309,14 @@ export const CustomerProfile: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyAccountId}
-              className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#556585] dark:text-[#98A7C4] hover:text-[#142344] dark:hover:text-[#FFB020] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 max-w-full min-w-0 text-[11px] font-mono text-[#556585] dark:text-[#98A7C4] hover:text-[#142344] dark:hover:text-[#FFB020] transition cursor-pointer"
               title="Copy account ID"
             >
-              <span>ID: {user.id}</span>
+              <span className="truncate">ID: {user.id}</span>
               {copiedId ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 shrink-0" />
               )}
             </button>
           )}
@@ -327,7 +327,7 @@ export const CustomerProfile: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* Personal Information Form */}
         <section className="h-full bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs p-6 flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E5D6B8] dark:border-[#243966]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E5D6B8] dark:border-[#243966]">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FFB020] border border-[#DFCFAE] dark:border-[#2C4375]">
                 <UserCheck className="w-5 h-5" />
@@ -553,7 +553,7 @@ export const CustomerProfile: React.FC = () => {
           }}
         >
           <div
-            className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#2C4375] space-y-4"
+            className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#2C4375] space-y-4 max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -602,7 +602,7 @@ export const CustomerProfile: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setDeactivateModalOpen(false)}

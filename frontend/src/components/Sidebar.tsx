@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { getAccessibleImageUrl } from '../utils/imageUrl';
 import { SITE_TRANSLATIONS } from '../utils/siteI18n';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import {
   LayoutDashboard,
   Store,
@@ -34,7 +35,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose }) => {
   const { user, logout } = useAuth();
-  const { lang } = useLanguage();
+  const { lang, setLang } = useLanguage();
   const tCustNav = SITE_TRANSLATIONS[lang].nav.customerLinks;
   const { unreadCount } = useNotifications();
   const location = useLocation();
@@ -221,6 +222,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
                   {user.email}
                 </div>
               </div>
+            </div>
+
+            {/* Mobile Language Switcher */}
+            <div className="mb-3 px-2.5 py-2 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] flex items-center justify-between gap-2 sm:hidden">
+              <span className="text-[11px] font-bold text-[#556585] dark:text-[#98A7C4]">Language</span>
+              <LanguageSwitcher lang={lang} onChange={setLang} variant="surface" />
             </div>
 
             {/* Scrollable Navigation Items */}

@@ -162,7 +162,7 @@ export const CustomerDashboard: React.FC = () => {
 
       {/* Recent Digital Warranties */}
       <div className="bg-[#FAF3E3] dark:bg-[#101D38] rounded-3xl border border-[#E0CFAF] dark:border-[#263C6E] shadow-xs p-5 xl:p-6 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold text-[#142344] dark:text-[#FAF3E3]">Your Active Digital Warranties</h2>
           <Link
             to="/customer/warranties"
@@ -184,11 +184,11 @@ export const CustomerDashboard: React.FC = () => {
                 className="p-4 rounded-2xl border border-[#E0CFAF] dark:border-[#2B4378] bg-[#F3E5C6]/70 dark:bg-[#16274B] hover:border-[#142344]/40 dark:hover:border-[#FFB020]/60 transition space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="font-display font-bold text-[#142344] dark:text-[#FAF3E3] text-sm">{w.productName}</span>
-                    <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC]">Retailer: {w.retailerBusinessName}</div>
+                  <div className="min-w-0">
+                    <span className="font-display font-bold text-[#142344] dark:text-[#FAF3E3] text-sm break-words">{w.productName}</span>
+                    <div className="text-xs text-[#4D5F82] dark:text-[#B8C4DC] break-words">Retailer: {w.retailerBusinessName}</div>
                     {w.serialNumber && (
-                      <div className="text-[11px] font-mono font-semibold text-[#36486B] dark:text-[#C4CEDF] mt-0.5">
+                      <div className="text-[11px] font-mono font-semibold text-[#36486B] dark:text-[#C4CEDF] mt-0.5 break-all">
                         S/N: {w.serialNumber}
                       </div>
                     )}
@@ -204,7 +204,7 @@ export const CustomerDashboard: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-[#4D5F82] dark:text-[#B8C4DC] pt-2.5 border-t border-[#DFCFAE] dark:border-[#243966]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4D5F82] dark:text-[#B8C4DC] pt-2.5 border-t border-[#DFCFAE] dark:border-[#243966]">
                   <span>Expires: <strong className="text-[#142344] dark:text-[#FAF3E3]">{w.expiryDate}</strong></span>
                   <Link
                     to={`/verify/${w.qrToken}`}

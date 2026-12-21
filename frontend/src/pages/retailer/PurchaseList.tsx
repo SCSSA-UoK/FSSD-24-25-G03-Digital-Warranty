@@ -360,7 +360,7 @@ export const PurchaseList: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="w-full overflow-hidden">
+          <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed text-left border-collapse text-[#36486B] dark:text-[#C4CEDF]">
               <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966] select-none">
                 <tr>
@@ -741,7 +741,7 @@ export const PurchaseList: React.FC = () => {
             </div>
 
             {/* Sticky Footer */}
-            <div className="px-6 py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex flex-wrap items-center justify-between gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setDetailPurchase(null)}

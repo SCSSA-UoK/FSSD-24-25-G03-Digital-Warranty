@@ -665,7 +665,7 @@ export const PosBilling: React.FC = () => {
         <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-8">
           <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-4 rounded-2xl border border-[#E0CFAF] dark:border-[#243966] shadow-xs space-y-3.5">
             {/* Search + Warranty Filter + Custom Item */}
-            <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+            <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
               <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#4D5F82] dark:text-[#98A7C4]" />
                 <input
@@ -689,7 +689,7 @@ export const PosBilling: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <div className="flex items-center gap-0.5 bg-[#EFE2C8] dark:bg-[#0C162B] p-1 rounded-xl border border-[#E0CFAF] dark:border-[#243966] text-xs">
                   {(
                     [
@@ -1051,7 +1051,7 @@ export const PosBilling: React.FC = () => {
                         )}
 
                         {/* Qty, Editable Unit Price (wide enough for LKR), Line Total */}
-                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EFE2C8] dark:border-[#1F3460] text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFE2C8] dark:border-[#1F3460] text-xs">
                           <div className="inline-flex items-center border border-[#D6C39E] dark:border-[#2A4172] bg-[#FAF3E3] dark:bg-[#101D38] rounded-lg overflow-hidden">
                             <button
                               type="button"
@@ -1084,11 +1084,11 @@ export const PosBilling: React.FC = () => {
                               value={item.unitPrice}
                               onKeyDown={blockNegativeNumberKeys}
                               onChange={(e) => updateUnitPrice(item.id, parseFloat(e.target.value) || 0)}
-                              className="w-24 px-2 py-1 border border-[#D6C39E] dark:border-[#2A4172] rounded-lg text-right text-xs font-semibold tabular-nums bg-white dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] focus:outline-none focus:ring-1 focus:ring-[#FFB020] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                              className="w-20 sm:w-24 px-2 py-1 border border-[#D6C39E] dark:border-[#2A4172] rounded-lg text-right text-xs font-semibold tabular-nums bg-white dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] focus:outline-none focus:ring-1 focus:ring-[#FFB020] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />
                           </div>
 
-                          <span className="font-extrabold tabular-nums text-[#142344] dark:text-[#FAF3E3] text-right">
+                          <span className="font-extrabold tabular-nums text-[#142344] dark:text-[#FAF3E3] text-right ml-auto">
                             {formatLkr(item.unitPrice * item.quantity)}
                           </span>
                         </div>
@@ -1121,7 +1121,7 @@ export const PosBilling: React.FC = () => {
                                   value={val}
                                   onChange={(e) => updateSerialNumberAt(item.id, unitIdx, e.target.value)}
                                   onKeyDown={(e) => handleSerialKeyDown(inputKey, e)}
-                                  className={`flex-1 px-2.5 py-1 border rounded-lg text-[11px] bg-[#FAF3E3]/50 dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] placeholder:text-[#6B7894] font-mono focus:outline-none focus:ring-1 ${
+                                  className={`flex-1 min-w-0 w-full px-2.5 py-1 border rounded-lg text-[11px] bg-[#FAF3E3]/50 dark:bg-[#101D38] text-[#142344] dark:text-[#FAF3E3] placeholder:text-[#6B7894] font-mono focus:outline-none focus:ring-1 ${
                                     isDup
                                       ? 'border-rose-500 focus:ring-rose-500'
                                       : isMissingRequired
@@ -1150,7 +1150,7 @@ export const PosBilling: React.FC = () => {
             <div className="p-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#F3E5C6]/55 dark:bg-[#0C162B]/80 space-y-3.5">
               {/* Totals Box */}
               <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between text-[#4D5F82] dark:text-[#98A7C4]">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[#4D5F82] dark:text-[#98A7C4]">
                   <span>Subtotal</span>
                   <div className="flex items-center gap-2">
                     <button
@@ -1240,7 +1240,7 @@ export const PosBilling: React.FC = () => {
                 {/* Cash Tender (LKR-friendly presets) */}
                 {isCashPayment && (
                   <div className="p-3 bg-white dark:bg-[#101D38] rounded-xl border border-[#E0CFAF] dark:border-[#243966] space-y-2 text-xs">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-[#142344] dark:text-[#FAF3E3] flex items-center gap-1.5">
                         <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         Cash Received
@@ -1440,7 +1440,7 @@ export const PosBilling: React.FC = () => {
           aria-label="Sale Completed Receipt"
           className="receipt-print-modal fixed inset-0 bg-[#080F1E]/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 md:p-6 z-50 overflow-y-auto"
         >
-          <div className="receipt-print-modal-card bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl p-4 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#243966] flex flex-col max-h-[92vh] my-auto">
+          <div className="receipt-print-modal-card bg-[#FAF3E3] dark:bg-[#101D38] rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl p-4 sm:p-6 shadow-2xl border border-[#E0CFAF] dark:border-[#243966] flex flex-col max-h-[90dvh] my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#E0CFAF] dark:border-[#243966] no-print shrink-0">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-sm sm:text-base">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />

@@ -394,7 +394,7 @@ export const ForgotPassword: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-1.5 text-[#556585] dark:text-[#98A7C4]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>
@@ -424,7 +424,7 @@ export const ForgotPassword: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex gap-2.5 pt-1">
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -432,7 +432,7 @@ export const ForgotPassword: React.FC = () => {
                   setError(null);
                   setMessage(null);
                 }}
-                className="px-4 py-2.5 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center gap-1 cursor-pointer"
+                className="px-4 py-2.5 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center justify-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back
               </button>
@@ -461,7 +461,7 @@ export const ForgotPassword: React.FC = () => {
           <form onSubmit={handleResetPassword} className="space-y-3 text-left">
             <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>OTP verified for primary account <strong>{email}</strong>. Please enter your new password.</span>
+              <span>OTP verified for primary account <strong className="break-all">{email}</strong>. Please enter your new password.</span>
             </div>
 
             <div>
@@ -517,7 +517,7 @@ export const ForgotPassword: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex gap-2.5 pt-1">
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -525,7 +525,7 @@ export const ForgotPassword: React.FC = () => {
                   setError(null);
                   setMessage(null);
                 }}
-                className="px-4 py-2.5 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center gap-1 cursor-pointer"
+                className="px-4 py-2.5 border border-[#D6C39E] dark:border-[#283E6B] text-[#142344] dark:text-[#FAF3E3] rounded-full text-xs font-bold hover:bg-[#EFE2C8] dark:hover:bg-[#1B2C52] transition flex items-center justify-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back
               </button>

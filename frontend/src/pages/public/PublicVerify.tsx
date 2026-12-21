@@ -89,7 +89,7 @@ export const PublicVerify: React.FC = () => {
             {t.verificationFailed}
           </h2>
           <p className="text-sm text-[#4D5F82] dark:text-[#B8C4DC]">{error || t.invalidTokenFallback}</p>
-          <div className="pt-2 flex items-center justify-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleClose}
@@ -200,7 +200,7 @@ export const PublicVerify: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
             <div className="px-3.5 py-3 rounded-xl bg-[#F3E5C6] dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966]">
               <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] uppercase font-bold tracking-wider flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#142344] dark:text-[#FFB020] shrink-0" /> {t.startDate}

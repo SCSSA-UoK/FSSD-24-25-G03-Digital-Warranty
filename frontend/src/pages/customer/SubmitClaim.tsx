@@ -221,7 +221,7 @@ export const SubmitClaim: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
         <div>
           <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
             Select Active Warranty <span className="text-rose-500">*</span>
@@ -253,14 +253,14 @@ export const SubmitClaim: React.FC = () => {
 
         {selectedWarranty && (
           <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-            <div className="flex justify-between font-semibold">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 font-semibold">
               <span>Retailer: {selectedWarranty.retailerBusinessName}</span>
               <span className={selectedWarranty.eligibleForClaim ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                 {selectedWarranty.eligibleForClaim ? 'Eligible for Claims' : 'Expired'}
               </span>
             </div>
             {selectedWarranty.serialNumber && (
-              <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+              <div className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-all">
                 Unit Serial Number: {selectedWarranty.serialNumber}
               </div>
             )}
@@ -284,7 +284,7 @@ export const SubmitClaim: React.FC = () => {
 
         {/* Upload Supporting Images */}
         <div>
-          <div className="flex items-center justify-between mb-1">
+          <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
             <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
               Upload Supporting Images
             </label>

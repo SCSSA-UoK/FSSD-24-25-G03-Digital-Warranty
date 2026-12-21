@@ -330,13 +330,13 @@ export const RetailerApplications: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="w-full overflow-hidden">
+          <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed text-left text-sm text-[#36486B] dark:text-[#C4CEDF]">
               <thead className="bg-[#EFE2C8]/90 dark:bg-[#16274B] text-[11px] font-bold uppercase tracking-[0.08em] text-[#36486B] dark:text-[#C4CEDF] border-b border-[#E0CFAF] dark:border-[#243966]">
                 <tr>
                   <th className="w-auto px-3 sm:px-4 lg:px-5 py-3.5">Retailer</th>
                   <th className="hidden md:table-cell md:w-[26%] lg:w-[25%] px-3 lg:px-5 py-3.5">Contact</th>
-                  <th className="hidden sm:table-cell sm:w-[23%] md:w-[17%] lg:w-[16%] px-3 lg:px-4 py-3.5">Status</th>
+                  <th className="hidden sm:table-cell sm:w-[23%] md:w-[19%] lg:w-[18%] px-3 lg:px-4 py-3.5">Status</th>
                   <th className="hidden sm:table-cell sm:w-[28%] md:w-[21%] lg:w-[20%] px-3 lg:px-4 py-3.5 text-right">Actions</th>
                   <th className="w-10 sm:w-12 pr-3 sm:pr-5 py-3.5" aria-label="Open details" />
                 </tr>
@@ -690,7 +690,7 @@ export const RetailerApplications: React.FC = () => {
             </div>
 
             {/* Sticky Footer */}
-            <div className="px-6 py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex flex-wrap items-center justify-between gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setPanelRetailer(null)}
@@ -698,7 +698,7 @@ export const RetailerApplications: React.FC = () => {
               >
                 Close
               </button>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {renderStatusActions(panelRetailer)}
               </div>
             </div>
@@ -744,7 +744,7 @@ export const RetailerApplications: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => {
