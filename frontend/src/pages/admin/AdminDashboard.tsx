@@ -388,7 +388,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
             <span>Aggregated across all verified retailers</span>
             <span>Live status telemetry</span>
           </div>
@@ -407,7 +407,7 @@ export const AdminDashboard: React.FC = () => {
                   <p className="text-[11px] text-slate-400 dark:text-slate-500">Monthly new customer signup trend</p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs rounded-full border border-emerald-200 dark:border-emerald-800/60">
+              <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs rounded-full border border-emerald-200 dark:border-emerald-800/60 self-start sm:self-auto shrink-0">
                 +{stats?.totalCustomers || 0} Registered Users
               </span>
             </div>
@@ -549,7 +549,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500">
             <span>Hover points to view monthly registered users</span>
             <span className="font-semibold text-indigo-600 dark:text-indigo-400">Growth Tracking</span>
           </div>

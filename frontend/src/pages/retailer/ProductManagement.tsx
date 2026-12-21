@@ -740,9 +740,9 @@ export const ProductManagement: React.FC = () => {
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E0CFAF] dark:border-[#243966]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#E0CFAF] dark:border-[#243966]">
                     <span className="text-[#556585] dark:text-[#98A7C4]">Product ID</span>
-                    <span className="font-mono text-[11px] text-[#394A6D] dark:text-[#B8C4DC]">
+                    <span className="font-mono text-[11px] text-[#394A6D] dark:text-[#B8C4DC] break-all text-right">
                       {detailProduct.id}
                     </span>
                   </div>
@@ -751,7 +751,7 @@ export const ProductManagement: React.FC = () => {
             </div>
 
             {/* Sticky Footer */}
-            <div className="px-6 py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#E0CFAF] dark:border-[#243966] bg-[#EFE2C8]/85 dark:bg-[#16274B] flex flex-wrap items-center justify-between gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setDetailProduct(null)}
@@ -759,7 +759,7 @@ export const ProductManagement: React.FC = () => {
               >
                 Close
               </button>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {

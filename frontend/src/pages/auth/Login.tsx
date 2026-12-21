@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { SITE_TRANSLATIONS } from '../../utils/siteI18n';
 import { authApi } from '../../api';
 import { ShieldCheck, LogIn, AlertCircle, Eye, EyeOff, RotateCcw, PauseCircle, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
@@ -8,6 +10,8 @@ import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const Login: React.FC = () => {
   const { login, setAuthSession } = useAuth();
+  const { lang } = useLanguage();
+  const tAuth = SITE_TRANSLATIONS[lang].auth;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -86,10 +90,10 @@ export const Login: React.FC = () => {
             <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#142344]" />
           </div>
           <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-            Sign in to WarranTrack
+            {tAuth.loginTitle}
           </h2>
           <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
-            Access your warranties, products, and claims
+            {tAuth.loginSubtitle}
           </p>
         </div>
 
@@ -154,7 +158,7 @@ export const Login: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF] mb-1.5">
-              Email Address
+              {tAuth.emailLabel}
             </label>
             <input
               type="email"
@@ -169,10 +173,10 @@ export const Login: React.FC = () => {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-[#36486B] dark:text-[#C4CEDF]">
-                Password
+                {tAuth.passwordLabel}
               </label>
               <Link to="/forgot-password" className="text-xs text-[#142344] dark:text-[#FFB020] font-bold hover:underline">
-                Forgot password?
+                {tAuth.forgotPassword}
               </Link>
             </div>
             <div className="relative">
@@ -205,7 +209,7 @@ export const Login: React.FC = () => {
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#142344]"></div>
             ) : (
               <>
-                <LogIn className="w-4 h-4" /> Sign In
+                <LogIn className="w-4 h-4" /> {tAuth.signInButton}
               </>
             )}
           </button>
@@ -213,9 +217,9 @@ export const Login: React.FC = () => {
 
         <div className="mt-6 pt-5 border-t border-[#E5D6B8] dark:border-[#243966] text-center space-y-2 text-xs text-[#556585] dark:text-[#98A7C4]">
           <div>
-            Don&apos;t have an account yet?{' '}
+            {tAuth.noAccount}{' '}
             <Link to="/register" className="text-[#142344] dark:text-[#FFB020] font-bold hover:underline">
-              Register as Customer
+              {tAuth.registerCustomerLink}
             </Link>
           </div>
           <div>

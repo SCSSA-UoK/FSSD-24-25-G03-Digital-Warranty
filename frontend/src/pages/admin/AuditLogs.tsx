@@ -384,7 +384,7 @@ export const AuditLogs: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="w-full overflow-hidden">
+          <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -396,7 +396,7 @@ export const AuditLogs: React.FC = () => {
                   <th className="hidden md:table-cell md:w-[28%] lg:w-[24%] xl:w-[19%] py-3.5 px-3">Action</th>
                   <th className="hidden lg:table-cell lg:w-[16%] xl:w-[13%] py-3.5 px-3">Entity</th>
                   <th className="hidden xl:table-cell xl:w-[24%] py-3.5 px-3">Activity Details</th>
-                  <th className="w-[68px] sm:w-[82px] xl:w-[10%] py-3.5 px-2.5 sm:px-3 text-right">Inspect</th>
+                  <th className="w-[82px] sm:w-[90px] xl:w-[10%] py-3.5 px-2.5 sm:px-3 text-right">Inspect</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
@@ -585,7 +585,7 @@ export const AuditLogs: React.FC = () => {
             </div>
 
             {/* Modal Metadata Grid */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-750 space-y-1">
                 <span className="text-slate-400 uppercase font-bold text-[10px]">Actor Email</span>
                 <div className="font-semibold text-slate-900 dark:text-slate-100 truncate" title={inspectLog.actorEmail}>
@@ -647,12 +647,12 @@ export const AuditLogs: React.FC = () => {
             </div>
 
             {/* Log ID Tag */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-              <span className="font-mono">Log ID: {inspectLog.id}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
+              <span className="font-mono break-all min-w-0">Log ID: {inspectLog.id}</span>
               <button
                 type="button"
                 onClick={() => handleCopy(inspectLog.id, 'logId')}
-                className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer shrink-0"
               >
                 {copiedKey === 'logId' ? (
                   <>

@@ -67,7 +67,7 @@ export const VerifyEmail: React.FC = () => {
         </h2>
         <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC] mt-1 mb-4">
           Enter the 6-digit verification code sent to <br />
-          <span className="font-bold text-[#142344] dark:text-[#FAF3E3]">{email || 'your email'}</span>
+          <span className="font-bold text-[#142344] dark:text-[#FAF3E3] break-all">{email || 'your email'}</span>
         </p>
 
         {message && (
@@ -113,7 +113,7 @@ export const VerifyEmail: React.FC = () => {
           </button>
         </form>
 
-        <div className="mt-4 pt-4 border-t border-[#E5D6B8] dark:border-[#243966] flex items-center justify-center gap-1.5 text-xs text-[#556585] dark:text-[#98A7C4]">
+        <div className="mt-4 pt-4 border-t border-[#E5D6B8] dark:border-[#243966] flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#556585] dark:text-[#98A7C4]">
           <span>Didn&apos;t receive the code?</span>
           <button
             onClick={handleResend}

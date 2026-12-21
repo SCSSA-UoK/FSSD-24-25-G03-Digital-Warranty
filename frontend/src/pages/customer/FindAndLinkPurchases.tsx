@@ -346,10 +346,10 @@ export const FindAndLinkPurchases: React.FC = () => {
 
       {/* Primary Account Status Banner */}
       <div className="p-4 bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            Primary Account Email: <strong className="font-mono text-slate-900 dark:text-slate-200">{user?.email}</strong>
+          <span className="min-w-0">
+            Primary Account Email: <strong className="font-mono text-slate-900 dark:text-slate-200 break-all">{user?.email}</strong>
           </span>
           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
             Auto-Linked
@@ -363,7 +363,7 @@ export const FindAndLinkPurchases: React.FC = () => {
       {/* Section: Saved Secondary Emails */}
       {secondaryEmails.length > 0 && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -480,7 +480,7 @@ export const FindAndLinkPurchases: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Info className="w-3.5 h-3.5 shrink-0" />
                   <span>A single-use 6-digit OTP will be sent with 5-minute validity.</span>
@@ -489,7 +489,7 @@ export const FindAndLinkPurchases: React.FC = () => {
                 <button
                   type="submit"
                   disabled={sendingOtp || !emailInput.trim()}
-                  className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-2xs disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto justify-center shrink-0 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-2xs disabled:opacity-50 cursor-pointer"
                 >
                   {sendingOtp ? (
                     <>
@@ -524,7 +524,7 @@ export const FindAndLinkPurchases: React.FC = () => {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     6-Digit Verification Code (OTP)
                   </label>
@@ -555,7 +555,7 @@ export const FindAndLinkPurchases: React.FC = () => {
                   placeholder="• • • • • •"
                   required
                   autoFocus
-                  className="w-full text-center tracking-[0.5em] font-mono text-xl py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+                  className="w-full text-center tracking-[0.25em] sm:tracking-[0.5em] font-mono text-xl py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
                 />
               </div>
 

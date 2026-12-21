@@ -982,7 +982,7 @@ export const CustomerClaims: React.FC = () => {
                         {selectedClaim.retailerBusinessName || 'Partner Store'}
                       </span>
                       {selectedClaim.serialNumber && (
-                        <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#1B2F5B] border border-[#2E4985] text-[#FAF3E3]">
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#1B2F5B] border border-[#2E4985] text-[#FAF3E3] break-all max-w-full">
                           S/N: {selectedClaim.serialNumber}
                         </span>
                       )}
@@ -1000,7 +1000,7 @@ export const CustomerClaims: React.FC = () => {
 
               {/* 4-Step Connected Tracking Stepper OR Closed Notice */}
               {!isClosedNegative ? (
-                <div className="px-5 py-4 sm:px-6 sm:py-5 bg-[#EFE2C8]/55 dark:bg-[#142344]/60 border-b border-[#E0CFAF] dark:border-[#243966]">
+                <div className="px-3 py-4 sm:px-6 sm:py-5 bg-[#EFE2C8]/55 dark:bg-[#142344]/60 border-b border-[#E0CFAF] dark:border-[#243966]">
                   <div className="relative">
                     {/* Track line behind circles */}
                     <div
@@ -1015,7 +1015,7 @@ export const CustomerClaims: React.FC = () => {
                       />
                     </div>
 
-                    <div className="relative z-10 grid grid-cols-4 gap-2 text-center">
+                    <div className="relative z-10 grid grid-cols-4 gap-1 sm:gap-2 text-center">
                       {TRACKING_STAGES.map((stage, idx) => {
                         const isDone = selectedStage > idx;
                         const isCurrent = selectedStage === idx;
@@ -1039,7 +1039,7 @@ export const CustomerClaims: React.FC = () => {
                             >
                               {isDone ? <Check className="w-4 h-4" /> : idx + 1}
                             </div>
-                            <div className="mt-2 text-[11px] sm:text-xs font-bold text-[#142344] dark:text-[#FAF3E3] leading-tight">
+                            <div className="mt-2 text-[10px] sm:text-xs font-bold text-[#142344] dark:text-[#FAF3E3] leading-tight">
                               {stage.title}
                             </div>
                             <div className="text-[10px] text-[#556585] dark:text-[#98A7C4] hidden sm:block mt-0.5">

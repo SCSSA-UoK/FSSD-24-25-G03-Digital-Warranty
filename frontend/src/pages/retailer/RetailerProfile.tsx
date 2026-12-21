@@ -305,8 +305,8 @@ export const RetailerProfile: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#C7D4EC]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#FFB020]" />
+                  <span className="inline-flex items-center gap-1.5 max-w-full min-w-0">
+                    <Mail className="w-3.5 h-3.5 text-[#FFB020] shrink-0" />
                     <span className="truncate">{retailer.contactEmail}</span>
                   </span>
                   {retailer.contactPhone && (

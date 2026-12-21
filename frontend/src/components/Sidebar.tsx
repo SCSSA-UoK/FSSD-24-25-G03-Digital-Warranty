@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { getAccessibleImageUrl } from '../utils/imageUrl';
+import { SITE_TRANSLATIONS } from '../utils/siteI18n';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import {
   LayoutDashboard,
   Store,
@@ -32,6 +35,8 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose }) => {
   const { user, logout } = useAuth();
+  const { lang, setLang } = useLanguage();
+  const tCustNav = SITE_TRANSLATIONS[lang].nav.customerLinks;
   const { unreadCount } = useNotifications();
   const location = useLocation();
   const [avatarError, setAvatarError] = useState(false);
@@ -88,13 +93,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
   ];
 
   const customerLinks = [
-    { to: '/customer', label: 'My Dashboard', icon: LayoutDashboard },
-    { to: '/customer/warranties', label: 'Digital Warranties', icon: ShieldCheck },
-    { to: '/customer/find-purchases', label: 'Find & Link Purchases', icon: Link2 },
-    { to: '/customer/submit-claim', label: 'Submit Claim', icon: Send },
-    { to: '/customer/claims', label: 'My Claims & Tracking', icon: FileText },
-    { to: '/notifications', label: 'Notifications', icon: Bell },
-    { to: '/customer/profile', label: 'My Profile', icon: User },
+    { to: '/customer', label: tCustNav.dashboard, icon: LayoutDashboard },
+    { to: '/customer/warranties', label: tCustNav.warranties, icon: ShieldCheck },
+    { to: '/customer/find-purchases', label: tCustNav.findPurchases, icon: Link2 },
+    { to: '/customer/submit-claim', label: tCustNav.submitClaim, icon: Send },
+    { to: '/customer/claims', label: tCustNav.claims, icon: FileText },
+    { to: '/notifications', label: tCustNav.notifications, icon: Bell },
+    { to: '/customer/profile', label: tCustNav.profile, icon: User },
   ];
 
   const links =
@@ -217,6 +222,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
                   {user.email}
                 </div>
               </div>
+            </div>
+
+            {/* Mobile Language Switcher */}
+            <div className="mb-3 px-2.5 py-2 rounded-2xl bg-[#F3E5C6]/70 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] flex items-center justify-between gap-2 sm:hidden">
+              <span className="text-[11px] font-bold text-[#556585] dark:text-[#98A7C4]">Language</span>
+              <LanguageSwitcher lang={lang} onChange={setLang} variant="surface" />
             </div>
 
             {/* Scrollable Navigation Items */}

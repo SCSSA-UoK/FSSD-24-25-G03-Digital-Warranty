@@ -142,7 +142,7 @@ export const SubscriptionPlans: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#243966] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#FAF3E3] dark:bg-[#101D38] p-4 sm:p-5 rounded-2xl border border-[#E0CFAF] dark:border-[#243966] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="p-3 rounded-xl bg-[#142344] dark:bg-[#FFB020] text-[#FFB020] dark:text-[#142344]">
             <Crown className="w-6 h-6" />
@@ -163,8 +163,8 @@ export const SubscriptionPlans: React.FC = () => {
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] shrink-0">
-          <CreditCard className="w-4 h-4 text-[#FFB020]" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#EFE2C8] dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] max-w-full break-words lg:shrink-0 self-start lg:self-auto">
+          <CreditCard className="w-4 h-4 text-[#FFB020] shrink-0" />
           {status.payHereConfigured
             ? status.payHereSandbox
               ? 'PayHere Sandbox Ready'

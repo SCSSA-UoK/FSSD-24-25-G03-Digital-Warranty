@@ -792,7 +792,7 @@ export const RetailerClaims: React.FC = () => {
                 {/* 4-Step Lifecycle Progress Tracker */}
                 {selectedClaim.currentStatus !== 'REJECTED' && selectedClaim.currentStatus !== 'CANCELLED' && (
                   <div className="mt-6 pt-5 border-t border-slate-200/70 dark:border-slate-800">
-                    <div className="grid grid-cols-4 gap-2 text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 text-center">
                       {[
                         { title: '1. Submitted', desc: 'Claim Registered' },
                         { title: '2. Under Review', desc: 'Evaluating Terms' },
@@ -945,12 +945,12 @@ export const RetailerClaims: React.FC = () => {
                       {selectedClaim.customerEmail && (
                         <a
                           href={`mailto:${selectedClaim.customerEmail}`}
-                          className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline break-all"
                         >
-                          <Mail className="w-3 h-3" /> {selectedClaim.customerEmail}
+                          <Mail className="w-3 h-3 shrink-0" /> {selectedClaim.customerEmail}
                         </a>
                       )}
-                      <div className="text-[11px] font-mono text-slate-400">
+                      <div className="text-[11px] font-mono text-slate-400 break-all">
                         Cust. ID: {selectedClaim.customerId}
                       </div>
                     </div>
@@ -965,13 +965,13 @@ export const RetailerClaims: React.FC = () => {
                       <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {selectedClaim.productName}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
                         <span>Serial Number:</span>
-                        <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                        <span className="font-mono font-bold text-slate-800 dark:text-slate-200 break-all">
                           {selectedClaim.serialNumber || 'N/A'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 flex items-center justify-between">
+                      <div className="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
                         <span>Warranty Ref:</span>
                         <span className="font-mono">{selectedClaim.warrantyId.slice(0, 12)}...</span>
                       </div>

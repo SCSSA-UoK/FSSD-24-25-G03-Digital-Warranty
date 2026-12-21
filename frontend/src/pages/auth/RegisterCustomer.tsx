@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { SITE_TRANSLATIONS } from '../../utils/siteI18n';
 import { ShieldCheck, UserPlus, AlertCircle, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
 import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
@@ -9,6 +11,8 @@ import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const RegisterCustomer: React.FC = () => {
   const { registerCustomer } = useAuth();
+  const { lang } = useLanguage();
+  const tAuth = SITE_TRANSLATIONS[lang].auth;
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -164,10 +168,10 @@ export const RegisterCustomer: React.FC = () => {
             <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FFB020] ring-2 ring-[#FAF3E3] dark:ring-[#142344]" />
           </div>
           <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-            Create Customer Account
+            {tAuth.registerCustomerTitle}
           </h2>
           <p className="text-xs sm:text-sm text-[#4D5F82] dark:text-[#B8C4DC]">
-            Access all your digital warranties across retailers
+            {tAuth.registerCustomerSubtitle}
           </p>
         </div>
 

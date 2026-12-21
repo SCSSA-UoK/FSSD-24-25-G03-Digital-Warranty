@@ -114,9 +114,9 @@ export const ClaimPurchase: React.FC = () => {
             <ShieldCheck className="w-4 h-4" />
           </div>
           <div className="text-xs space-y-1">
-            <div className="font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+            <div className="font-bold text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center gap-1.5">
               <span>Verified Account Ownership Active</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 break-all">
                 {user.email}
               </span>
             </div>
@@ -126,7 +126,7 @@ export const ClaimPurchase: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl flex items-start justify-between gap-3 shadow-2xs">
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl flex flex-col sm:flex-row sm:items-start justify-between gap-3 shadow-2xs">
           <div className="flex items-start gap-3">
             <div className="p-2 bg-amber-600 text-white rounded-xl shrink-0 mt-0.5">
               <ShieldAlert className="w-4 h-4" />
@@ -143,7 +143,7 @@ export const ClaimPurchase: React.FC = () => {
           <Link
             to="/verify-email"
             state={{ email: user?.email }}
-            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shrink-0 transition"
+            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shrink-0 self-start sm:self-auto transition"
           >
             Verify Now
           </Link>
@@ -185,7 +185,7 @@ export const ClaimPurchase: React.FC = () => {
                 Any new retail sales recorded with your email are automatically synced into your Digital Warranties vault.
               </p>
             </div>
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 to="/customer/warranties"
                 className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
@@ -203,7 +203,7 @@ export const ClaimPurchase: React.FC = () => {
           </div>
         ) : (
           <>
-            <div className="px-6 py-3 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-3 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex flex-wrap items-center justify-between gap-1">
               <span>Unclaimed Retail Purchases ({pendingPurchases.length})</span>
               <span>1-Click Direct Link</span>
             </div>

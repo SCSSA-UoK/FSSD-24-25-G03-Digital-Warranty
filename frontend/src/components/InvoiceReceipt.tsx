@@ -122,7 +122,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
             )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[11px] text-[#C4CEDF] pt-0.5">
               {bill.retailerContactPhone && <span>Tel: {bill.retailerContactPhone}</span>}
-              {bill.retailerContactEmail && <span>Email: {bill.retailerContactEmail}</span>}
+              {bill.retailerContactEmail && <span className="break-all">Email: {bill.retailerContactEmail}</span>}
             </div>
           </div>
 
@@ -140,7 +140,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
       </div>
 
       {/* Main Invoice Body */}
-      <div className="p-5 sm:p-7 space-y-5">
+      <div className="p-3.5 sm:p-7 space-y-5">
         {/* Billed To & Payment Metadata */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#FAF3E3]/75 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] text-xs">
           <div className="space-y-1">
@@ -187,7 +187,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
               </span>
             </div>
             {bill.paymentNotes && (
-              <div className="text-[11px] text-[#4D5F82] dark:text-[#98A7C4] font-mono">
+              <div className="text-[11px] text-[#4D5F82] dark:text-[#98A7C4] font-mono break-all">
                 Ref: {bill.paymentNotes}
               </div>
             )}
@@ -195,7 +195,8 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
         </div>
 
         {/* Itemized Table */}
-        <div className="border border-[#E0CFAF] dark:border-[#243966] rounded-xl overflow-hidden">
+        <div className="border border-[#E0CFAF] dark:border-[#243966] rounded-xl overflow-x-auto">
+          <div className="min-w-[360px]">
           <div className="grid grid-cols-12 gap-2 px-3.5 sm:px-4 py-2.5 bg-[#142344] text-[#FAF3E3] font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
             <span className="col-span-1 text-center">#</span>
             <span className="col-span-6 sm:col-span-5">Item &amp; Unit Details</span>
@@ -269,6 +270,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
                 </div>
               );
             })}
+          </div>
           </div>
         </div>
 
@@ -393,7 +395,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
 
         {/* Handover Signature & Verification Footer */}
         <div className="pt-5 border-t border-[#E0CFAF] dark:border-[#243966] space-y-4">
-          <div className="grid grid-cols-2 gap-6 pt-3 text-[10px] sm:text-[11px] text-[#4D5F82] dark:text-[#98A7C4]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 sm:gap-6 pt-3 text-[10px] sm:text-[11px] text-[#4D5F82] dark:text-[#98A7C4]">
             <div className="text-center">
               <div className="border-t border-dashed border-[#BFA982] dark:border-[#2E467A] pt-1.5 font-semibold">
                 Customer Signature

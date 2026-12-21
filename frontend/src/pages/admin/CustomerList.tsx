@@ -347,7 +347,7 @@ export const CustomerList: React.FC = () => {
             No customer accounts found matching criteria.
           </div>
         ) : (
-          <div className="w-full overflow-hidden">
+          <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed text-left text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/80 text-[11px] sm:text-xs uppercase text-slate-400 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
@@ -550,13 +550,13 @@ export const CustomerList: React.FC = () => {
                   <RotateCcw className="w-5 h-5" />
                 </div>
               )}
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {actionType === 'SUSPEND' && 'Suspend Customer Account'}
                   {actionType === 'DELETE' && 'Remove Customer Account'}
                   {actionType === 'ACTIVATE' && 'Reactivate Customer Account'}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Target customer: {targetCustomer.name} ({targetCustomer.email})</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 break-words">Target customer: {targetCustomer.name} ({targetCustomer.email})</p>
               </div>
             </div>
 

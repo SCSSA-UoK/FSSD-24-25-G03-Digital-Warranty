@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { SITE_TRANSLATIONS } from '../../utils/siteI18n';
 import { Store, Building2, AlertCircle, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { extractErrorMessage } from '../../utils/error';
 import { validateSriLankaPhone, formatSriLankaPhone } from '../../utils/phoneValidation';
@@ -9,6 +11,8 @@ import { AuthGeometricBackdrop } from '../../components/GeometricDecor';
 
 export const RegisterRetailer: React.FC = () => {
   const { registerRetailer } = useAuth();
+  const { lang } = useLanguage();
+  const tAuth = SITE_TRANSLATIONS[lang].auth;
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -208,17 +212,17 @@ export const RegisterRetailer: React.FC = () => {
             </div>
             <div className="min-w-0">
               <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#142344] dark:text-[#FAF3E3] tracking-tight">
-                Retailer Partner Registration
+                {tAuth.registerRetailerTitle}
               </h2>
               <p className="text-xs text-[#4D5F82] dark:text-[#B8C4DC]">
-                Register your business to issue digital warranties and manage service claims
+                {tAuth.registerRetailerSubtitle}
               </p>
             </div>
           </div>
           <div className="text-xs text-[#556585] dark:text-[#98A7C4] shrink-0">
-            Already registered?{' '}
+            {tAuth.alreadyHaveAccount}{' '}
             <Link to="/login" className="text-[#142344] dark:text-[#FFB020] font-bold hover:underline">
-              Sign In
+              {tAuth.signInLink}
             </Link>
           </div>
         </div>

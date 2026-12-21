@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { Layout } from './components/Layout';
@@ -77,9 +78,10 @@ const AuthNavigationListener: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <NotificationProvider>
-          <BrowserRouter>
+      <LanguageProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <BrowserRouter>
             <AuthNavigationListener />
             <Suspense fallback={<AppShellSkeleton />}>
               <Routes>
@@ -284,6 +286,7 @@ export const App: React.FC = () => {
           </BrowserRouter>
         </NotificationProvider>
       </AuthProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 };
