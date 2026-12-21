@@ -3,6 +3,8 @@ package com.warrantrack.model;
 import com.warrantrack.model.enums.NotificationType;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -10,6 +12,10 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.Instant;
 
 @Document(collection = "notifications")
+@CompoundIndexes({
+    @CompoundIndex(name = "idx_notif_user_read", def = "{'userId': 1, 'isRead': 1}"),
+    @CompoundIndex(name = "idx_notif_user_created", def = "{'userId': 1, 'createdAt': -1}")
+})
 public class Notification {
 
     @Id

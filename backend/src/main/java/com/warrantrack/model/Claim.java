@@ -5,6 +5,9 @@ import com.warrantrack.model.enums.ResolutionType;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -12,23 +15,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "claims")
+@CompoundIndexes({
+    @CompoundIndex(name = "idx_claim_retailer_status", def = "{'retailerId': 1, 'currentStatus': 1}"),
+    @CompoundIndex(name = "idx_claim_customer_created", def = "{'customerId': 1, 'createdAt': -1}")
+})
 public class Claim {
 
     @Id
     private String id;
 
+    @Indexed
     private String warrantyId;
 
     private String purchaseId;
 
+    @Indexed
     private String retailerId;
 
+    @Indexed
     private String customerId;
 
     private String issueDescription;
 
     private List<String> evidenceReferences = new ArrayList<>();
 
+    @Indexed
     private ClaimStatus currentStatus = ClaimStatus.SUBMITTED;
 
     private String decisionReason;
@@ -56,6 +67,7 @@ public class Claim {
     private List<ServiceNote> serviceNotes = new ArrayList<>();
 
     @CreatedDate
+    @Indexed
     private Instant createdAt;
 
     @LastModifiedDate

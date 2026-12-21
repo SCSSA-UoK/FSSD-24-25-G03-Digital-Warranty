@@ -190,7 +190,50 @@ export const retailerApi = {
     const res = await apiClient.get<ApiResponse<CustomerLookupResult[]>>(`/retailer/customers/lookup?${params.toString()}`);
     return res.data.data;
   },
+  getSubscription: async () => {
+    const res = await apiClient.get<ApiResponse<SubscriptionStatus>>('/retailer/subscription');
+    return res.data.data;
+  },
+  upgradeSubscription: async (tier: 'STARTER' | 'PRO' | 'BUSINESS') => {
+    const res = await apiClient.post<ApiResponse<SubscriptionUpgradeResponse>>('/retailer/subscription/upgrade', { tier });
+    return res.data.data;
+  },
 };
+
+export interface SubscriptionPlanInfo {
+  tier: 'STARTER' | 'PRO' | 'BUSINESS';
+  name: string;
+  monthlyPriceLkr: number;
+  tagline: string;
+  monthlyBillLimit: number;
+  productLimit: number;
+  recommended?: boolean;
+  features: string[];
+}
+
+export interface SubscriptionStatus {
+  currentTier: 'STARTER' | 'PRO' | 'BUSINESS';
+  displayName: string;
+  monthlyPriceLkr: number;
+  expiresAt?: string | null;
+  payHereConfigured: boolean;
+  payHereSandbox: boolean;
+  usage: {
+    billsThisMonth: number;
+    monthlyBillLimit: number;
+    totalProducts: number;
+    productLimit: number;
+    totalWarranties: number;
+  };
+  plans: SubscriptionPlanInfo[];
+}
+
+export interface SubscriptionUpgradeResponse {
+  mode: 'ACTIVATED' | 'PAYHERE_CHECKOUT';
+  subscription?: SubscriptionStatus;
+  checkoutUrl?: string;
+  fields?: Record<string, string>;
+}
 
 export const productApi = {
   createProduct: async (data: any) => {

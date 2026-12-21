@@ -10,8 +10,13 @@ import com.warrantrack.exception.UnauthorizedException;
 import com.warrantrack.model.Notification;
 import com.warrantrack.model.enums.NotificationType;
 import com.warrantrack.repository.NotificationRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -23,6 +28,9 @@ public class NotificationService {
 
 
     private final NotificationRepository notificationRepository;
+
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     public NotificationService(NotificationRepository notificationRepository) {
         this.notificationRepository = notificationRepository;
@@ -89,6 +97,12 @@ public class NotificationService {
     }
 
     public void markAllAsRead(String userId) {
+        if (mongoTemplate != null) {
+            Query query = Query.query(Criteria.where("userId").is(userId).and("isRead").ne(true));
+            Update update = new Update().set("isRead", true).set("read", true);
+            mongoTemplate.updateMulti(query, update, Notification.class);
+            return;
+        }
         List<Notification> unread = notificationRepository.findByUserIdOrderByCreatedAtDesc(userId, Pageable.unpaged()).getContent();
         unread.forEach(n -> {
             n.setIsRead(true);

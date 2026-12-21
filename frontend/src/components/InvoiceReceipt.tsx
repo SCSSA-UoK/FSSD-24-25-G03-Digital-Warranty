@@ -1,6 +1,8 @@
 import React from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { Bill, BillItem } from '../types';
-import { ShieldCheck, CheckCircle2, Receipt, User, Calendar, Banknote } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Receipt, User, Calendar, Banknote, QrCode } from 'lucide-react';
+import { formatPaymentMethod } from '../utils/format';
 
 interface InvoiceReceiptProps {
   bill: Bill;
@@ -21,14 +23,28 @@ interface GroupedInvoiceLine {
   units: BillItem[];
 }
 
+function formatLkr(amount: number): string {
+  return `Rs ${(amount || 0).toLocaleString('en-LK', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatWarrantyUnit(duration?: number, unit?: string): string {
+  const n = duration || 0;
+  if (!n || !unit) return '';
+  const upper = unit.toUpperCase();
+  if (upper === 'DAYS') return `${n} ${n === 1 ? 'Day' : 'Days'}`;
+  if (upper === 'MONTHS') return `${n} ${n === 1 ? 'Month' : 'Months'}`;
+  if (upper === 'YEARS') return `${n} ${n === 1 ? 'Year' : 'Years'}`;
+  return `${n} ${unit.toLowerCase()}`;
+}
+
 /**
- * Shared printable and on-screen Invoice & Receipt component.
- * Displays grouped product lines, unit serial numbers, financial settlement
- * (Subtotal, Discount, Tax, Grand Total, Received Amount, and Change / Balance),
- * and individual Digital Warranty Passport QR codes for registered physical units.
+ * Commercial-grade printable & on-screen Tax Invoice and Digital Warranty Passport.
+ * Matches the downloadable WhatsApp PDF layout 1-to-1.
  */
 export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId, receiptRef }) => {
-  // Group identical product lines for clean invoice summary while preserving every individual unit's serial number
   const groupedLines: GroupedInvoiceLine[] = [];
   const groupIndexByKey = new Map<string, number>();
 
@@ -69,296 +85,333 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({ bill, receiptId,
     }
   }
 
-  // Payment Settlement calculations: Received Amount & Change / Balance
+  const isCash = bill.paymentMethod === 'CASH';
   const receivedAmount =
     bill.receivedAmount !== undefined && bill.receivedAmount !== null
       ? bill.receivedAmount
       : bill.grandTotal;
-
   const changeAmount =
     bill.changeAmount !== undefined && bill.changeAmount !== null
       ? bill.changeAmount
       : Math.max(0, Math.round((receivedAmount - bill.grandTotal) * 100) / 100);
-
   const balanceDue = Math.max(0, Math.round((bill.grandTotal - receivedAmount) * 100) / 100);
   const isOverpaidOrExact = receivedAmount >= bill.grandTotal;
+
+  const warrantyUnits = bill.items.filter((i) => i.hasWarranty && i.qrToken);
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
     <div
       ref={receiptRef}
       id={receiptId}
-      className="receipt-container p-4 sm:p-6 md:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm text-slate-800 dark:text-slate-100 font-sans text-xs sm:text-sm space-y-5 transition-colors print:p-0 print:border-none print:shadow-none print:bg-white print:text-black"
+      className="receipt-container bg-white dark:bg-[#0D182E] border border-[#E0CFAF] dark:border-[#243966] rounded-2xl shadow-sm text-[#142344] dark:text-[#FAF3E3] font-sans text-xs sm:text-sm overflow-hidden transition-colors print:rounded-none print:border-none print:shadow-none print:bg-white print:text-black"
     >
-      {/* Top Header & Store Identity */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4 space-y-2">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 mb-1.5">
-              <Receipt className="w-3 h-3" />
-              <span>Official Tax Invoice & Warranty</span>
+      {/* Executive Navy Letterhead */}
+      <div className="bg-[#142344] text-[#FAF3E3] px-5 sm:px-7 py-5 border-b-4 border-[#FFB020] print:bg-[#142344] print:text-white">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FFB020]">
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Official Tax Invoice &amp; Digital Warranty</span>
             </div>
-            <h1 className="text-lg sm:text-2xl font-black tracking-tight text-slate-950 dark:text-white">
+            <h1 className="font-display text-xl sm:text-2xl font-black tracking-tight text-white">
               {bill.retailerBusinessName || 'WarranTrack Retail Store'}
             </h1>
             {bill.retailerAddress && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                {bill.retailerAddress}
-              </p>
+              <p className="text-xs text-[#C4CEDF] leading-snug max-w-md">{bill.retailerAddress}</p>
             )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[11px] text-[#C4CEDF] pt-0.5">
+              {bill.retailerContactPhone && <span>Tel: {bill.retailerContactPhone}</span>}
+              {bill.retailerContactEmail && <span>Email: {bill.retailerContactEmail}</span>}
+            </div>
           </div>
 
-          <div className="sm:text-right space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {bill.retailerContactPhone && (
-              <div>
-                <span className="font-semibold text-slate-700 dark:text-slate-300">Tel: </span>
-                <span>{bill.retailerContactPhone}</span>
+          <div className="sm:text-right shrink-0">
+            <div className="inline-block px-3.5 py-2 rounded-xl bg-[#FFB020] text-[#142344] shadow-xs">
+              <div className="text-[9px] font-extrabold uppercase tracking-[0.14em] opacity-80">
+                Invoice Number
               </div>
-            )}
-            {bill.retailerContactEmail && (
-              <div>
-                <span className="font-semibold text-slate-700 dark:text-slate-300">Email: </span>
-                <span>{bill.retailerContactEmail}</span>
+              <div className="font-mono text-sm sm:text-base font-black tracking-tight">
+                {bill.invoiceNumber}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Invoice Metadata Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
-        {/* Left: Invoice & Date */}
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">Invoice No:</span>
-            <span className="font-mono font-bold text-slate-900 dark:text-slate-100 px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-              {bill.invoiceNumber}
-            </span>
+      {/* Main Invoice Body */}
+      <div className="p-5 sm:p-7 space-y-5">
+        {/* Billed To & Payment Metadata */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#FAF3E3]/75 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966] text-xs">
+          <div className="space-y-1">
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4D5F82] dark:text-[#98A7C4] flex items-center gap-1.5">
+              <User className="w-3 h-3 text-[#FFB020]" />
+              Billed To
+            </div>
+            <div className="text-sm font-extrabold text-[#142344] dark:text-[#FAF3E3]">
+              {bill.customerName || 'Walk-in Customer'}
+            </div>
+            {bill.customerPhone && (
+              <div className="text-[#36486B] dark:text-[#C4CEDF] font-mono text-[11px]">
+                {bill.customerPhone}
+              </div>
+            )}
+            {bill.customerEmail && (
+              <div className="text-[#4D5F82] dark:text-[#98A7C4] text-[11px] break-all">
+                {bill.customerEmail}
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>
-              {new Date(bill.createdAt).toLocaleDateString(undefined, {
+
+          <div className="space-y-1.5 sm:text-right">
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#4D5F82] dark:text-[#98A7C4] flex items-center sm:justify-end gap-1.5">
+              <Calendar className="w-3 h-3 text-[#FFB020]" />
+              Invoice Details
+            </div>
+            <div className="text-xs font-semibold text-[#142344] dark:text-[#FAF3E3]">
+              {new Date(bill.createdAt).toLocaleDateString('en-LK', {
                 year: 'numeric',
                 month: 'short',
                 day: 'numeric',
               })}{' '}
               &bull;{' '}
-              {new Date(bill.createdAt).toLocaleTimeString([], {
+              {new Date(bill.createdAt).toLocaleTimeString('en-LK', {
                 hour: '2-digit',
                 minute: '2-digit',
               })}
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Customer & Payment Method */}
-        <div className="space-y-1.5 sm:text-right">
-          <div className="flex items-center sm:justify-end gap-1.5">
-            <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-slate-500 dark:text-slate-400 font-medium">Customer:</span>
-            <span className="font-bold text-slate-900 dark:text-slate-100">{bill.customerName || 'Walk-in Customer'}</span>
-          </div>
-          {bill.customerEmail && (
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {bill.customerEmail}
             </div>
-          )}
-          {bill.customerPhone && (
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Tel: {bill.customerPhone}
-            </div>
-          )}
-          <div className="flex items-center sm:justify-end gap-1.5 pt-0.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              PAID &bull; {bill.paymentMethod}
-            </span>
-            {bill.paymentNotes && (
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[150px]" title={bill.paymentNotes}>
-                ({bill.paymentNotes})
+            <div className="flex items-center sm:justify-end gap-1.5 flex-wrap pt-0.5">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                <CheckCircle2 className="w-3 h-3" />
+                PAID &bull; {formatPaymentMethod(bill.paymentMethod)}
               </span>
+            </div>
+            {bill.paymentNotes && (
+              <div className="text-[11px] text-[#4D5F82] dark:text-[#98A7C4] font-mono">
+                Ref: {bill.paymentNotes}
+              </div>
             )}
           </div>
         </div>
-      </div>
 
-      {/* Line Items Table */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="grid grid-cols-12 gap-2 px-3 sm:px-4 py-2.5 bg-slate-100/80 dark:bg-slate-800/90 font-bold text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
-          <span className="col-span-7 sm:col-span-6">Items & Unit Details</span>
-          <span className="col-span-2 sm:col-span-1 text-center">Qty</span>
-          <span className="hidden sm:block sm:col-span-2 text-right">Price</span>
-          <span className="col-span-3 sm:col-span-3 text-right">Total</span>
+        {/* Itemized Table */}
+        <div className="border border-[#E0CFAF] dark:border-[#243966] rounded-xl overflow-hidden">
+          <div className="grid grid-cols-12 gap-2 px-3.5 sm:px-4 py-2.5 bg-[#142344] text-[#FAF3E3] font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
+            <span className="col-span-1 text-center">#</span>
+            <span className="col-span-6 sm:col-span-5">Item &amp; Unit Details</span>
+            <span className="col-span-2 sm:col-span-1 text-center">Qty</span>
+            <span className="hidden sm:block sm:col-span-2 text-right">Unit Price</span>
+            <span className="col-span-3 text-right">Amount</span>
+          </div>
+
+          <div className="divide-y divide-[#EFE2C8] dark:divide-[#1F3460]">
+            {groupedLines.map((group, rowIdx) => {
+              const serials = group.units
+                .map((u, idx) => ({ serial: u.serialNumber, unitNum: idx + 1 }))
+                .filter((entry) => entry.serial && entry.serial.trim().length > 0);
+
+              return (
+                <div
+                  key={group.key}
+                  className={`grid grid-cols-12 gap-2 px-3.5 sm:px-4 py-3 items-start text-xs sm:text-sm ${
+                    rowIdx % 2 === 1 ? 'bg-[#FAF3E3]/40 dark:bg-[#101D38]/50' : 'bg-white dark:bg-[#0D182E]'
+                  }`}
+                >
+                  <div className="col-span-1 text-center font-mono text-[11px] font-bold text-[#4D5F82] dark:text-[#98A7C4] pt-0.5">
+                    {rowIdx + 1}
+                  </div>
+
+                  <div className="col-span-6 sm:col-span-5 pr-1 min-w-0">
+                    <div className="font-bold text-[#142344] dark:text-[#FAF3E3] break-words leading-snug">
+                      {group.productName}
+                    </div>
+                    <div className="sm:hidden text-[11px] text-[#4D5F82] dark:text-[#98A7C4] mt-0.5 tabular-nums">
+                      {formatLkr(group.unitPrice)} each
+                    </div>
+
+                    {group.hasWarranty ? (
+                      <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold mt-1 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60 max-w-full">
+                        <ShieldCheck className="w-3 h-3 shrink-0" />
+                        <span className="break-words">
+                          {formatWarrantyUnit(group.warrantyDuration, group.warrantyUnit)} Warranty
+                          {group.warrantyExpiryDate ? ` • Until ${group.warrantyExpiryDate}` : ''}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="text-[10px] sm:text-[11px] text-[#6B7894] mt-0.5">
+                        Standard retail sale (no warranty)
+                      </div>
+                    )}
+
+                    {serials.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {serials.map((s) => (
+                          <span
+                            key={`${group.key}-${s.unitNum}`}
+                            className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#EFE2C8]/75 dark:bg-[#1B2C52] text-[#142344] dark:text-[#FAF3E3] border border-[#D6C39E] dark:border-[#2A4172] break-all"
+                          >
+                            {group.totalQuantity > 1 ? `#${s.unitNum} ` : ''}S/N: {s.serial}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="col-span-2 sm:col-span-1 text-center font-bold text-[#142344] dark:text-[#FAF3E3] tabular-nums">
+                    {group.totalQuantity}
+                  </div>
+                  <div className="hidden sm:block sm:col-span-2 text-right font-medium text-[#4D5F82] dark:text-[#98A7C4] tabular-nums">
+                    {formatLkr(group.unitPrice)}
+                  </div>
+                  <div className="col-span-3 text-right font-extrabold text-[#142344] dark:text-[#FAF3E3] text-xs sm:text-sm tabular-nums">
+                    {formatLkr(group.totalLineAmount)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900/50">
-          {groupedLines.map((group) => {
-            const serials = group.units
-              .map((u, idx) => ({ serial: u.serialNumber, unitNum: idx + 1 }))
-              .filter((entry) => entry.serial && entry.serial.trim().length > 0);
+        {/* Financial Summary & Terms */}
+        <div className="flex flex-col sm:flex-row justify-between items-start gap-5 pt-1">
+          <div className="w-full sm:max-w-xs space-y-1.5 text-[11px] text-[#4D5F82] dark:text-[#98A7C4]">
+            <p className="font-extrabold uppercase tracking-wider text-[10px] text-[#142344] dark:text-[#FAF3E3]">
+              Warranty &amp; Return Policy
+            </p>
+            <p className="leading-relaxed">
+              Warranty items are covered under manufacturer/retailer terms against manufacturing defects.
+              Present this invoice or scan the QR certificate below when submitting a claim.
+            </p>
+          </div>
 
-            return (
-              <div
-                key={group.key}
-                className="grid grid-cols-12 gap-2 px-3 sm:px-4 py-3 items-start text-xs sm:text-sm hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition"
-              >
-                <div className="col-span-7 sm:col-span-6 pr-1 sm:pr-2 min-w-0">
-                  <div className="font-bold text-slate-900 dark:text-slate-100 break-words leading-snug">
-                    {group.productName}
-                  </div>
-                  <div className="sm:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                    Rs {group.unitPrice.toFixed(2)} each
-                  </div>
+          <div className="w-full sm:max-w-xs md:max-w-sm rounded-xl border border-[#E0CFAF] dark:border-[#243966] bg-[#FAF3E3]/70 dark:bg-[#101D38] overflow-hidden text-xs sm:text-sm">
+            <div className="p-3.5 space-y-1.5">
+              <div className="flex justify-between text-[#4D5F82] dark:text-[#98A7C4]">
+                <span>Subtotal</span>
+                <span className="font-bold tabular-nums text-[#142344] dark:text-[#FAF3E3]">
+                  {formatLkr(bill.subtotal)}
+                </span>
+              </div>
 
-                  {group.hasWarranty ? (
-                    <div className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800/60 max-w-full">
-                      <ShieldCheck className="w-3 h-3 shrink-0" />
-                      <span className="break-words">
-                        Warranty: {group.warrantyDuration} {group.warrantyUnit?.toLowerCase()} (Valid until{' '}
-                        {group.warrantyExpiryDate})
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="text-[10px] sm:text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                      Standard retail sale (no registered warranty)
-                    </div>
-                  )}
-
-                  {serials.length > 0 && (
-                    <div className="mt-2 space-y-1">
-                      {serials.map((s) => (
-                        <div
-                          key={`${group.key}-${s.unitNum}`}
-                          className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5 flex-wrap"
-                        >
-                          {group.totalQuantity > 1 && (
-                            <span className="font-semibold text-slate-500 dark:text-slate-400">
-                              Unit #{s.unitNum}:
-                            </span>
-                          )}
-                          <span className="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 break-all">
-                            S/N: {s.serial}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+              {bill.discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
+                  <span>Discount</span>
+                  <span className="tabular-nums">- {formatLkr(bill.discountAmount)}</span>
                 </div>
+              )}
 
-                <div className="col-span-2 sm:col-span-1 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
-                  {group.totalQuantity}
+              {bill.taxAmount > 0 && (
+                <div className="flex justify-between text-[#4D5F82] dark:text-[#98A7C4]">
+                  <span>Tax / VAT</span>
+                  <span className="tabular-nums font-semibold">+ {formatLkr(bill.taxAmount)}</span>
                 </div>
-                <div className="hidden sm:block sm:col-span-2 text-right font-medium text-slate-600 dark:text-slate-400 tabular-nums break-words">
-                  Rs {group.unitPrice.toFixed(2)}
+              )}
+            </div>
+
+            <div className="px-3.5 py-2.5 bg-[#142344] text-[#FAF3E3] flex justify-between items-center">
+              <span className="text-xs font-extrabold uppercase tracking-wider">Grand Total</span>
+              <span className="font-display text-base sm:text-lg font-black tabular-nums text-[#FFB020]">
+                {formatLkr(bill.grandTotal)}
+              </span>
+            </div>
+
+            {isCash && (
+              <div className="px-3.5 py-2.5 space-y-1 border-t border-[#E0CFAF] dark:border-[#243966] text-xs">
+                <div className="flex justify-between items-center text-[#36486B] dark:text-[#C4CEDF]">
+                  <span className="font-semibold flex items-center gap-1">
+                    <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    Cash Received
+                  </span>
+                  <span className="font-mono font-bold tabular-nums text-[#142344] dark:text-[#FAF3E3]">
+                    {formatLkr(receivedAmount)}
+                  </span>
                 </div>
-                <div className="col-span-3 sm:col-span-3 text-right font-bold text-slate-900 dark:text-slate-100 text-[11px] sm:text-sm tabular-nums break-words">
-                  Rs {group.totalLineAmount.toFixed(2)}
+                <div className="flex justify-between items-center font-bold">
+                  <span className="text-[#4D5F82] dark:text-[#98A7C4]">
+                    {isOverpaidOrExact ? 'Change Returned' : 'Balance Due'}
+                  </span>
+                  <span
+                    className={`font-mono tabular-nums ${
+                      isOverpaidOrExact
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-amber-700 dark:text-amber-400'
+                    }`}
+                  >
+                    {formatLkr(isOverpaidOrExact ? changeAmount : balanceDue)}
+                  </span>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Financial Settlement Breakdown (Totals, Received Amount & Balance) */}
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pt-2">
-        {/* Left note/terms */}
-        <div className="w-full sm:max-w-xs space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-          <p className="font-semibold text-slate-700 dark:text-slate-300">Payment & Warranty Terms:</p>
-          <p>
-            Goods sold with warranty are subject to manufacturer terms. Keep this digital or printed invoice
-            for warranty coverage, servicing, and claims.
-          </p>
-        </div>
-
-        {/* Right Financial Box */}
-        <div className="w-full sm:max-w-xs md:max-w-sm p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 text-xs sm:text-sm">
-          <div className="flex justify-between text-slate-600 dark:text-slate-400">
-            <span>Subtotal:</span>
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
-              Rs {bill.subtotal.toFixed(2)}
-            </span>
-          </div>
-
-          {bill.discountAmount > 0 && (
-            <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium">
-              <span>Discount:</span>
-              <span>-Rs {bill.discountAmount.toFixed(2)}</span>
-            </div>
-          )}
-
-          {bill.taxAmount > 0 && (
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span>Tax / VAT:</span>
-              <span>+Rs {bill.taxAmount.toFixed(2)}</span>
-            </div>
-          )}
-
-          <div className="flex justify-between text-base font-black text-slate-950 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
-            <span>Grand Total:</span>
-            <span className="text-emerald-700 dark:text-emerald-400">Rs {bill.grandTotal.toFixed(2)}</span>
-          </div>
-
-          {/* Payment Tender: Received Amount & Balance */}
-          <div className="pt-2.5 border-t border-dashed border-slate-300 dark:border-slate-600 space-y-1.5">
-            <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
-              <span className="font-semibold flex items-center gap-1">
-                <Banknote className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Received Amount:
-              </span>
-              <span className="font-mono font-bold text-slate-950 dark:text-white">
-                Rs {receivedAmount.toFixed(2)}
-              </span>
-            </div>
-
-            <div className="flex justify-between items-center font-bold">
-              <span className="text-slate-700 dark:text-slate-300">
-                {isOverpaidOrExact ? 'Change Returned:' : 'Balance Due:'}
-              </span>
-              <span
-                className={`font-mono px-2 py-0.5 rounded ${
-                  isOverpaidOrExact
-                    ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800'
-                    : 'text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-800'
-                }`}
-              >
-                Rs {(isOverpaidOrExact ? changeAmount : balanceDue).toFixed(2)}
-              </span>
-            </div>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* Footer & Barcode Simulation */}
-      <div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-center space-y-2">
-        {/* Visual Barcode pattern (SVG so it always renders in print/PDF without requiring background graphics) */}
-        <div className="flex items-center justify-center py-1">
-          <svg
-            viewBox="0 0 171 24"
-            className="h-6 w-[171px] text-slate-800 dark:text-slate-300 opacity-75 print:text-black print:opacity-100"
-            aria-hidden="true"
-          >
-            {[4, 2, 6, 2, 8, 3, 5, 2, 7, 2, 4, 6, 3, 8, 2, 5, 3, 7, 2, 6, 4].reduce<{
-              x: number;
-              bars: React.ReactNode[];
-            }>(
-              (acc, width, i) => {
-                acc.bars.push(
-                  <rect key={i} x={acc.x} y={0} width={width} height={24} fill="currentColor" />
+        {/* Real Scannable Digital Warranty QR Certificates */}
+        {warrantyUnits.length > 0 && (
+          <div className="pt-4 border-t border-[#E0CFAF] dark:border-[#243966] space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#142344] dark:text-[#FAF3E3]">
+                <QrCode className="w-4 h-4 text-[#FFB020]" />
+                Digital Warranty Certificates ({warrantyUnits.length})
+              </div>
+              <span className="text-[11px] text-[#4D5F82] dark:text-[#98A7C4]">
+                Scan with any smartphone camera to verify authenticity
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {warrantyUnits.map((wItem, idx) => {
+                const verifyUrl = `${origin}/verify/${wItem.qrToken}`;
+                return (
+                  <div
+                    key={`${wItem.qrToken}-${idx}`}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-[#FAF3E3]/70 dark:bg-[#101D38] border border-[#E0CFAF] dark:border-[#243966]"
+                  >
+                    <div className="p-1.5 bg-white rounded-lg border border-[#E0CFAF] shrink-0">
+                      <QRCodeSVG value={verifyUrl} size={64} fgColor="#142344" bgColor="#FFFFFF" level="M" />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-xs font-bold text-[#142344] dark:text-[#FAF3E3] truncate">
+                        {wItem.productName}
+                      </div>
+                      {wItem.serialNumber && (
+                        <div className="font-mono text-[10px] font-bold text-[#36486B] dark:text-[#C4CEDF] truncate">
+                          S/N: {wItem.serialNumber}
+                        </div>
+                      )}
+                      {wItem.warrantyExpiryDate && (
+                        <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                          Valid Until: {wItem.warrantyExpiryDate}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 );
-                acc.x += width + 4;
-                return acc;
-              },
-              { x: 0, bars: [] }
-            ).bars}
-          </svg>
-        </div>
-        <p className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400">
-          *{bill.invoiceNumber}*
-        </p>
-        <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
-          <p className="font-medium text-slate-700 dark:text-slate-300">Thank you for your business!</p>
-          <p>Powered by WarranTrack &bull; Digital Warranty & Invoicing Platform</p>
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Handover Signature & Verification Footer */}
+        <div className="pt-5 border-t border-[#E0CFAF] dark:border-[#243966] space-y-4">
+          <div className="grid grid-cols-2 gap-6 pt-3 text-[10px] sm:text-[11px] text-[#4D5F82] dark:text-[#98A7C4]">
+            <div className="text-center">
+              <div className="border-t border-dashed border-[#BFA982] dark:border-[#2E467A] pt-1.5 font-semibold">
+                Customer Signature
+              </div>
+              <div className="text-[10px] opacity-80">Goods received in good condition</div>
+            </div>
+            <div className="text-center">
+              <div className="border-t border-dashed border-[#BFA982] dark:border-[#2E467A] pt-1.5 font-semibold">
+                Authorized Signatory
+              </div>
+              <div className="text-[10px] opacity-80">{bill.retailerBusinessName || 'Retailer'}</div>
+            </div>
+          </div>
+
+          <div className="text-center text-[10px] sm:text-[11px] text-[#4D5F82] dark:text-[#98A7C4] pt-2 border-t border-[#EFE2C8] dark:border-[#1F3460]">
+            <span className="font-bold text-[#142344] dark:text-[#FAF3E3]">Thank you for your business!</span>
+            {' '}&bull; Verified by WarranTrack Digital Warranty &amp; POS Platform
+          </div>
         </div>
       </div>
     </div>

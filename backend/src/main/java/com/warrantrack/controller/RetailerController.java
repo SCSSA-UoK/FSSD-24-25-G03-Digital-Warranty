@@ -2,10 +2,12 @@ package com.warrantrack.controller;
 
 import com.warrantrack.dto.ApiResponse;
 import com.warrantrack.dto.retailer.CustomerLookupResponse;
+import com.warrantrack.dto.retailer.RetailerProfileUpdateRequest;
 import com.warrantrack.dto.retailer.RetailerResponse;
 import com.warrantrack.security.UserPrincipal;
 import com.warrantrack.service.EvidenceStorageService;
 import com.warrantrack.service.RetailerService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,7 +37,7 @@ public class RetailerController {
     @PutMapping("/profile")
     public ResponseEntity<ApiResponse<RetailerResponse>> updateProfile(
             @AuthenticationPrincipal UserPrincipal principal,
-            @RequestBody RetailerResponse updateRequest) {
+            @Valid @RequestBody RetailerProfileUpdateRequest updateRequest) {
         return ResponseEntity.ok(ApiResponse.success("Profile updated successfully",
                 retailerService.updateProfile(principal.getId(), updateRequest)));
     }

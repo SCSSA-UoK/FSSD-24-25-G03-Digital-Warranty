@@ -20,5 +20,7 @@ public interface RetailerRepository extends MongoRepository<Retailer, String> {
 
     Page<Retailer> findByApprovalStatus(ApprovalStatus approvalStatus, Pageable pageable);
 
+    long countByApprovalStatus(ApprovalStatus approvalStatus);
+
     boolean existsByUserId(String userId);
 }

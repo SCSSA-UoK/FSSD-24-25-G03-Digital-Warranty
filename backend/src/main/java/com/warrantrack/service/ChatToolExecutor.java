@@ -23,6 +23,9 @@ import com.warrantrack.model.enums.PaymentMethod;
 import com.warrantrack.model.enums.ResolutionType;
 import com.warrantrack.model.enums.WarrantyUnit;
 import com.warrantrack.security.UserPrincipal;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +33,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Defines Groq-compatible function schemas and executes real WarranTrack service
@@ -48,6 +53,9 @@ public class ChatToolExecutor {
     private final BillingService billingService;
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private Validator validator;
 
     public ChatToolExecutor(
             WarrantyService warrantyService,
@@ -328,7 +336,7 @@ public class ChatToolExecutor {
                                 "customerEmail", prop("string", "Customer email address (used to link digital warranty)"),
                                 "customerPhone", prop("string", "Optional customer phone number"),
                                 "serialNumber", prop("string", "Optional product serial number"),
-                                "paymentMethod", propEnum("Payment method", List.of("CASH", "CARD", "UPI", "BANK_TRANSFER")),
+                                "paymentMethod", propEnum("Payment method", List.of("CASH", "CARD", "LANKA_QR", "BANK_TRANSFER", "OTHER")),
                                 "discountAmount", prop("number", "Optional discount amount")
                         ),
                         List.of("productId", "customerName", "customerEmail")
@@ -491,6 +499,7 @@ public class ChatToolExecutor {
                     ClaimFeedbackRequest req = new ClaimFeedbackRequest();
                     req.setRating(args.get("rating").asInt());
                     req.setFeedback(optStr(args, "feedback"));
+                    validateDto(req);
                     var result = claimService.submitFeedback(principal.getId(), reqStr(args, "claimId"), req);
                     yield okRefresh(result, "Submitted claim feedback");
                 }
@@ -541,6 +550,7 @@ public class ChatToolExecutor {
                         req.setWarrantyUnit(unitStr != null ? WarrantyUnit.valueOf(unitStr) : WarrantyUnit.MONTHS);
                     }
                     req.setDescription(optStr(args, "description"));
+                    validateDto(req);
                     var result = productService.createProduct(principal.getId(), req);
                     yield okRefresh(result, "Created product: " + req.getName());
                 }
@@ -633,6 +643,7 @@ public class ChatToolExecutor {
                     billReq.setDiscountAmount(args.hasNonNull("discountAmount") ? args.get("discountAmount").asDouble() : 0.0);
                     String pmStr = optStr(args, "paymentMethod");
                     billReq.setPaymentMethod(pmStr != null ? PaymentMethod.valueOf(pmStr) : PaymentMethod.CASH);
+                    validateDto(billReq);
 
                     var result = billingService.createBill(principal.getId(), billReq);
                     yield okRefresh(result, "Generated POS bill for " + billReq.getCustomerName());
@@ -815,5 +826,18 @@ public class ChatToolExecutor {
 
     private Map<String, Object> propEnum(String description, List<String> values) {
         return Map.of("type", "string", "description", description, "enum", values);
+    }
+
+    private <T> void validateDto(T dto) {
+        if (validator == null || dto == null) {
+            return;
+        }
+        Set<ConstraintViolation<T>> violations = validator.validate(dto);
+        if (!violations.isEmpty()) {
+            String message = violations.stream()
+                    .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+                    .collect(Collectors.joining("; "));
+            throw new IllegalArgumentException(message);
+        }
     }
 }

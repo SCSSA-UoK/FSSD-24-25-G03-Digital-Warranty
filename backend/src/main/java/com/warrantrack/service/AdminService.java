@@ -28,6 +28,9 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class AdminService {
@@ -61,8 +64,18 @@ public class AdminService {
                 ? retailerRepository.findByApprovalStatus(status, pageable)
                 : retailerRepository.findAll(pageable);
 
-        List<RetailerResponse> content = page.getContent().stream()
-                .map(this::mapEnrichedRetailer)
+        List<Retailer> retailers = page.getContent();
+        Set<String> userIds = retailers.stream()
+                .map(Retailer::getUserId)
+                .filter(id -> id != null && !id.isBlank())
+                .collect(Collectors.toSet());
+        Map<String, User> ownerMap = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            userRepository.findAllById(userIds).forEach(u -> ownerMap.put(u.getId(), u));
+        }
+
+        List<RetailerResponse> content = retailers.stream()
+                .map(r -> mapEnrichedRetailer(r, ownerMap.get(r.getUserId())))
                 .toList();
 
         return PagedResponse.<RetailerResponse>builder()
@@ -82,17 +95,22 @@ public class AdminService {
     }
 
     private RetailerResponse mapEnrichedRetailer(Retailer retailer) {
+        User owner = (retailer.getUserId() != null && !retailer.getUserId().isBlank())
+                ? userRepository.findById(retailer.getUserId()).orElse(null)
+                : null;
+        return mapEnrichedRetailer(retailer, owner);
+    }
+
+    private RetailerResponse mapEnrichedRetailer(Retailer retailer, User owner) {
         RetailerResponse response = retailerService.mapToResponse(retailer);
-        if (response != null && retailer.getUserId() != null && !retailer.getUserId().isBlank()) {
-            userRepository.findById(retailer.getUserId()).ifPresent(owner -> {
-                response.setOwnerName(owner.getName());
-                response.setOwnerEmail(owner.getEmail());
-                response.setOwnerPhone(owner.getPhone());
-                if ((response.getProfilePictureUrl() == null || response.getProfilePictureUrl().isBlank())
-                        && owner.getProfilePictureUrl() != null && !owner.getProfilePictureUrl().isBlank()) {
-                    response.setProfilePictureUrl(owner.getProfilePictureUrl());
-                }
-            });
+        if (response != null && owner != null) {
+            response.setOwnerName(owner.getName());
+            response.setOwnerEmail(owner.getEmail());
+            response.setOwnerPhone(owner.getPhone());
+            if ((response.getProfilePictureUrl() == null || response.getProfilePictureUrl().isBlank())
+                    && owner.getProfilePictureUrl() != null && !owner.getProfilePictureUrl().isBlank()) {
+                response.setProfilePictureUrl(owner.getProfilePictureUrl());
+            }
         }
         return response;
     }
@@ -240,12 +258,9 @@ public class AdminService {
 
     public PlatformAnalyticsResponse getPlatformAnalytics() {
         long totalRetailers = retailerRepository.count();
-        long approvedRetailers = retailerRepository.findAll().stream()
-                .filter(r -> r.getApprovalStatus() == ApprovalStatus.APPROVED).count();
-        long pendingRetailers = retailerRepository.findAll().stream()
-                .filter(r -> r.getApprovalStatus() == ApprovalStatus.PENDING).count();
-        long suspendedRetailers = retailerRepository.findAll().stream()
-                .filter(r -> r.getApprovalStatus() == ApprovalStatus.SUSPENDED).count();
+        long approvedRetailers = retailerRepository.countByApprovalStatus(ApprovalStatus.APPROVED);
+        long pendingRetailers = retailerRepository.countByApprovalStatus(ApprovalStatus.PENDING);
+        long suspendedRetailers = retailerRepository.countByApprovalStatus(ApprovalStatus.SUSPENDED);
 
         List<User> customers = userRepository.findByRole(Role.CUSTOMER);
         long totalCustomers = customers.size();

@@ -1,9 +1,11 @@
 package com.warrantrack.service;
 
+import com.warrantrack.dto.PagedResponse;
 import com.warrantrack.dto.claim.ClaimCancelRequest;
 import com.warrantrack.dto.claim.ClaimDecisionRequest;
 import com.warrantrack.dto.claim.ClaimResponse;
 import com.warrantrack.dto.claim.ClaimSubmissionRequest;
+import com.warrantrack.dto.claim.ServiceProgressRequest;
 import com.warrantrack.exception.BadRequestException;
 import com.warrantrack.exception.UnauthorizedException;
 import com.warrantrack.model.*;
@@ -208,5 +210,55 @@ class ClaimServiceTest {
 
         assertEquals(ClaimStatus.CANCELLED, res.getCurrentStatus());
         assertEquals("Issue resolved itself", res.getCancellationReason());
+    }
+
+    @Test
+    @DisplayName("updateServiceProgress rejects claims not in APPROVED or IN_PROGRESS status")
+    void updateServiceProgress_InvalidStatus_Throws() {
+        Claim claim = Claim.builder()
+                .id("claim-1")
+                .warrantyId("w-1")
+                .retailerId("ret-1")
+                .customerId("cust-1")
+                .currentStatus(ClaimStatus.SUBMITTED)
+                .build();
+
+        ServiceProgressRequest req = new ServiceProgressRequest();
+        req.setNote("Diagnosing screen");
+
+        when(retailerService.getApprovedRetailerByUserId("ret-user-1")).thenReturn(retailer);
+        when(claimRepository.findById("claim-1")).thenReturn(Optional.of(claim));
+
+        assertThrows(BadRequestException.class,
+                () -> claimService.updateServiceProgress("ret-user-1", "claim-1", req));
+        verify(claimRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("getRetailerClaims delegates status filtering to repository before pagination")
+    void getRetailerClaims_WithStatusFilter_QueriesRepositoryByStatus() {
+        org.springframework.data.domain.PageRequest pageable = org.springframework.data.domain.PageRequest.of(0, 10);
+        Claim approvedClaim = Claim.builder()
+                .id("claim-1")
+                .warrantyId("w-1")
+                .retailerId("ret-1")
+                .customerId("cust-1")
+                .currentStatus(ClaimStatus.APPROVED)
+                .build();
+
+        when(retailerService.getRetailerByUserId("ret-user-1")).thenReturn(retailer);
+        when(claimRepository.findByRetailerIdAndCurrentStatus("ret-1", ClaimStatus.APPROVED, pageable))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(approvedClaim), pageable, 1));
+        when(warrantyRepository.findAllById(anyIterable())).thenReturn(List.of(warranty));
+        when(retailerRepository.findAllById(anyIterable())).thenReturn(List.of(retailer));
+        when(userRepository.findAllById(anyIterable())).thenReturn(List.of(customer));
+        when(historyRepository.findByClaimIdInOrderByChangedAtAsc(anyCollection())).thenReturn(List.of());
+
+        PagedResponse<ClaimResponse> page = claimService.getRetailerClaims("ret-user-1", ClaimStatus.APPROVED, pageable);
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals(ClaimStatus.APPROVED, page.getContent().get(0).getCurrentStatus());
+        verify(claimRepository).findByRetailerIdAndCurrentStatus("ret-1", ClaimStatus.APPROVED, pageable);
+        verify(claimRepository, never()).findByRetailerId(anyString(), any());
     }
 }

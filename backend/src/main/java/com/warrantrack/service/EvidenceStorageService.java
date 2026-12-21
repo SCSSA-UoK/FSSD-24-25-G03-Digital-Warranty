@@ -60,20 +60,19 @@ public class EvidenceStorageService {
                 .build();
     }
 
+    private static final long MAX_EVIDENCE_BYTES = 10L * 1024 * 1024;
     private static final long MAX_AVATAR_BYTES = 5L * 1024 * 1024;
-    private static final java.util.Set<String> ALLOWED_AVATAR_CONTENT_TYPES = java.util.Set.of(
+    private static final java.util.Set<String> ALLOWED_IMAGE_CONTENT_TYPES = java.util.Set.of(
             "image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"
     );
-    private static final java.util.Set<String> ALLOWED_AVATAR_EXTENSIONS = java.util.Set.of(
+    private static final java.util.Set<String> ALLOWED_IMAGE_EXTENSIONS = java.util.Set.of(
             ".jpg", ".jpeg", ".png", ".webp", ".gif"
     );
 
     public record StoredEvidence(String url, String filename, String provider) {}
 
     public StoredEvidence storeEvidence(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new BadRequestException("Uploaded evidence file cannot be empty");
-        }
+        String safeExtension = validateImageUpload(file, MAX_EVIDENCE_BYTES, "Evidence image");
 
         CloudinaryCredentials creds = resolveCredentials();
         if (creds != null) {
@@ -81,30 +80,11 @@ public class EvidenceStorageService {
         }
 
         log.debug("Cloudinary is not configured; storing evidence locally.");
-        return storeLocally(file, "evidence");
+        return storeLocally(file, "evidence", safeExtension);
     }
 
     public StoredEvidence storeProfilePicture(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new BadRequestException("Please choose an image file to upload.");
-        }
-        if (file.getSize() > MAX_AVATAR_BYTES) {
-            throw new BadRequestException("Profile picture must be 5 MB or smaller.");
-        }
-
-        String contentType = file.getContentType() != null ? file.getContentType().toLowerCase() : "";
-        String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase() : "";
-        String ext = "";
-        int dotIdx = originalName.lastIndexOf('.');
-        if (dotIdx >= 0) {
-            ext = originalName.substring(dotIdx);
-        }
-
-        boolean validMime = ALLOWED_AVATAR_CONTENT_TYPES.contains(contentType);
-        boolean validExt = ALLOWED_AVATAR_EXTENSIONS.contains(ext);
-        if (!validMime && !validExt) {
-            throw new BadRequestException("Only JPG, PNG, WebP, or GIF image files are supported.");
-        }
+        String safeExtension = validateImageUpload(file, MAX_AVATAR_BYTES, "Profile picture");
 
         CloudinaryCredentials creds = resolveCredentials();
         if (creds != null) {
@@ -112,7 +92,72 @@ public class EvidenceStorageService {
         }
 
         log.debug("Cloudinary is not configured; storing profile picture locally.");
-        return storeLocally(file, "avatars");
+        return storeLocally(file, "avatars", safeExtension);
+    }
+
+    private String validateImageUpload(MultipartFile file, long maxBytes, String label) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException(label + " cannot be empty.");
+        }
+        if (file.getSize() > maxBytes) {
+            long maxMb = maxBytes / (1024L * 1024L);
+            throw new BadRequestException(label + " must be " + maxMb + " MB or smaller.");
+        }
+
+        String contentType = file.getContentType() != null ? file.getContentType().toLowerCase().trim() : "";
+        String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase() : "";
+        // Strip any directory components before extracting extension
+        int slashIdx = Math.max(originalName.lastIndexOf('/'), originalName.lastIndexOf('\\'));
+        String baseName = slashIdx >= 0 ? originalName.substring(slashIdx + 1) : originalName;
+        String ext = "";
+        int dotIdx = baseName.lastIndexOf('.');
+        if (dotIdx >= 0) {
+            ext = baseName.substring(dotIdx);
+        }
+
+        boolean validMime = ALLOWED_IMAGE_CONTENT_TYPES.contains(contentType);
+        boolean validExt = ALLOWED_IMAGE_EXTENSIONS.contains(ext);
+        if (!validMime || !validExt) {
+            throw new BadRequestException("Only JPG, PNG, WebP, or GIF image files are supported.");
+        }
+
+        String detectedExt = detectImageExtensionFromMagicBytes(file);
+        if (detectedExt == null) {
+            throw new BadRequestException("Uploaded file is not a valid JPG, PNG, WebP, or GIF image.");
+        }
+        return detectedExt;
+    }
+
+    private String detectImageExtensionFromMagicBytes(MultipartFile file) {
+        try (var in = file.getInputStream()) {
+            byte[] header = in.readNBytes(12);
+            if (header.length >= 3
+                    && (header[0] & 0xFF) == 0xFF
+                    && (header[1] & 0xFF) == 0xD8
+                    && (header[2] & 0xFF) == 0xFF) {
+                return ".jpg";
+            }
+            if (header.length >= 8
+                    && (header[0] & 0xFF) == 0x89
+                    && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
+                    && (header[4] & 0xFF) == 0x0D && (header[5] & 0xFF) == 0x0A
+                    && (header[6] & 0xFF) == 0x1A && (header[7] & 0xFF) == 0x0A) {
+                return ".png";
+            }
+            if (header.length >= 6
+                    && header[0] == 'G' && header[1] == 'I' && header[2] == 'F' && header[3] == '8'
+                    && (header[4] == '7' || header[4] == '9') && header[5] == 'a') {
+                return ".gif";
+            }
+            if (header.length >= 12
+                    && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                    && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P') {
+                return ".webp";
+            }
+            return null;
+        } catch (IOException e) {
+            throw new BadRequestException("Unable to read uploaded image file.");
+        }
     }
 
     private String resolveEvidenceFolder() {
@@ -194,15 +239,8 @@ public class EvidenceStorageService {
         }
     }
 
-    private StoredEvidence storeLocally(MultipartFile file, String subfolder) {
-        String originalFilename = file.getOriginalFilename() != null ? file.getOriginalFilename() : "upload.jpg";
-        String extension = "";
-        int dotIndex = originalFilename.lastIndexOf('.');
-        if (dotIndex >= 0) {
-            extension = originalFilename.substring(dotIndex).toLowerCase();
-        }
-
-        String storedFilename = UUID.randomUUID() + extension;
+    private StoredEvidence storeLocally(MultipartFile file, String subfolder, String safeExtension) {
+        String storedFilename = UUID.randomUUID() + safeExtension;
         Path uploadDir = Paths.get("uploads", subfolder);
         if (!Files.exists(uploadDir) && Files.exists(Paths.get("backend", "uploads", subfolder))) {
             uploadDir = Paths.get("backend", "uploads", subfolder);
@@ -211,10 +249,14 @@ public class EvidenceStorageService {
         }
 
         try {
-            if (!Files.exists(uploadDir)) {
-                Files.createDirectories(uploadDir);
+            Path normalizedBase = uploadDir.toAbsolutePath().normalize();
+            if (!Files.exists(normalizedBase)) {
+                Files.createDirectories(normalizedBase);
             }
-            Path targetPath = uploadDir.resolve(storedFilename);
+            Path targetPath = normalizedBase.resolve(storedFilename).normalize();
+            if (!targetPath.startsWith(normalizedBase)) {
+                throw new BadRequestException("Invalid upload file path.");
+            }
             Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
             String fileUrl = "/api/public/uploads/" + subfolder + "/" + storedFilename;

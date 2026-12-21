@@ -20,15 +20,17 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  const userId = user?.id;
+
   const fetchNotifications = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
     try {
       setIsLoading(true);
       const [res, count] = await Promise.all([
         notificationApi.getMyNotifications(0, 50),
         notificationApi.getUnreadCount(),
       ]);
-      const normalized = (res.content || []).map((n: any) => {
+      const normalized = (res.content || []).map((n: NotificationItem) => {
         const isRead = Boolean(n.isRead === true || n.read === true);
         return {
           ...n,
@@ -43,18 +45,34 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
-    if (user) {
-      fetchNotifications();
-      const interval = setInterval(fetchNotifications, 30000); // Poll every 30s
-      return () => clearInterval(interval);
-    } else {
+    if (!userId) {
       setNotifications([]);
       setUnreadCount(0);
+      return;
     }
-  }, [user, fetchNotifications]);
+
+    fetchNotifications();
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchNotifications();
+      }
+    }, 30000);
+
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        fetchNotifications();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [userId, fetchNotifications]);
 
   const markAsRead = async (id: string) => {
     try {

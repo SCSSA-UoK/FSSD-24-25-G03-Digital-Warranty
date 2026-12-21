@@ -27,8 +27,14 @@ import com.warrantrack.repository.UserRepository;
 import com.warrantrack.repository.WarrantyRepository;
 import com.warrantrack.util.DateCalculator;
 import com.warrantrack.util.EmailNormalizer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +60,9 @@ public class PurchaseService {
     private final AuditService auditService;
     private final BillRepository billRepository;
 
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
+
     public PurchaseService(PurchaseRepository purchaseRepository, WarrantyRepository warrantyRepository, ProductRepository productRepository, UserRepository userRepository, RetailerService retailerService, WarrantyService warrantyService, NotificationService notificationService, AuditService auditService, BillRepository billRepository) {
         this.purchaseRepository = purchaseRepository;
         this.warrantyRepository = warrantyRepository;
@@ -75,9 +84,8 @@ public class PurchaseService {
 
         // 1. Idempotency Check: Return existing purchase if reference was already registered
         if (request.getPurchaseReference() != null && !request.getPurchaseReference().isBlank()) {
-            Optional<Purchase> existing = purchaseRepository.findAll().stream()
-                    .filter(p -> retailerId.equals(p.getRetailerId()) && request.getPurchaseReference().equalsIgnoreCase(p.getPurchaseReference()))
-                    .findFirst();
+            Optional<Purchase> existing = purchaseRepository
+                    .findByRetailerIdAndPurchaseReferenceIgnoreCase(retailerId, request.getPurchaseReference().trim());
             if (existing.isPresent()) {
                 log.info("Idempotent retry for purchaseReference: {}", request.getPurchaseReference());
                 return mapToResponse(existing.get());
@@ -145,6 +153,9 @@ public class PurchaseService {
         // 7. Sync with Bill: Create a Bill record if one doesn't exist for this invoice number
         String invoiceNum = request.getInvoiceNumber().trim();
         Bill bill = billRepository.findByInvoiceNumber(invoiceNum).orElse(null);
+        if (bill != null && !retailerId.equals(bill.getRetailerId())) {
+            throw new DuplicateResourceException("Invoice number '" + invoiceNum + "' is already used by another retailer.");
+        }
         if (bill == null) {
             double price = product.getPrice() != null ? product.getPrice() : 0.0;
             BillItem bItem = BillItem.builder()
@@ -211,10 +222,21 @@ public class PurchaseService {
 
         purchase = purchaseRepository.save(purchase);
 
-        // Deduct inventory stock
+        // Deduct inventory stock atomically when MongoTemplate is available
         if (product.getStockQuantity() != null && product.getStockQuantity() > 0) {
-            product.setStockQuantity(product.getStockQuantity() - 1);
-            productRepository.save(product);
+            if (mongoTemplate != null) {
+                Query stockQuery = Query.query(Criteria.where("_id").is(product.getId()).and("stockQuantity").gte(1));
+                Update stockUpdate = new Update().inc("stockQuantity", -1);
+                Product updated = mongoTemplate.findAndModify(
+                        stockQuery, stockUpdate, FindAndModifyOptions.options().returnNew(true), Product.class);
+                if (updated == null) {
+                    throw new BadRequestException("Product '" + product.getName() + "' is currently out of stock.");
+                }
+                product.setStockQuantity(updated.getStockQuantity());
+            } else {
+                product.setStockQuantity(product.getStockQuantity() - 1);
+                productRepository.save(product);
+            }
         }
 
         PurchaseResponse response = mapToResponse(purchase);

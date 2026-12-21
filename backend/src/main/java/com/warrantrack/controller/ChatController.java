@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,14 +37,38 @@ public class ChatController {
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody ChatRequest request,
             HttpServletRequest httpRequest) {
-        String rateKey = principal != null ? "user:" + principal.getId() : "ip:" + httpRequest.getRemoteAddr();
+        String rateKey = principal != null ? "user:" + principal.getId() : "ip:" + resolveClientIp(httpRequest);
         enforceRateLimit(rateKey);
         ChatResponse response = chatbotService.chat(request, principal);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr();
+    }
+
     private void enforceRateLimit(String key) {
         long now = System.currentTimeMillis();
+        if (rateBuckets.size() > 1000) {
+            Iterator<Map.Entry<String, Deque<Long>>> it = rateBuckets.entrySet().iterator();
+            while (it.hasNext()) {
+                Deque<Long> q = it.next().getValue();
+                synchronized (q) {
+                    Long last = q.peekLast();
+                    if (last == null || (now - last) > WINDOW_MS) {
+                        it.remove();
+                    }
+                }
+            }
+        }
         Deque<Long> timestamps = rateBuckets.computeIfAbsent(key, k -> new ArrayDeque<>());
         synchronized (timestamps) {
             while (!timestamps.isEmpty() && (now - timestamps.peekFirst()) > WINDOW_MS) {

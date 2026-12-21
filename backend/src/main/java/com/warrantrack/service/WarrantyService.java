@@ -4,6 +4,7 @@ import com.warrantrack.dto.PagedResponse;
 import com.warrantrack.dto.warranty.PublicWarrantyResponse;
 import com.warrantrack.dto.warranty.WarrantyResponse;
 import com.warrantrack.exception.ResourceNotFoundException;
+import com.warrantrack.exception.UnauthorizedException;
 import com.warrantrack.model.Product;
 import com.warrantrack.model.Purchase;
 import com.warrantrack.model.Retailer;
@@ -19,7 +20,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class WarrantyService {
@@ -39,9 +45,7 @@ public class WarrantyService {
 
     public PagedResponse<WarrantyResponse> getCustomerWarranties(String customerId, Pageable pageable) {
         Page<Warranty> page = warrantyRepository.findByCustomerId(customerId, pageable);
-        List<WarrantyResponse> list = page.getContent().stream()
-                .map(this::mapToResponse)
-                .toList();
+        List<WarrantyResponse> list = mapToResponses(page.getContent());
 
         return PagedResponse.<WarrantyResponse>builder()
                 .content(list)
@@ -53,9 +57,12 @@ public class WarrantyService {
                 .build();
     }
 
-    public WarrantyResponse getWarrantyById(String warrantyId) {
+    public WarrantyResponse getWarrantyById(String customerId, String warrantyId) {
         Warranty warranty = warrantyRepository.findById(warrantyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Warranty", "id", warrantyId));
+        if (warranty.getCustomerId() == null || !warranty.getCustomerId().equals(customerId)) {
+            throw new UnauthorizedException("You do not have permission to view this warranty");
+        }
         return mapToResponse(warranty);
     }
 
@@ -94,12 +101,47 @@ public class WarrantyService {
                 .orElseThrow(() -> new ResourceNotFoundException("Warranty", "id", warrantyId));
     }
 
+    private List<WarrantyResponse> mapToResponses(List<Warranty> warranties) {
+        if (warranties == null || warranties.isEmpty()) {
+            return List.of();
+        }
+        Set<String> productIds = warranties.stream().map(Warranty::getProductId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<String> retailerIds = warranties.stream().map(Warranty::getRetailerId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<String> purchaseIds = warranties.stream().map(Warranty::getPurchaseId).filter(Objects::nonNull).collect(Collectors.toSet());
+
+        Map<String, Product> productMap = new HashMap<>();
+        if (!productIds.isEmpty()) {
+            productRepository.findAllById(productIds).forEach(p -> productMap.put(p.getId(), p));
+        }
+        Map<String, Retailer> retailerMap = new HashMap<>();
+        if (!retailerIds.isEmpty()) {
+            retailerRepository.findAllById(retailerIds).forEach(r -> retailerMap.put(r.getId(), r));
+        }
+        Map<String, Purchase> purchaseMap = new HashMap<>();
+        if (!purchaseIds.isEmpty()) {
+            purchaseRepository.findAllById(purchaseIds).forEach(p -> purchaseMap.put(p.getId(), p));
+        }
+
+        return warranties.stream()
+                .map(w -> buildWarrantyResponse(
+                        w,
+                        w.getProductId() != null ? productMap.get(w.getProductId()) : null,
+                        w.getRetailerId() != null ? retailerMap.get(w.getRetailerId()) : null,
+                        w.getPurchaseId() != null ? purchaseMap.get(w.getPurchaseId()) : null
+                ))
+                .toList();
+    }
+
     public WarrantyResponse mapToResponse(Warranty w) {
-        Product product = productRepository.findById(w.getProductId()).orElse(null);
-        Retailer retailer = retailerRepository.findById(w.getRetailerId()).orElse(null);
+        Product product = w.getProductId() != null ? productRepository.findById(w.getProductId()).orElse(null) : null;
+        Retailer retailer = w.getRetailerId() != null ? retailerRepository.findById(w.getRetailerId()).orElse(null) : null;
         Purchase purchase = w.getPurchaseId() != null
                 ? purchaseRepository.findById(w.getPurchaseId()).orElse(null)
                 : null;
+        return buildWarrantyResponse(w, product, retailer, purchase);
+    }
+
+    private WarrantyResponse buildWarrantyResponse(Warranty w, Product product, Retailer retailer, Purchase purchase) {
         String serialNumber = (w.getSerialNumber() != null && !w.getSerialNumber().isBlank())
                 ? w.getSerialNumber()
                 : (purchase != null ? purchase.getSerialNumber() : null);

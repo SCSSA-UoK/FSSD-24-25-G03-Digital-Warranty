@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +23,10 @@ public interface PurchaseRepository extends MongoRepository<Purchase, String> {
     boolean existsByCustomerEmailNormalized(String customerEmailNormalized);
 
     List<Purchase> findByCustomerEmailNormalizedAndLinkingStatus(String customerEmailNormalized, LinkingStatus linkingStatus);
+
+    Optional<Purchase> findByRetailerIdAndPurchaseReferenceIgnoreCase(String retailerId, String purchaseReference);
+
+    long countByRetailerId(String retailerId);
 
     boolean existsByRetailerIdAndPurchaseReference(String retailerId, String purchaseReference);
 

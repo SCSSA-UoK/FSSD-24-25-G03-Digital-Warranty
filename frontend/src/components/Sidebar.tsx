@@ -22,6 +22,7 @@ import {
   History,
   X,
   LogOut,
+  Crown,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -82,6 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
     { to: '/retailer/purchases', label: 'Purchases & Warranties', icon: ShoppingCart },
     { to: '/retailer/claims', label: 'Claims & Service', icon: ShieldAlert },
     { to: '/retailer/profile', label: 'Business Profile', icon: Building2 },
+    { to: '/retailer/subscription', label: 'Plans & Billing', icon: Crown },
     { to: '/notifications', label: 'Notifications', icon: Bell },
   ];
 

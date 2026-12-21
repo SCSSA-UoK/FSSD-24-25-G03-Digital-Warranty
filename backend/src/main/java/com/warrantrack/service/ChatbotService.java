@@ -76,8 +76,8 @@ public class ChatbotService {
 
     public ChatResponse chat(ChatRequest request, UserPrincipal principal) {
         if (!isConfigured()) {
-            throw new BadRequestException(
-                    "Groq API key is not configured. Please add GROQ_API_KEY to backend/.env and restart the backend.");
+            log.warn("Chatbot requested but Groq API key is not configured.");
+            throw new BadRequestException("AI Assistant is currently unavailable. Please contact support.");
         }
 
         String role = principal != null ? principal.getRole() : "GUEST";

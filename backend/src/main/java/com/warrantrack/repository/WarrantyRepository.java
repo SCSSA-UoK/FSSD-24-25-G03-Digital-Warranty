@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,8 @@ public interface WarrantyRepository extends MongoRepository<Warranty, String> {
     long countByCustomerId(String customerId);
 
     Optional<Warranty> findByPurchaseId(String purchaseId);
+
+    List<Warranty> findByPurchaseIdIn(Collection<String> purchaseIds);
 
     Page<Warranty> findByRetailerId(String retailerId, Pageable pageable);
 

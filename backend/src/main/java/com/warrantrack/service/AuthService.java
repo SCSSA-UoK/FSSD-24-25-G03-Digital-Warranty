@@ -20,7 +20,13 @@ import com.warrantrack.security.JwtTokenProvider;
 import com.warrantrack.util.EmailNormalizer;
 import com.warrantrack.util.OtpUtil;
 import com.warrantrack.validation.SriLankaPhoneValidator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +48,9 @@ public class AuthService {
     private final AuditService auditService;
     private final EmailService emailService;
     private final CustomerLinkingService customerLinkingService;
+
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     public AuthService(UserRepository userRepository,
                        RetailerRepository retailerRepository,
@@ -269,7 +278,7 @@ public class AuthService {
         boolean emailSent = emailService.sendOtpEmail(user.getEmail(), rawOtp, "Account Email Verification");
 
         if (!emailSent) {
-            log.warn("⚠️ SMTP failed/unavailable. Email verification OTP for {}: {}", user.getEmail(), rawOtp);
+            log.warn("SMTP failed/unavailable. Email verification OTP could not be delivered to {}", user.getEmail());
         }
 
         return new OtpResult(rawOtp, emailSent);
@@ -288,14 +297,26 @@ public class AuthService {
             throw new BadRequestException("OTP has expired. Please request a new one.");
         }
 
-        if (user.getOtpAttempts() >= otpMaxAttempts) {
-            throw new BadRequestException("Maximum OTP attempts reached. Please request a new OTP.");
+        if (mongoTemplate != null) {
+            Query attemptQuery = Query.query(Criteria.where("_id").is(user.getId()).and("otpAttempts").lt(otpMaxAttempts));
+            Update attemptUpdate = new Update().inc("otpAttempts", 1);
+            User updated = mongoTemplate.findAndModify(
+                    attemptQuery, attemptUpdate, FindAndModifyOptions.options().returnNew(true), User.class);
+            if (updated == null) {
+                throw new BadRequestException("Maximum OTP attempts reached. Please request a new OTP.");
+            }
+            user.setOtpAttempts(updated.getOtpAttempts());
+        } else {
+            if (user.getOtpAttempts() >= otpMaxAttempts) {
+                throw new BadRequestException("Maximum OTP attempts reached. Please request a new OTP.");
+            }
+            user.setOtpAttempts(user.getOtpAttempts() + 1);
         }
 
-        user.setOtpAttempts(user.getOtpAttempts() + 1);
-
         if (!passwordEncoder.matches(request.getOtp(), user.getOtpHash())) {
-            userRepository.save(user);
+            if (mongoTemplate == null) {
+                userRepository.save(user);
+            }
             throw new BadRequestException("Invalid OTP. Please check and try again.");
         }
 
@@ -365,9 +386,7 @@ public class AuthService {
         auditService.logAction(user.getId(), user.getEmail(), "PASSWORD_RESET_OTP_REQUESTED", "USER", user.getId(),
                 "Password reset OTP generated and sent to primary registered email: " + user.getEmail());
 
-        log.info("=================================================");
-        log.info("🔑 [FORGOT PASSWORD] 6-digit OTP generated for primary email {}: {}", user.getEmail(), rawOtp);
-        log.info("=================================================");
+        log.info("Password reset OTP generated and dispatched for primary email {}", user.getEmail());
     }
 
     public VerifyResetOtpResponse verifyPasswordResetOtp(VerifyResetOtpRequest request) {
@@ -388,17 +407,29 @@ public class AuthService {
             throw new BadRequestException("Password reset OTP has expired. Please request a new code.");
         }
 
-        // Enforce OTP retry limits (max 5 attempts)
-        int maxAttempts = 5;
-        if (user.getPasswordResetOtpAttempts() >= maxAttempts) {
-            throw new BadRequestException("Maximum OTP verification attempts (" + maxAttempts + ") exceeded. Please request a new password reset code.");
+        // Enforce OTP retry limits atomically
+        int maxAttempts = otpMaxAttempts > 0 ? otpMaxAttempts : 5;
+        if (mongoTemplate != null) {
+            Query attemptQuery = Query.query(Criteria.where("_id").is(user.getId()).and("passwordResetOtpAttempts").lt(maxAttempts));
+            Update attemptUpdate = new Update().inc("passwordResetOtpAttempts", 1);
+            User updated = mongoTemplate.findAndModify(
+                    attemptQuery, attemptUpdate, FindAndModifyOptions.options().returnNew(true), User.class);
+            if (updated == null) {
+                throw new BadRequestException("Maximum OTP verification attempts (" + maxAttempts + ") exceeded. Please request a new password reset code.");
+            }
+            user.setPasswordResetOtpAttempts(updated.getPasswordResetOtpAttempts());
+        } else {
+            if (user.getPasswordResetOtpAttempts() >= maxAttempts) {
+                throw new BadRequestException("Maximum OTP verification attempts (" + maxAttempts + ") exceeded. Please request a new password reset code.");
+            }
+            user.setPasswordResetOtpAttempts(user.getPasswordResetOtpAttempts() + 1);
         }
-
-        user.setPasswordResetOtpAttempts(user.getPasswordResetOtpAttempts() + 1);
 
         // Validate OTP hash
         if (user.getPasswordResetOtpHash() == null || !passwordEncoder.matches(request.getOtp().trim(), user.getPasswordResetOtpHash())) {
-            userRepository.save(user);
+            if (mongoTemplate == null) {
+                userRepository.save(user);
+            }
             int remaining = Math.max(0, maxAttempts - user.getPasswordResetOtpAttempts());
             if (remaining == 0) {
                 throw new BadRequestException("Invalid OTP code. Maximum verification attempts reached. Please request a new code.");

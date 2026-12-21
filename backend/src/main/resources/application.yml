@@ -36,6 +36,7 @@ spring:
 
 server:
   port: 8080
+  forward-headers-strategy: framework
 
 # JWT & Bootstrap Configuration
 app:
@@ -71,7 +72,13 @@ app:
     api-secret: ${CLOUDINARY_API_SECRET:}
     folder: ${CLOUDINARY_FOLDER:warrantrack/evidence}
 
+  payhere:
+    merchant-id: ${PAYHERE_MERCHANT_ID:}
+    merchant-secret: ${PAYHERE_MERCHANT_SECRET:}
+    sandbox: ${PAYHERE_SANDBOX:true}
+    notify-url: ${PAYHERE_NOTIFY_URL:}
+
 logging:
   level:
-    com.warrantrack: DEBUG
-    org.springframework.security: DEBUG
+    com.warrantrack: ${LOG_LEVEL:INFO}
+    org.springframework.security: ${SECURITY_LOG_LEVEL:WARN}

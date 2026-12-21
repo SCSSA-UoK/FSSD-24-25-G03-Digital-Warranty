@@ -18,6 +18,7 @@ public class Purchase {
     @Id
     private String id;
 
+    @Indexed
     private String retailerId;
 
     private String productId;
@@ -38,6 +39,7 @@ public class Purchase {
 
     private String paymentMethod;
 
+    @Indexed
     private String customerId;
 
     private String customerEmail;
@@ -47,8 +49,10 @@ public class Purchase {
 
     private LocalDate purchaseDate;
 
+    @Indexed(unique = true, sparse = true)
     private String serialNumber;
 
+    @Indexed
     private String invoiceNumber;
 
     private String purchaseReference;

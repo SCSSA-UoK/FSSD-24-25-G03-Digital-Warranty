@@ -20,13 +20,20 @@ import com.warrantrack.repository.ProductRepository;
 import com.warrantrack.repository.PurchaseRepository;
 import com.warrantrack.repository.UserRepository;
 import com.warrantrack.repository.WarrantyRepository;
+import com.warrantrack.security.UserPrincipal;
 import com.warrantrack.util.DateCalculator;
 import com.warrantrack.util.EmailNormalizer;
 import com.warrantrack.validation.SriLankaPhoneValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +64,9 @@ public class BillingService {
     private final RetailerService retailerService;
     private final NotificationService notificationService;
     private final AuditService auditService;
+
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     public BillingService(BillRepository billRepository,
                           PurchaseRepository purchaseRepository,
@@ -350,12 +360,24 @@ public class BillingService {
             }
         }
 
-        // Deduct inventory stock once per catalog product using aggregated quantities
+        // Deduct inventory stock once per catalog product using atomic conditional update when MongoTemplate is available
         for (Map.Entry<String, Integer> entry : requestedStockByProduct.entrySet()) {
             Product product = productMap.get(entry.getKey());
+            int qty = entry.getValue();
             if (product != null && product.getStockQuantity() != null && product.getStockQuantity() > 0) {
-                product.setStockQuantity(Math.max(0, product.getStockQuantity() - entry.getValue()));
-                productRepository.save(product);
+                if (mongoTemplate != null) {
+                    Query stockQuery = Query.query(Criteria.where("_id").is(product.getId()).and("stockQuantity").gte(qty));
+                    Update stockUpdate = new Update().inc("stockQuantity", -qty);
+                    Product updated = mongoTemplate.findAndModify(
+                            stockQuery, stockUpdate, FindAndModifyOptions.options().returnNew(true), Product.class);
+                    if (updated == null) {
+                        throw new BadRequestException("Insufficient stock for product '" + product.getName() + "'. Please refresh and try again.");
+                    }
+                    product.setStockQuantity(updated.getStockQuantity());
+                } else {
+                    product.setStockQuantity(Math.max(0, product.getStockQuantity() - qty));
+                    productRepository.save(product);
+                }
             }
         }
 
@@ -399,10 +421,12 @@ public class BillingService {
 
         bill = billRepository.save(bill);
 
-        // Link billId back into all purchases in this transaction
-        for (Purchase p : createdPurchases) {
-            p.setBillId(bill.getId());
-            purchaseRepository.save(p);
+        // Link billId back into all purchases in a single batch
+        if (!createdPurchases.isEmpty()) {
+            for (Purchase p : createdPurchases) {
+                p.setBillId(bill.getId());
+            }
+            purchaseRepository.saveAll(createdPurchases);
         }
 
         auditService.logAction(userId, retailer.getContactEmail(), "BILL_GENERATED", "Bill", bill.getId(),
@@ -441,11 +465,33 @@ public class BillingService {
         return mapToResponse(bill);
     }
 
-    public BillResponse getBillByInvoiceNumber(String invoiceNumber) {
+    public BillResponse getBillByInvoiceNumber(UserPrincipal principal, String invoiceNumber) {
+        if (principal == null) {
+            throw new UnauthorizedException("Authentication is required to view this bill");
+        }
         Bill bill = billRepository.findByInvoiceNumber(invoiceNumber.trim().toUpperCase())
                 .orElseThrow(() -> new ResourceNotFoundException("Bill", "invoiceNumber", invoiceNumber));
 
-        return mapToResponse(bill);
+        String role = principal.getRole();
+        if ("ADMIN".equals(role)) {
+            return mapToResponse(bill);
+        }
+        if ("RETAILER".equals(role)) {
+            Retailer retailer = retailerService.getRetailerByUserId(principal.getId());
+            if (!retailer.getId().equals(bill.getRetailerId())) {
+                throw new UnauthorizedException("You do not have permission to view this bill");
+            }
+            return mapToResponse(bill);
+        }
+        if ("CUSTOMER".equals(role)) {
+            String billEmail = bill.getCustomerEmail() != null ? EmailNormalizer.normalize(bill.getCustomerEmail()) : null;
+            String userEmail = principal.getEmail() != null ? EmailNormalizer.normalize(principal.getEmail()) : null;
+            if (billEmail == null || !billEmail.equals(userEmail)) {
+                throw new UnauthorizedException("You do not have permission to view this bill");
+            }
+            return mapToResponse(bill);
+        }
+        throw new UnauthorizedException("You do not have permission to view this bill");
     }
 
     public BillResponse mapToResponse(Bill b) {
@@ -497,12 +543,14 @@ public class BillingService {
 
     private String generateInvoiceNumber() {
         String datePart = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String invoiceNumber;
-        do {
-            int randomSuffix = 1000 + RANDOM.nextInt(9000);
-            invoiceNumber = "INV-" + datePart + "-" + randomSuffix;
-        } while (billRepository.existsByInvoiceNumber(invoiceNumber));
-        return invoiceNumber;
+        for (int attempt = 0; attempt < 20; attempt++) {
+            String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
+            String invoiceNumber = "INV-" + datePart + "-" + suffix;
+            if (!billRepository.existsByInvoiceNumber(invoiceNumber)) {
+                return invoiceNumber;
+            }
+        }
+        return "INV-" + datePart + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
     }
 
     private String generatePurchaseReference(String retailerId) {

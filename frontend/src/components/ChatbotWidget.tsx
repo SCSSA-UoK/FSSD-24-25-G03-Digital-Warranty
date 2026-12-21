@@ -248,6 +248,7 @@ export const ChatbotWidget: React.FC = () => {
                 <button
                   onClick={handleClear}
                   title="Clear conversation"
+                  aria-label="Clear conversation"
                   className="p-1.5 rounded-lg hover:bg-[#1F3566] text-[#C4CEDF] hover:text-white transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -256,6 +257,7 @@ export const ChatbotWidget: React.FC = () => {
               <button
                 onClick={() => setIsOpen(false)}
                 title="Close chat"
+                aria-label="Close chat"
                 className="p-1.5 rounded-lg hover:bg-[#1F3566] text-[#C4CEDF] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -264,7 +266,12 @@ export const ChatbotWidget: React.FC = () => {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F3E5C6] dark:bg-[#080F1E]">
+          <div
+            role="log"
+            aria-live="polite"
+            aria-label="Chat messages"
+            className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F3E5C6] dark:bg-[#080F1E]"
+          >
             {messages.length === 0 ? (
               <div className="h-full flex flex-col justify-center items-center text-center px-3">
                 <div className="w-11 h-11 rounded-2xl bg-[#142344] dark:bg-[#1B2C52] flex items-center justify-center text-[#FFB020] mb-3 shadow-xs">
@@ -370,6 +377,7 @@ export const ChatbotWidget: React.FC = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything or give a command..."
+              aria-label="Chat message input"
               disabled={isLoading}
               className="flex-1 text-xs sm:text-sm px-3.5 py-2 rounded-full bg-[#F3E5C6] dark:bg-[#091121] text-[#142344] dark:text-[#FAF3E3] placeholder-[#6B7894] border border-[#D6C39E] dark:border-[#2E467A] focus:outline-none"
             />

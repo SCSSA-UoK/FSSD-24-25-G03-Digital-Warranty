@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Trash2, Upload, Building2, X } from 'lucide-react';
 import { getAccessibleImageUrl } from '../utils/imageUrl';
+import { getInitials } from '../utils/format';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -13,16 +14,6 @@ interface ProfileAvatarUploaderProps {
   onRemove: () => Promise<void>;
   onError?: (message: string) => void;
 }
-
-const getInitials = (name: string) => {
-  const cleaned = name.trim();
-  if (!cleaned) return 'W';
-  const parts = cleaned.split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return parts[0].slice(0, 2).toUpperCase();
-};
 
 export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
   imageUrl,

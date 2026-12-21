@@ -1,10 +1,9 @@
 import type { InternalAxiosRequestConfig } from 'axios';
 
-const CACHE_PREFIX = 'warrantrack_api_cache:';
 const DEFAULT_TTL_MS = 300_000;
 const MAX_ENTRIES = 50;
 
-const NO_CACHE_PATHS = ['/auth/me', '/notifications/unread-count'];
+const NO_CACHE_PATHS = ['/auth/me', '/notifications', '/claims'];
 
 interface CacheEntry<T = unknown> {
   data: T;
@@ -84,76 +83,36 @@ export function buildCacheKey(config: InternalAxiosRequestConfig): string {
 
 export function getCachedResponse<T = unknown>(key: string): T | null {
   const now = Date.now();
-
   const memEntry = memoryCache.get(key);
-  if (memEntry) {
-    if (memEntry.expiresAt > now) {
-      return memEntry.data as T;
-    }
-    memoryCache.delete(key);
+  if (!memEntry) return null;
+
+  if (memEntry.expiresAt > now) {
+    return memEntry.data as T;
   }
-
-  const storage = getStorage();
-  if (!storage) return null;
-
-  try {
-    const raw = storage.getItem(`${CACHE_PREFIX}${key}`);
-    if (!raw) return null;
-
-    const entry = JSON.parse(raw) as CacheEntry<T>;
-    if (entry.expiresAt > now) {
-      memoryCache.set(key, entry);
-      return entry.data;
-    }
-    storage.removeItem(`${CACHE_PREFIX}${key}`);
-  } catch {
-    storage.removeItem(`${CACHE_PREFIX}${key}`);
-  }
-
+  memoryCache.delete(key);
   return null;
 }
 
-function evictOldestIfNeeded(storage: Storage): void {
-  const keys: { key: string; storedAt: number }[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const k = storage.key(i);
-    if (!k || !k.startsWith(CACHE_PREFIX)) continue;
-    try {
-      const parsed = JSON.parse(storage.getItem(k) || '{}') as Partial<CacheEntry>;
-      keys.push({ key: k, storedAt: parsed.storedAt ?? 0 });
-    } catch {
-      keys.push({ key: k, storedAt: 0 });
-    }
-  }
-
-  if (keys.length < MAX_ENTRIES) return;
-  keys.sort((a, b) => a.storedAt - b.storedAt);
-  const toRemove = keys.length - MAX_ENTRIES + 1;
-  for (let i = 0; i < toRemove; i++) {
-    storage.removeItem(keys[i].key);
-    memoryCache.delete(keys[i].key.slice(CACHE_PREFIX.length));
+function evictOldestIfNeeded(): void {
+  if (memoryCache.size < MAX_ENTRIES) return;
+  const oldestKey = memoryCache.keys().next().value;
+  if (oldestKey !== undefined) {
+    memoryCache.delete(oldestKey);
   }
 }
 
 export function setCachedResponse<T = unknown>(key: string, data: T, ttlMs = DEFAULT_TTL_MS): void {
   const now = Date.now();
-  const entry: CacheEntry<T> = {
+  if (memoryCache.has(key)) {
+    memoryCache.delete(key);
+  } else {
+    evictOldestIfNeeded();
+  }
+  memoryCache.set(key, {
     data,
     storedAt: now,
     expiresAt: now + ttlMs,
-  };
-
-  memoryCache.set(key, entry);
-
-  const storage = getStorage();
-  if (!storage) return;
-
-  try {
-    evictOldestIfNeeded(storage);
-    storage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(entry));
-  } catch {
-    // Ignore quota exceeded errors; memory cache still works
-  }
+  });
 }
 
 export function getInFlightRequest<T = unknown>(key: string): Promise<T> | undefined {
@@ -171,24 +130,13 @@ export function clearInFlightRequest(key: string): void {
 export function clearApiCache(): void {
   memoryCache.clear();
   inFlightRequests.clear();
-
-  const storage = getStorage();
-  if (!storage) return;
-
-  try {
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < storage.length; i++) {
-      const k = storage.key(i);
-      if (k && k.startsWith(CACHE_PREFIX)) {
-        keysToRemove.push(k);
-      }
-    }
-    keysToRemove.forEach((k) => storage.removeItem(k));
-  } catch {
-    // Ignore storage cleanup errors
-  }
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('warrantrack:refresh', clearApiCache);
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key === null || event.key === 'token' || event.key === 'user') {
+      clearApiCache();
+    }
+  });
 }

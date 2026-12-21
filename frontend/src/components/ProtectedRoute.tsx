@@ -21,11 +21,16 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  if (user.accountStatus === 'SUSPENDED' || user.accountStatus === 'INACTIVE' || user.accountStatus === 'DEACTIVATED') {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     // Redirect to their default dashboard
     if (user.role === 'ADMIN') return <Navigate to="/admin" replace />;
     if (user.role === 'RETAILER') return <Navigate to="/retailer" replace />;
-    return <Navigate to="/customer" replace />;
+    if (user.role === 'CUSTOMER') return <Navigate to="/customer" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;

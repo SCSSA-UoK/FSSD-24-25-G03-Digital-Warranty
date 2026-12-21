@@ -35,6 +35,9 @@ public class SecurityConfig {
     @Value("${app.cors.allowed-origins:http://localhost:5173}")
     private String allowedOrigins;
 
+    @Value("${app.cors.allow-local-patterns:false}")
+    private boolean allowLocalPatterns;
+
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
@@ -50,11 +53,13 @@ public class SecurityConfig {
                         config.addAllowedOriginPattern(trimmed);
                     }
                 }
-                config.addAllowedOriginPattern("http://localhost:*");
-                config.addAllowedOriginPattern("http://127.0.0.1:*");
-                config.addAllowedOriginPattern("http://192.168.*:*");
-                config.addAllowedOriginPattern("http://10.*:*");
-                config.addAllowedOriginPattern("http://172.*:*");
+                if (allowLocalPatterns) {
+                    config.addAllowedOriginPattern("http://localhost:*");
+                    config.addAllowedOriginPattern("http://127.0.0.1:*");
+                    config.addAllowedOriginPattern("http://192.168.*:*");
+                    config.addAllowedOriginPattern("http://10.*:*");
+                    config.addAllowedOriginPattern("http://172.*:*");
+                }
                 config.addAllowedMethod("*");
                 config.addAllowedHeader("*");
                 config.setAllowCredentials(true);
@@ -64,6 +69,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
+                .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/api/chat/**").permitAll()
@@ -76,7 +82,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/retailer/**").hasRole("RETAILER")
                 .requestMatchers("/api/products/**").hasRole("RETAILER")
                 .requestMatchers("/api/purchases/**").hasRole("RETAILER")
-                .requestMatchers("/api/bills/invoice/**").permitAll()
+                .requestMatchers("/api/bills/invoice/**").authenticated()
                 .requestMatchers("/api/bills/**").hasRole("RETAILER")
 
                 // Customer endpoints

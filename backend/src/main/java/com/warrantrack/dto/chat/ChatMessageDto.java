@@ -1,12 +1,14 @@
 package com.warrantrack.dto.chat;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public class ChatMessageDto {
     @NotBlank(message = "Message role is required")
     private String role; // "user" or "assistant"
 
     @NotBlank(message = "Message content is required")
+    @Size(max = 4000, message = "Message content cannot exceed 4000 characters")
     private String content;
 
     public ChatMessageDto() {

@@ -52,9 +52,11 @@ public class BillingController {
     }
 
     @GetMapping("/invoice/{invoiceNumber}")
+    @PreAuthorize("hasAnyRole('RETAILER', 'CUSTOMER', 'ADMIN')")
     public ResponseEntity<ApiResponse<BillResponse>> getBillByInvoiceNumber(
+            @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable String invoiceNumber) {
-        BillResponse response = billingService.getBillByInvoiceNumber(invoiceNumber);
+        BillResponse response = billingService.getBillByInvoiceNumber(principal, invoiceNumber);
         return ResponseEntity.ok(ApiResponse.success("Bill retrieved successfully", response));
     }
 }
